@@ -4,6 +4,7 @@ members = [
     "crates/isa_spec",
     "crates/chronos_asm",
     "crates/chronos_golden",
+    "crates/chronos_fw",
     "sim",
 ]
 

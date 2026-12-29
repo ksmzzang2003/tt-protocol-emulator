@@ -43,6 +43,25 @@ use sby
 depth 8
 engine smtbmc bitwuzla
 EOF
+  elif [ "$mod" = "chronos_pin_matrix" ]; then
+    cat > "$eqy_file" <<EOF
+[gold]
+read_verilog -sv -I$ROOT/src $sv
+prep -top $mod
+
+[gate]
+read_liberty -ignore_miss_func $LIB_SLOW
+read_verilog $gl
+prep -top $mod
+
+[collect *]
+group *
+
+[strategy sby]
+use sby
+depth 8
+engine smtbmc bitwuzla
+EOF
   else
     cat > "$eqy_file" <<EOF
 [gold]

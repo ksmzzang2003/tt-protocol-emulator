@@ -1,12 +1,15 @@
 SHELL := /usr/bin/env bash
 ROOT  := $(CURDIR)
 
-.PHONY: all codegen-check test-rust lint-sv check-lean bench-sim sim-lane-diff sim-chip fast-ppa ppa-chip formal eqy verify-all
+.PHONY: all codegen-check certgen-check test-rust lint-sv check-lean bench-sim sim-lane-diff sim-chip sim-compliance fast-ppa ppa-chip formal eqy verify-all
 
 all: verify-all
 
 codegen-check:
 	@cargo run --release --bin chronos_codegen -- --check
+
+certgen-check:
+	@cargo run --release --bin chronos_certgen -- --check
 
 test-rust:
 	@cargo test --workspace
@@ -36,6 +39,9 @@ sim-lane-diff:
 sim-chip:
 	@cargo run --release -p chronos_sim --bin chronos_chip_sim
 
+sim-compliance:
+	@cargo run --release -p chronos_sim --bin chronos_compliance
+
 fast-ppa:
 	@./scripts/fast_ppa.sh src/smoke_lane.sv smoke_lane 15000
 
@@ -57,6 +63,6 @@ eqy: fast-ppa
 	  (cd formal/eqy && rm -rf smoke_gate_eqy && eqy -f smoke_gate_eqy.eqy | grep -E "Successfully proved designs|DONE \(") && \
 	  ./scripts/eqy_chronos.sh
 
-verify-all: codegen-check test-rust lint-sv check-lean sim-lane-diff sim-chip formal eqy ppa-chip
+verify-all: codegen-check certgen-check test-rust lint-sv check-lean sim-lane-diff sim-chip sim-compliance formal eqy ppa-chip
 	@echo ""
-	@echo "=== ALL PHASE 0 + PHASE 1 + PHASE 2 VERIFICATION GATES GREEN ==="
+	@echo "=== ALL PHASE 0 + PHASE 1 + PHASE 2 + PHASE 3 VERIFICATION GATES GREEN ==="

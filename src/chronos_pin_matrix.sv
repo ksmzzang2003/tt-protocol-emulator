@@ -58,17 +58,48 @@ module chronos_pin_matrix #(
     assign spi_sck  = pin_reclaim ? 1'b0 : ui_in[1];
     assign spi_mosi = pin_reclaim ? 1'b0 : ui_in[2];
 
-    // Feed synchronized pin state to all 6 lanes
-    // uio_in[7:0] maps directly to lane pin_in[7:0] with lane-specific ui_sync_q on [7:3]
+    // Feed synchronized pin state with per-lane alignment:
+    //   lanes 0..3 see their own bidirectional uio pair at pin_in[1:0],
+    //   a dedicated interference-free input at pin_in[2] (ui_in[3..6]),
+    //   shared ui_in[7] at pin_in[3], and ui_in[2:0] on pin_in[7:5] when pin_reclaim==1.
+    assign lane_pin_in_flat[0*8 +: 8] = {
+        pin_reclaim ? ui_sync_q[2] : ui_sync_q[7],
+        pin_reclaim ? ui_sync_q[1] : ui_sync_q[4],
+        pin_reclaim ? ui_sync_q[0] : uio_sync_q[3],
+        uio_sync_q[2], ui_sync_q[7], ui_sync_q[3], uio_sync_q[1:0]
+    };
+    assign lane_pin_in_flat[1*8 +: 8] = {
+        pin_reclaim ? ui_sync_q[2] : ui_sync_q[7],
+        pin_reclaim ? ui_sync_q[1] : ui_sync_q[5],
+        pin_reclaim ? ui_sync_q[0] : uio_sync_q[5],
+        uio_sync_q[4], ui_sync_q[7], ui_sync_q[4], uio_sync_q[3:2]
+    };
+    assign lane_pin_in_flat[2*8 +: 8] = {
+        pin_reclaim ? ui_sync_q[2] : ui_sync_q[7],
+        pin_reclaim ? ui_sync_q[1] : ui_sync_q[6],
+        pin_reclaim ? ui_sync_q[0] : uio_sync_q[7],
+        uio_sync_q[6], ui_sync_q[7], ui_sync_q[5], uio_sync_q[5:4]
+    };
+    assign lane_pin_in_flat[3*8 +: 8] = {
+        pin_reclaim ? ui_sync_q[2] : ui_sync_q[7],
+        pin_reclaim ? ui_sync_q[1] : ui_sync_q[3],
+        pin_reclaim ? ui_sync_q[0] : uio_sync_q[1],
+        uio_sync_q[0], ui_sync_q[7], ui_sync_q[6], uio_sync_q[7:6]
+    };
+    assign lane_pin_in_flat[4*8 +: 8] = {
+        pin_reclaim ? ui_sync_q[2] : uio_sync_q[5],
+        pin_reclaim ? ui_sync_q[1] : uio_sync_q[6],
+        pin_reclaim ? ui_sync_q[0] : uio_sync_q[4],
+        uio_sync_q[2], uio_sync_q[0], ui_sync_q[7], ui_sync_q[4], ui_sync_q[3]
+    };
+    assign lane_pin_in_flat[5*8 +: 8] = {
+        pin_reclaim ? ui_sync_q[2] : uio_sync_q[4],
+        pin_reclaim ? ui_sync_q[1] : uio_sync_q[7],
+        pin_reclaim ? ui_sync_q[0] : uio_sync_q[5],
+        uio_sync_q[3], uio_sync_q[1], ui_sync_q[7], ui_sync_q[6], ui_sync_q[5]
+    };
+
     genvar g;
-    generate
-        for (g = 0; g < N_LANES; g = g + 1) begin : g_in
-            assign lane_pin_in_flat[g*8 +: 8] = {
-                ui_sync_q[7:5],
-                uio_sync_q[4:0]
-            };
-        end
-    endgenerate
 
     // Unpack lane outputs/oe/od_mask cleanly
     wire [7:0] l_out [0:N_LANES-1];
@@ -133,6 +164,14 @@ module chronos_pin_matrix #(
             end else begin
                 // Unbounded global open-drain non-contention across all 8 bidirectional pads!
                 assert (($past(cand_uio_od) & uio_out & uio_oe) == 8'd0);
+                // Per-lane aligned bidirectional feedback invariants
+                assert (lane_pin_in_flat[0*8 +: 2] == $past(uio_in[1:0]));
+                assert (lane_pin_in_flat[1*8 +: 2] == $past(uio_in[3:2]));
+                assert (lane_pin_in_flat[2*8 +: 2] == $past(uio_in[5:4]));
+                assert (lane_pin_in_flat[3*8 +: 2] == $past(uio_in[7:6]));
+                if (pin_reclaim) begin
+                    assert (lane_pin_in_flat[0*8 + 5 +: 3] == $past(ui_in[2:0]));
+                end
             end
             cover (rst_n && pin_reclaim);
             cover (rst_n && cand_uio_od != 8'd0 && uio_oe != 8'd0);

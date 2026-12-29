@@ -1,0 +1,12 @@
+[package]
+name = "chronos_fw"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+isa_spec = { path = "../isa_spec" }
+chronos_asm = { path = "../chronos_asm" }
+
+[[bin]]
+name = "chronos_certgen"
+path = "src/bin/chronos_certgen.rs"

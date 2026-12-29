@@ -65,7 +65,7 @@ pub fn verify_timings(prog: &AssembledProgram) -> Result<Vec<TimingResult>, Stri
     Ok(results)
 }
 
-/// Emit a Lean 4 timing certificate snippet (zero `native_decide`, pure `decide`).
+/// Emit a Lean 4 exact timing certificate snippet (zero `native_decide`, pure `decide`).
 pub fn emit_lean_certificate(
     name: &str,
     prog: &AssembledProgram,
@@ -73,6 +73,33 @@ pub fn emit_lean_certificate(
     end_pc: usize,
     target: u32,
 ) -> String {
+    let mut s = emit_lean_program(name, prog, start_pc, end_pc);
+    s.push_str(&format!(
+        "theorem {name}_exact : execCycles {name} = {target} := by decide\n"
+    ));
+    s.push_str(&format!(
+        "theorem {name}_zeroDrift : ZeroDriftBitLoop {name} {target} :=\n  zeroDrift_of_exact_body {name}_exact\n"
+    ));
+    s
+}
+
+/// Emit a Lean 4 bounded timing certificate snippet (zero `native_decide`, pure `decide`).
+pub fn emit_lean_bounded_certificate(
+    name: &str,
+    prog: &AssembledProgram,
+    start_pc: usize,
+    end_pc: usize,
+    min_req: u32,
+    max_req: u32,
+) -> String {
+    let mut s = emit_lean_program(name, prog, start_pc, end_pc);
+    s.push_str(&format!(
+        "theorem {name}_bounds : WithinBounds (execCycles {name}) {min_req} {max_req} := by\n  unfold WithinBounds; decide\n"
+    ));
+    s
+}
+
+fn emit_lean_program(name: &str, prog: &AssembledProgram, start_pc: usize, end_pc: usize) -> String {
     let mut s = String::new();
     s.push_str(&format!("def {name} : Program :=\n  [ "));
     for (i, &w) in prog.words[start_pc..end_pc].iter().enumerate() {
@@ -80,11 +107,8 @@ pub fn emit_lean_certificate(
         if i > 0 {
             s.push_str("\n  , ");
         }
-        s.push_str(&format!("{{ op := .{:?}, delay := {} }}", ins.op, ins.delay));
+        s.push_str(&format!("{{ op := .{}, delay := {} }}", ins.op.lean_name(), ins.delay));
     }
     s.push_str("\n  ]\n");
-    s.push_str(&format!(
-        "theorem {name}_exact : execCycles {name} = {target} := by decide\n"
-    ));
     s
 }

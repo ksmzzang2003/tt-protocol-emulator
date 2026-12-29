@@ -280,6 +280,10 @@ pub fn assemble(src: &str) -> Result<AssembledProgram, String> {
                 let pin = parse_num(arg(1)?, &consts).map_err(err_ctx)? as u16;
                 Instruction::new(Opcode::PinOp, SUB_PIN_GET, rd, 0, side_en, side_val, delay, pin & 7)
             }
+            "pin_get_all" => {
+                let rd = parse_reg(arg(0)?).map_err(err_ctx)?;
+                Instruction::new(Opcode::PinOp, SUB_PIN_GET, rd, 0, side_en, side_val, delay, 0x100)
+            }
             "pin_set_bit" => {
                 let pin = parse_num(arg(0)?, &consts).map_err(err_ctx)? as u16;
                 let v = parse_num(arg(1)?, &consts).map_err(err_ctx)? as u16;
@@ -309,6 +313,17 @@ pub fn assemble(src: &str) -> Result<AssembledProgram, String> {
                 let msb = args.get(1).map(|s| parse_num(s, &consts)).transpose().map_err(err_ctx)?.unwrap_or(0) as u16;
                 let w_enc = match w { 1 => 0, 2 => 1, 4 => 2, 8 => 3, _ => w & 3 };
                 Instruction::new(Opcode::ShiftOut, SUB_SHF_RAW, 0, 0, side_en, side_val, delay, w_enc | ((msb & 1) << 3))
+            }
+            "shift_out_auto" => {
+                let w = parse_num(arg(0)?, &consts).map_err(err_ctx)? as u16;
+                let msb = args.get(1).map(|s| parse_num(s, &consts)).transpose().map_err(err_ctx)?.unwrap_or(0) as u16;
+                let w_enc = match w { 1 => 0, 2 => 1, 4 => 2, 8 => 3, _ => w & 3 };
+                Instruction::new(Opcode::ShiftOut, SUB_SHF_RAW_AUTO, 0, 0, side_en, side_val, delay, w_enc | ((msb & 1) << 3))
+            }
+            "shift_peek" => {
+                let rd = parse_reg(arg(0)?).map_err(err_ctx)?;
+                let msb = args.get(1).map(|s| parse_num(s, &consts)).transpose().map_err(err_ctx)?.unwrap_or(0) as u16;
+                Instruction::new(Opcode::ShiftOut, SUB_SHF_PEEK, rd, 0, side_en, side_val, delay, (msb & 1) << 3)
             }
             "shift_out_lut" => {
                 let msb = args.get(0).map(|s| parse_num(s, &consts)).transpose().map_err(err_ctx)?.unwrap_or(0) as u16;
@@ -351,12 +366,33 @@ pub fn assemble(src: &str) -> Result<AssembledProgram, String> {
                 let w_enc = match w { 1 => 0, 2 => 1, 4 => 2, 8 => 3, _ => w & 3 };
                 Instruction::new(Opcode::ShiftIn, SUB_SHF_RAW, 0, 0, side_en, side_val, delay, w_enc | ((msb & 1) << 3) | ((pin & 7) << 4))
             }
+            "shift_in_auto" => {
+                let w = parse_num(arg(0)?, &consts).map_err(err_ctx)? as u16;
+                let msb = args.get(1).map(|s| parse_num(s, &consts)).transpose().map_err(err_ctx)?.unwrap_or(0) as u16;
+                let pin = args.get(2).map(|s| parse_num(s, &consts)).transpose().map_err(err_ctx)?.unwrap_or(0) as u16;
+                let w_enc = match w { 1 => 0, 2 => 1, 4 => 2, 8 => 3, _ => w & 3 };
+                Instruction::new(Opcode::ShiftIn, SUB_SHF_RAW_AUTO, 0, 0, side_en, side_val, delay, w_enc | ((msb & 1) << 3) | ((pin & 7) << 4))
+            }
+            "shift_in_lut" => {
+                let msb = args.get(0).map(|s| parse_num(s, &consts)).transpose().map_err(err_ctx)?.unwrap_or(0) as u16;
+                let pin = args.get(1).map(|s| parse_num(s, &consts)).transpose().map_err(err_ctx)?.unwrap_or(0) as u16;
+                Instruction::new(Opcode::ShiftIn, SUB_SHF_LUT, 0, 0, side_en, side_val, delay, ((msb & 1) << 3) | ((pin & 7) << 4))
+            }
+            "shift_in_lut_crc" => {
+                let msb = args.get(0).map(|s| parse_num(s, &consts)).transpose().map_err(err_ctx)?.unwrap_or(0) as u16;
+                let pin = args.get(1).map(|s| parse_num(s, &consts)).transpose().map_err(err_ctx)?.unwrap_or(0) as u16;
+                Instruction::new(Opcode::ShiftIn, SUB_SHF_LUT_CRC, 0, 0, side_en, side_val, delay, ((msb & 1) << 3) | ((pin & 7) << 4))
+            }
             "shift_in_crc" => {
                 let msb = args.get(0).map(|s| parse_num(s, &consts)).transpose().map_err(err_ctx)?.unwrap_or(0) as u16;
                 let pin = args.get(1).map(|s| parse_num(s, &consts)).transpose().map_err(err_ctx)?.unwrap_or(0) as u16;
                 Instruction::new(Opcode::ShiftIn, SUB_SHF_RAW_CRC, 0, 0, side_en, side_val, delay, ((msb & 1) << 3) | ((pin & 7) << 4))
             }
             "clr_isr" => Instruction::new(Opcode::ShiftIn, SUB_SHF_CLR_ISR, 0, 0, side_en, side_val, delay, 0),
+            "get_isr_cnt" => {
+                let rd = parse_reg(arg(0)?).map_err(err_ctx)?;
+                Instruction::new(Opcode::ShiftIn, SUB_SHF_GET_CNT, rd, 0, side_en, side_val, delay, 0)
+            }
             "rlc_clr" => Instruction::new(Opcode::ShiftIn, SUB_SHF_RLC_CLR, 0, 0, side_en, side_val, delay, 0),
 
             "pull" => {
@@ -415,13 +451,36 @@ pub fn assemble(src: &str) -> Result<AssembledProgram, String> {
                 let rs = parse_reg(arg(1)?).map_err(err_ctx)?;
                 Instruction::new(Opcode::Mov, SUB_MOV_COPY, rd, rs, side_en, side_val, delay, 0)
             }
+            "bswap" => {
+                let rd = parse_reg(arg(0)?).map_err(err_ctx)?;
+                let rs = parse_reg(arg(1)?).map_err(err_ctx)?;
+                Instruction::new(Opcode::Mov, SUB_MOV_BSWAP, rd, rs, side_en, side_val, delay, 0)
+            }
+            "brev8" => {
+                let rd = parse_reg(arg(0)?).map_err(err_ctx)?;
+                let rs = parse_reg(arg(1)?).map_err(err_ctx)?;
+                Instruction::new(Opcode::Mov, SUB_MOV_BREV8, rd, rs, side_en, side_val, delay, 0)
+            }
+            "brev16" => {
+                let rd = parse_reg(arg(0)?).map_err(err_ctx)?;
+                let rs = parse_reg(arg(1)?).map_err(err_ctx)?;
+                Instruction::new(Opcode::Mov, SUB_MOV_BREV16, rd, rs, side_en, side_val, delay, 0)
+            }
             "ld_cyc" => {
                 let rd = parse_reg(arg(0)?).map_err(err_ctx)?;
                 Instruction::new(Opcode::Mov, SUB_MOV_LD_CYC, rd, 0, side_en, side_val, delay, 0)
             }
+            "ld_nco" => {
+                let rd = parse_reg(arg(0)?).map_err(err_ctx)?;
+                Instruction::new(Opcode::Mov, SUB_MOV_LD_NCO, rd, 0, side_en, side_val, delay, 0)
+            }
             "ld_rlc" => {
                 let rd = parse_reg(arg(0)?).map_err(err_ctx)?;
                 Instruction::new(Opcode::Mov, SUB_MOV_LD_RLC, rd, 0, side_en, side_val, delay, 0)
+            }
+            "ld_dl" => {
+                let rd = parse_reg(arg(0)?).map_err(err_ctx)?;
+                Instruction::new(Opcode::Mov, SUB_MOV_LD_DL, rd, 0, side_en, side_val, delay, 0)
             }
 
             "crc_poly_lo" => Instruction::new(Opcode::CrcOp, SUB_CRC_POLY_LO, 0, parse_reg(arg(0)?).map_err(err_ctx)?, side_en, side_val, delay, 0),
@@ -478,11 +537,24 @@ pub fn assemble(src: &str) -> Result<AssembledProgram, String> {
                 let target = parse_target(arg(1)?, &labels, &consts).map_err(err_ctx)?;
                 Instruction::new(Opcode::LoopSet, SUB_LOOP_SET_IMM, rd, 0, side_en, side_val, delay, target)
             }
+            "loop_set_const" => {
+                let cnt = parse_num(arg(0)?, &consts).map_err(err_ctx)? as u16;
+                let body_len = parse_num(arg(1)?, &consts).map_err(err_ctx)? as u8;
+                Instruction::new(Opcode::LoopSet, SUB_LOOP_SET_CONST, body_len & 7, 0, side_en, side_val, delay, cnt & 0xFF)
+            }
+            "loop_rd" => {
+                let rd = parse_reg(arg(0)?).map_err(err_ctx)?;
+                Instruction::new(Opcode::LoopSet, SUB_LOOP_RD, rd, 0, side_en, side_val, delay, 0)
+            }
             "loop_cancel" => Instruction::new(Opcode::LoopSet, SUB_LOOP_CANCEL, 0, 0, side_en, side_val, delay, 0),
 
             "jmp" => {
                 let target = parse_target(arg(0)?, &labels, &consts).map_err(err_ctx)?;
                 Instruction::new(Opcode::Jmp, SUB_JMP_ABS, 0, 0, side_en, side_val, delay, target)
+            }
+            "jmp_ind" => {
+                let rs = parse_reg(arg(0)?).map_err(err_ctx)?;
+                Instruction::new(Opcode::Jmp, SUB_JMP_IND, 0, rs, side_en, side_val, delay, 0)
             }
             "call" => {
                 let target = parse_target(arg(0)?, &labels, &consts).map_err(err_ctx)?;
@@ -502,6 +574,13 @@ pub fn assemble(src: &str) -> Result<AssembledProgram, String> {
                 let pin = parse_num(arg(0)?, &consts).map_err(err_ctx)? as u8;
                 let target = parse_target(arg(1)?, &labels, &consts).map_err(err_ctx)?;
                 Instruction::new(Opcode::BrCond, sub, pin & 7, 0, side_en, side_val, delay, target)
+            }
+            "btx_ne" | "brx_nf" | "bxbar" | "barb" => {
+                let sel = match mnem.as_str() {
+                    "btx_ne" => 0, "brx_nf" => 1, "bxbar" => 2, _ => 3,
+                };
+                let target = parse_target(arg(0)?, &labels, &consts).map_err(err_ctx)?;
+                Instruction::new(Opcode::BrCond, SUB_BR_BFIFO, sel, 0, side_en, side_val, delay, target)
             }
             "djnz" => {
                 let rd = parse_reg(arg(0)?).map_err(err_ctx)?;
@@ -524,6 +603,30 @@ pub fn assemble(src: &str) -> Result<AssembledProgram, String> {
             "add_dl" => {
                 let imm = parse_num(arg(0)?, &consts).map_err(err_ctx)? as u16;
                 Instruction::new(Opcode::EvtOp, SUB_EVT_ADD_DL, 0, 0, side_en, side_val, delay, imm & 0x1FF)
+            }
+            "add_dl_r" => {
+                let rs = parse_reg(arg(0)?).map_err(err_ctx)?;
+                Instruction::new(Opcode::EvtOp, SUB_EVT_ADD_DL_R, 0, rs, side_en, side_val, delay, 0)
+            }
+            "evt_wait_r" => {
+                let rs = parse_reg(arg(0)?).map_err(err_ctx)?;
+                Instruction::new(Opcode::EvtOp, SUB_EVT_WAIT_MASK, 0, rs, side_en, side_val, delay, 0)
+            }
+            "evt_rd" => {
+                let rd = parse_reg(arg(0)?).map_err(err_ctx)?;
+                Instruction::new(Opcode::EvtOp, SUB_EVT_RD, rd, 0, side_en, side_val, delay, 0)
+            }
+            "dl_chk" => Instruction::new(Opcode::EvtOp, SUB_EVT_DL_CHK, 0, 0, side_en, side_val, delay, 0),
+
+            "nco_reset" => Instruction::new(Opcode::NcoOp, SUB_NCO_RESET, 0, 0, side_en, side_val, delay, 0),
+            "nco_tick" => Instruction::new(Opcode::NcoOp, SUB_NCO_TICK, 0, 0, side_en, side_val, delay, 0),
+            "nco_set_inc" => {
+                let rs = parse_reg(arg(0)?).map_err(err_ctx)?;
+                Instruction::new(Opcode::NcoOp, SUB_NCO_SET_INC, 0, rs, side_en, side_val, delay, 0)
+            }
+            "nco_add_phase" => {
+                let rs = parse_reg(arg(0)?).map_err(err_ctx)?;
+                Instruction::new(Opcode::NcoOp, SUB_NCO_ADD_PHASE, 0, rs, side_en, side_val, delay, 0)
             }
 
             "halt" => Instruction::new(Opcode::HaltTrap, SUB_HALT, 0, 0, side_en, side_val, delay, 0),
@@ -582,5 +685,47 @@ mod tests {
         assert_eq!(report[0].max_cycles, 6);
         assert!(disassemble(prog.words[0]).contains("side 0x1"));
         assert!(disassemble(prog.words[0]).contains("[2]"));
+    }
+
+    #[test]
+    fn assemble_extended_mnemonics() {
+        let src = r#"
+            pin_get_all r0
+            shift_out_auto 4, 1
+            shift_peek r1, 1
+            shift_in_auto 1, 0, 2
+            shift_in_lut 0, 2
+            shift_in_lut_crc 0, 2
+            get_isr_cnt r2
+            bswap r0, r1
+            brev8 r1, r2
+            brev16 r2, r3
+            ld_nco r0
+            ld_dl r1
+            loop_set_const 8, 2
+            loop_rd r3
+            jmp_ind r0
+        tgt:
+            btx_ne tgt
+            brx_nf tgt
+            bxbar tgt
+            barb tgt
+            add_dl_r r0
+            evt_wait_r r1
+            evt_rd r2
+            dl_chk
+            nco_reset
+            nco_tick
+            nco_set_inc r0
+            nco_add_phase r1
+            halt
+        "#;
+        let prog = assemble(src).unwrap();
+        assert_eq!(prog.words.len(), 28);
+        assert_eq!(Instruction::decode(prog.words[0]).op, Opcode::PinOp);
+        assert_eq!(Instruction::decode(prog.words[1]).sub, SUB_SHF_RAW_AUTO);
+        assert_eq!(Instruction::decode(prog.words[15]).rd, 0); // btx_ne
+        assert_eq!(Instruction::decode(prog.words[18]).rd, 3); // barb
+        assert_eq!(Instruction::decode(prog.words[23]).op, Opcode::NcoOp);
     }
 }

@@ -21,6 +21,7 @@ struct LaneSnapC {
     pin_oe: u8,
     halted: u8,
     trapped: u8,
+    trap_code: u8,
     tx_empty: u8,
     rx_empty: u8,
     host_rx_dout: u8,

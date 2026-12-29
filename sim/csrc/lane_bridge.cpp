@@ -42,6 +42,7 @@ struct LaneSnapC {
     uint8_t  pin_oe;
     uint8_t  halted;
     uint8_t  trapped;
+    uint8_t  trap_code;
     uint8_t  tx_empty;
     uint8_t  rx_empty;
     uint8_t  host_rx_dout;
@@ -76,6 +77,7 @@ static inline LaneSnapC snap(Vchronos_lane& top) {
     s.pin_oe = top.pin_oe;
     s.halted = top.halted;
     s.trapped = top.trapped;
+    s.trap_code = top.trap_code;
     s.tx_empty = top.tx_empty;
     s.rx_empty = top.rx_empty;
     s.host_rx_dout = top.host_rx_dout;

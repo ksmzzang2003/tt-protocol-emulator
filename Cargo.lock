@@ -10,6 +10,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "chronos_fw"
+version = "0.1.0"
+dependencies = [
+ "chronos_asm",
+ "isa_spec",
+]
+
+[[package]]
 name = "chronos_golden"
 version = "0.1.0"
 dependencies = [
@@ -22,6 +30,7 @@ name = "chronos_sim"
 version = "0.1.0"
 dependencies = [
  "chronos_asm",
+ "chronos_fw",
  "chronos_golden",
  "isa_spec",
 ]
