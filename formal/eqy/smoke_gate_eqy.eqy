@@ -1,0 +1,12 @@
+[gold]
+read_verilog -sv ../../src/smoke_lane.sv
+prep -top smoke_lane
+
+[gate]
+read_liberty -ignore_miss_func ../../.tools/IHP-Open-PDK/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_slow_1p08V_125C.lib
+read_verilog ../../build/smoke_lane_gl.v
+prep -top smoke_lane
+
+[strategy simple]
+use sat
+depth 16

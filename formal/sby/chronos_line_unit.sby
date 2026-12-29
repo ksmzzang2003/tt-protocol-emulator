@@ -1,0 +1,16 @@
+[tasks]
+bmc
+
+[options]
+bmc: mode bmc
+bmc: depth 2
+
+[engines]
+bmc: smtbmc bitwuzla
+
+[script]
+read -formal -sv chronos_line_unit.sv
+prep -top chronos_line_unit
+
+[files]
+../../src/chronos_line_unit.sv

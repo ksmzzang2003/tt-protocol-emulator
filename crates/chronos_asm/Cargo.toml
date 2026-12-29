@@ -1,0 +1,7 @@
+[package]
+name = "chronos_asm"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+isa_spec = { path = "../isa_spec" }

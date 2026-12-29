@@ -11,3 +11,17 @@ test/sim_build
 test/__pycache__/
 test/results.xml
 test/gate_level_netlist.v
+
+# Local toolchains and build artifacts
+.tools/
+tt/
+/target/
+sim/target/
+build/
+formal/lean/.lake/
+formal/sby/*/
+formal/eqy/*/
+__pycache__/
+*.pyc
+*.ndjson
+*_work/

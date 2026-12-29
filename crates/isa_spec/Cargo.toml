@@ -1,0 +1,8 @@
+[package]
+name = "isa_spec"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "chronos_codegen"
+path = "src/bin/chronos_codegen.rs"

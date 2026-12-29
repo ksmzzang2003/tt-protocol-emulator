@@ -1,0 +1,10 @@
+[package]
+name = "chronos_golden"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+isa_spec = { path = "../isa_spec" }
+
+[dev-dependencies]
+chronos_asm = { path = "../chronos_asm" }

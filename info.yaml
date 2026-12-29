@@ -1,56 +1,55 @@
 # Tiny Tapeout project information
 project:
-  title:        ""      # Project title
-  author:       ""      # Your name
-  discord:      ""      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
-  description:  ""      # One line description of what your project does
-  language:     "Verilog" # other examples include SystemVerilog, Amaranth, VHDL, etc
-  clock_hz:     0       # Clock frequency in Hz (or 0 if not applicable)
+  title:        "Chronos-6 Protocol Emulator"
+  author:       "Chronos Team"
+  discord:      ""
+  description:  "6-lane zero-bubble SRAM-programmable deterministic protocol emulator with Lean 4 + rIC3 + EQY formal verification"
+  language:     "SystemVerilog"
+  clock_hz:     60000000
+  tiles:        "8x4"
+  top_module:   "tt_um_chronos"
 
-  # How many tiles your design occupies? A single tile is about 167x108 uM.
-  tiles: "1x1"          # Valid values: 1x1, 1x2, 2x2, 3x2, 4x2, 6x2 or 8x2
-
-  # Your top module name must start with "tt_um_". Make it unique by including your github username:
-  top_module:  "tt_um_example"
-
-  # List your project's source files here.
-  # Source files must be in ./src and you must list each source file separately, one per line.
-  # Don't forget to also update `PROJECT_SOURCES` in test/Makefile.
   source_files:
-    - "project.v"
+    - "chronos_sram_bb.v"
+    - "chronos_fifo.sv"
+    - "chronos_crc32.sv"
+    - "chronos_line_unit.sv"
+    - "chronos_lane.sv"
+    - "chronos_xbar.sv"
+    - "chronos_host_spi.sv"
+    - "chronos_pin_matrix.sv"
+    - "tt_um_chronos.sv"
 
-# The pinout of your project. Leave unused pins blank. DO NOT delete or add any pins.
-# This section is for the datasheet/website. Use descriptive names (e.g., RX, TX, MOSI, SCL, SEG_A, etc.).
 pinout:
   # Inputs
-  ui[0]: ""
-  ui[1]: ""
-  ui[2]: ""
-  ui[3]: ""
-  ui[4]: ""
-  ui[5]: ""
-  ui[6]: ""
-  ui[7]: ""
+  ui[0]: "HOST_SPI_CS_N"
+  ui[1]: "HOST_SPI_SCK"
+  ui[2]: "HOST_SPI_MOSI"
+  ui[3]: "PROTO_IN0"
+  ui[4]: "PROTO_IN1"
+  ui[5]: "PROTO_IN2"
+  ui[6]: "PROTO_IN3"
+  ui[7]: "PROTO_IN4"
 
   # Outputs
-  uo[0]: ""
-  uo[1]: ""
-  uo[2]: ""
-  uo[3]: ""
-  uo[4]: ""
-  uo[5]: ""
-  uo[6]: ""
-  uo[7]: ""
+  uo[0]: "HOST_SPI_MISO"
+  uo[1]: "HOST_IRQ_N"
+  uo[2]: "LANE0_OUT0"
+  uo[3]: "LANE1_OUT0"
+  uo[4]: "LANE2_OUT0"
+  uo[5]: "LANE3_OUT0"
+  uo[6]: "LANE4_OUT0"
+  uo[7]: "LANE5_OUT0"
 
-  # Bidirectional pins
-  uio[0]: ""
-  uio[1]: ""
-  uio[2]: ""
-  uio[3]: ""
-  uio[4]: ""
-  uio[5]: ""
-  uio[6]: ""
-  uio[7]: ""
+  # Bidirectional pins (HW open-drain capable)
+  uio[0]: "LANE0_IO0"
+  uio[1]: "LANE0_IO1"
+  uio[2]: "LANE1_IO0"
+  uio[3]: "LANE1_IO1"
+  uio[4]: "LANE2_IO0"
+  uio[5]: "LANE2_IO1"
+  uio[6]: "LANE3_IO0"
+  uio[7]: "LANE3_IO1"
 
 # Do not change!
 yaml_version: 6

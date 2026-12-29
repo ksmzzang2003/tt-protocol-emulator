@@ -1,0 +1,11 @@
+[gold]
+read_verilog -sv ../../src/smoke_lane.sv
+prep -top smoke_lane
+
+[gate]
+read_verilog -sv smoke_lane_opt.sv
+prep -top smoke_lane
+
+[strategy simple]
+use sat
+depth 16

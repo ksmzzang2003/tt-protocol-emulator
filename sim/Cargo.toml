@@ -1,0 +1,10 @@
+[package]
+name = "chronos_sim"
+version = "0.1.0"
+edition = "2021"
+default-run = "chronos_sim"
+
+[dependencies]
+isa_spec = { path = "../crates/isa_spec" }
+chronos_asm = { path = "../crates/chronos_asm" }
+chronos_golden = { path = "../crates/chronos_golden" }

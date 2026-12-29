@@ -1,0 +1,26 @@
+[tasks]
+bmc
+prove
+cover
+
+[options]
+bmc: mode bmc
+bmc: depth 20
+prove: mode prove
+prove: depth 16
+cover: mode cover
+cover: depth 20
+
+[engines]
+bmc: smtbmc bitwuzla
+prove: aiger rIC3
+cover: smtbmc bitwuzla
+
+[script]
+read -formal -sv -I. chronos_lane_proto.sv
+chparam -set SRAM_DEPTH 256 -set FIFO_DEPTH 4 chronos_lane_proto
+prep -top chronos_lane_proto
+
+[files]
+../../src/gen/chronos_isa_defs.svh
+../../src/proto/chronos_lane_proto.sv

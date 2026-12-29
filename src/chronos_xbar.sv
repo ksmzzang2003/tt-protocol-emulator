@@ -1,0 +1,102 @@
+`timescale 1ns/1ps
+`default_nettype none
+
+// 6-lane inter-lane event bus + 16-bit mailbox stream crossbar.
+// Deterministic priority: higher-index lane wins simultaneous write to same destination.
+module chronos_xbar #(
+    parameter int N_LANES = 6
+) (
+    input  wire                clk,
+    input  wire                rst_n,
+
+    // Event bus (8 sticky event bits shared across all lanes)
+    input  wire [N_LANES*8-1:0] evt_set_flat,
+    input  wire [N_LANES*8-1:0] evt_clr_flat,
+    output reg  [7:0]           evt_latched,
+
+    // Stream mailbox inputs from lanes
+    input  wire [N_LANES-1:0]    out_valid,
+    input  wire [N_LANES*3-1:0]  out_dst_flat,
+    input  wire [N_LANES*16-1:0] out_data_flat,
+
+    // Stream mailbox outputs to lanes
+    input  wire [N_LANES-1:0]    in_ack,
+    output reg  [N_LANES-1:0]    in_valid,
+    output wire [N_LANES*16-1:0] in_data_flat
+);
+    reg [15:0] data_q [0:N_LANES-1];
+    reg [7:0]  set_or;
+    reg [7:0]  clr_or;
+
+    integer i;
+    always @(*) begin
+        set_or = 8'd0;
+        clr_or = 8'd0;
+        for (i = 0; i < N_LANES; i = i + 1) begin
+            set_or = set_or | evt_set_flat[i*8 +: 8];
+            clr_or = clr_or | evt_clr_flat[i*8 +: 8];
+        end
+    end
+
+    genvar g;
+    generate
+        for (g = 0; g < N_LANES; g = g + 1) begin : g_pack
+            assign in_data_flat[g*16 +: 16] = data_q[g];
+        end
+    endgenerate
+
+    integer d;
+    always @(posedge clk) begin
+        if (!rst_n) begin
+            evt_latched <= 8'd0;
+            in_valid    <= {N_LANES{1'b0}};
+            for (d = 0; d < N_LANES; d = d + 1) begin
+                data_q[d] <= 16'd0;
+            end
+        end else begin
+            evt_latched <= (evt_latched & ~clr_or) | set_or;
+            for (d = 0; d < N_LANES; d = d + 1) begin
+                if (in_ack[d]) in_valid[d] <= 1'b0;
+            end
+            for (i = 0; i < N_LANES; i = i + 1) begin
+                if (out_valid[i] && (out_dst_flat[i*3 +: 3] < N_LANES[2:0])) begin
+                    in_valid[out_dst_flat[i*3 +: 3]] <= 1'b1;
+                    data_q[out_dst_flat[i*3 +: 3]]   <= out_data_flat[i*16 +: 16];
+                end
+            end
+        end
+    end
+
+`ifdef FORMAL
+    reg f_past_valid = 1'b0;
+    always @(posedge clk) begin
+        f_past_valid <= 1'b1;
+        if (!f_past_valid) assume (!rst_n);
+
+        if (f_past_valid) begin
+            if (!$past(rst_n)) begin
+                assert (evt_latched == 8'd0);
+                assert (in_valid == {N_LANES{1'b0}});
+            end else begin
+                // Non-interference: lane 0's valid cannot rise unless some lane targeted lane 0
+                if (!$past(in_valid[0]) && in_valid[0]) begin
+                    assert (
+                        ($past(out_valid[0]) && $past(out_dst_flat[2:0]) == 3'd0) ||
+                        ($past(out_valid[1]) && $past(out_dst_flat[5:3]) == 3'd0) ||
+                        ($past(out_valid[2]) && $past(out_dst_flat[8:6]) == 3'd0) ||
+                        ($past(out_valid[3]) && $past(out_dst_flat[11:9]) == 3'd0) ||
+                        ($past(out_valid[4]) && $past(out_dst_flat[14:12]) == 3'd0) ||
+                        ($past(out_valid[5]) && $past(out_dst_flat[17:15]) == 3'd0)
+                    );
+                end
+                // Event bit 0 set dominance
+                if ($past(set_or[0])) assert (evt_latched[0] == 1'b1);
+            end
+            cover (rst_n && in_valid[1] && !in_valid[0]);
+            cover (rst_n && $past(in_valid[1]) && $past(in_ack[1]) && !in_valid[1]);
+        end
+    end
+`endif
+endmodule
+
+`default_nettype wire

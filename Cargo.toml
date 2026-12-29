@@ -1,0 +1,17 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/isa_spec",
+    "crates/chronos_asm",
+    "crates/chronos_golden",
+    "sim",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1

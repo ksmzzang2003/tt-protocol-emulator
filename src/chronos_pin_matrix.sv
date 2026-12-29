@@ -1,0 +1,144 @@
+`timescale 1ns/1ps
+`default_nettype none
+
+// 24-pin Tiny Tapeout Pin Crossbar + Autonomous Pin Reclaim + Global Open-Drain Clamp.
+//
+// Default mapping (no CSR setup needed):
+//   Normal mode (pin_reclaim == 0):
+//     ui_in[0..2] -> Host SPI (CS_N, SCK, MOSI)
+//     uo_out[0]   -> Host SPI MISO
+//     uo_out[1]   -> Host IRQ_N
+//     ui_in[3..7] -> Lanes 0..4 pin_in[5..7] (shared clean inputs)
+//     uo_out[2..7]-> Lane 0..5 pin_out[0] (dedicated TX outputs!)
+//     uio[0..7]   -> Lanes 0..3 / 4..5 bidirectional IOs with HW open-drain safety
+//   Autonomous reclaim mode (pin_reclaim == 1):
+//     Releases ui_in[0..2] and uo_out[0..1] for full 24-pin protocol operation.
+module chronos_pin_matrix #(
+    parameter int N_LANES = 6
+) (
+    input  wire                clk,
+    input  wire                rst_n,
+    input  wire                pin_reclaim,
+
+    // Tiny Tapeout physical pins
+    input  wire [7:0]          ui_in,
+    input  wire [7:0]          uio_in,
+    output reg  [7:0]          uo_out,
+    output reg  [7:0]          uio_out,
+    output reg  [7:0]          uio_oe,
+
+    // Host SPI & IRQ
+    output wire                spi_cs_n,
+    output wire                spi_sck,
+    output wire                spi_mosi,
+    input  wire                spi_miso,
+    input  wire                host_irq_n,
+
+    // Per-lane pin buses (flattened for Yosys compatibility)
+    output wire [N_LANES*8-1:0] lane_pin_in_flat,
+    input  wire [N_LANES*8-1:0] lane_pin_out_flat,
+    input  wire [N_LANES*8-1:0] lane_pin_oe_flat,
+    input  wire [N_LANES*8-1:0] lane_od_mask_flat
+);
+    // Input synchronizer (1-FF low latency stage for deterministic capture)
+    reg [7:0] ui_sync_q;
+    reg [7:0] uio_sync_q;
+    always @(posedge clk) begin
+        if (!rst_n) begin
+            ui_sync_q  <= 8'd0;
+            uio_sync_q <= 8'd0;
+        end else begin
+            ui_sync_q  <= ui_in;
+            uio_sync_q <= uio_in;
+        end
+    end
+
+    // Host SPI disconnected safely in reclaim mode (CS_N forced high!)
+    assign spi_cs_n = pin_reclaim ? 1'b1 : ui_in[0];
+    assign spi_sck  = pin_reclaim ? 1'b0 : ui_in[1];
+    assign spi_mosi = pin_reclaim ? 1'b0 : ui_in[2];
+
+    // Feed synchronized pin state to all 6 lanes
+    // uio_in[7:0] maps directly to lane pin_in[7:0] with lane-specific ui_sync_q on [7:3]
+    genvar g;
+    generate
+        for (g = 0; g < N_LANES; g = g + 1) begin : g_in
+            assign lane_pin_in_flat[g*8 +: 8] = {
+                ui_sync_q[7:5],
+                uio_sync_q[4:0]
+            };
+        end
+    endgenerate
+
+    // Unpack lane outputs/oe/od_mask cleanly
+    wire [7:0] l_out [0:N_LANES-1];
+    wire [7:0] l_oe  [0:N_LANES-1];
+    wire [7:0] l_od  [0:N_LANES-1];
+    generate
+        for (g = 0; g < N_LANES; g = g + 1) begin : g_unpack
+            assign l_out[g] = lane_pin_out_flat[g*8 +: 8];
+            assign l_oe[g]  = lane_pin_oe_flat[g*8 +: 8];
+            assign l_od[g]  = lane_od_mask_flat[g*8 +: 8];
+        end
+    endgenerate
+
+    // Map lane outputs to registered physical pins with strict open-drain clamp
+    // uio[0..1]: Lane 0 pin 0..1 (e.g. I2C SDA/SCL or USB D+/D- or UART TX/RX)
+    // uio[2..3]: Lane 1 pin 0..1 (e.g. SPI MOSI/SCLK)
+    // uio[4..5]: Lane 2 pin 0..1 (e.g. 10BASE-T TXP/TXN)
+    // uio[6..7]: Lane 3 pin 0..1 (e.g. auxiliary/CAN)
+    // uo_out[2..7]: Lane 0..5 pin 0 mirror for zero-contention logic analyzer viewing
+    wire [7:0] cand_uio_out = {l_out[3][1:0], l_out[2][1:0], l_out[1][1:0], l_out[0][1:0]};
+    wire [7:0] cand_uio_oe  = {l_oe[3][1:0],  l_oe[2][1:0],  l_oe[1][1:0],  l_oe[0][1:0]};
+    wire [7:0] cand_uio_od  = {l_od[3][1:0],  l_od[2][1:0],  l_od[1][1:0],  l_od[0][1:0]};
+    wire [7:0] safe_uio_out = cand_uio_out & ~cand_uio_od;
+
+    wire [7:0] cand_uo_out = {
+        l_out[5][0],
+        l_out[4][0],
+        l_out[3][0],
+        l_out[2][0],
+        l_out[1][0],
+        l_out[0][0],
+        pin_reclaim ? l_out[1][1] : host_irq_n,
+        pin_reclaim ? l_out[0][1] : spi_miso
+    };
+
+    always @(posedge clk) begin
+        if (!rst_n) begin
+            uo_out  <= 8'd0;
+            uio_out <= 8'd0;
+            uio_oe  <= 8'd0;
+        end else begin
+            uo_out  <= cand_uo_out;
+            uio_out <= safe_uio_out;
+            uio_oe  <= cand_uio_oe;
+        end
+    end
+
+`ifdef FORMAL
+    reg f_past_valid = 1'b0;
+    always @(posedge clk) begin
+        f_past_valid <= 1'b1;
+        if (!f_past_valid) assume (!rst_n);
+
+        // Host SPI is strictly isolated when pin_reclaim == 1
+        if (pin_reclaim) assert (spi_cs_n == 1'b1);
+
+        if (f_past_valid) begin
+            if (!$past(rst_n)) begin
+                assert (uo_out == 8'd0);
+                assert (uio_out == 8'd0);
+                assert (uio_oe == 8'd0);
+            end else begin
+                // Unbounded global open-drain non-contention across all 8 bidirectional pads!
+                assert (($past(cand_uio_od) & uio_out & uio_oe) == 8'd0);
+            end
+            cover (rst_n && pin_reclaim);
+            cover (rst_n && cand_uio_od != 8'd0 && uio_oe != 8'd0);
+        end
+    end
+`endif
+endmodule
+
+`default_nettype wire
