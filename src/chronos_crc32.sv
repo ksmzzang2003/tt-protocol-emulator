@@ -10,8 +10,14 @@ module chronos_crc32 (
     input  wire        in_bit,
     output wire [31:0] lfsr_out
 );
-    // Exact width mask: (width_m1 == 31) ? 32'hFFFF_FFFF : ((1 << (width_m1 + 1)) - 1)
-    wire [31:0] width_mask = (width_m1 == 5'd31) ? 32'hFFFF_FFFF : ((32'd1 << (width_m1 + 5'd1)) - 32'd1);
+    // Exact width mask via thermometric compare (eliminates barrel shifter + subtractor)
+    reg [31:0] width_mask;
+    integer b;
+    always @(*) begin
+        for (b = 0; b < 32; b = b + 1) begin
+            width_mask[b] = (b[4:0] <= width_m1);
+        end
+    end
     wire        msb_tap    = lfsr_in[width_m1];
     wire        fb         = msb_tap ^ in_bit;
     wire [31:0] shifted    = {lfsr_in[30:0], 1'b0} & width_mask;

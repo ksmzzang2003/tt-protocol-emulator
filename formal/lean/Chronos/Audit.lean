@@ -3,6 +3,8 @@ import Chronos
 #print axioms Chronos.ISADefs.Opcode.decodeNat_toNat
 #print axioms Chronos.Semantics.unpack_pack
 #print axioms Chronos.Semantics.drivePin_openDrainSafe
+#print axioms Chronos.Semantics.trap_disengages_pins
+#print axioms Chronos.Semantics.trap_disengage_openDrainSafe
 #print axioms Chronos.Semantics.hwLoop_zeroBubble
 #print axioms Chronos.Semantics.reset_openDrainSafe_all_traces
 #print axioms Chronos.Timing.execCycles_append
@@ -32,3 +34,5 @@ import Chronos
 #print axioms Chronos.FirmwareCerts.ws2812b_t1l_zeroDrift
 #print axioms Chronos.FirmwareCerts.i2s_bit_zeroDrift
 #print axioms Chronos.FirmwareCerts.swd_bit_zeroDrift
+#print axioms Chronos.FirmwareCerts.ps2_inhibit_zeroDrift
+#print axioms Chronos.FirmwareCerts.jtag_bit_zeroDrift

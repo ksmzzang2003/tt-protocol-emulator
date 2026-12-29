@@ -19,6 +19,7 @@ cover: smtbmc bitwuzla
 [script]
 read -formal -sv chronos_xbar.sv
 prep -top chronos_xbar
+async2sync
 
 [files]
 ../../src/chronos_xbar.sv

@@ -19,6 +19,7 @@ cover: smtbmc bitwuzla
 [script]
 read -formal -sv -I. chronos_fifo.sv chronos_crc32.sv chronos_line_unit.sv chronos_lane.sv
 prep -top chronos_lane
+async2sync
 
 [files]
 ../../src/chronos_isa_defs.svh

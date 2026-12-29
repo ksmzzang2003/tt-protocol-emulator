@@ -19,6 +19,7 @@ cover: smtbmc bitwuzla
 [script]
 read -formal -sv chronos_pin_matrix.sv
 prep -top chronos_pin_matrix
+async2sync
 
 [files]
 ../../src/chronos_pin_matrix.sv

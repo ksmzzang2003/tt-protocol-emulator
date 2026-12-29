@@ -19,6 +19,7 @@ cover: smtbmc bitwuzla
 [script]
 read -formal -sv chronos_fifo.sv
 prep -top chronos_fifo
+async2sync
 
 [files]
 ../../src/chronos_fifo.sv

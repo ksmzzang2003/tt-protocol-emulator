@@ -1544,6 +1544,112 @@ fn test_full_chip_pin_reclaim() {
     println!("OK [14] Full-Chip Autonomous 24-Pin Reclaim Mode (CSR_PIN_RECLAIM=1)");
 }
 
+// =========================================================================
+// Suite 15: PS/2 Keyboard/Mouse Host RX (11-bit frame, odd parity, trap disengage!)
+// =========================================================================
+fn test_ps2_host() {
+    let scancode = 0x1Cu8; // 'A' make code
+    let ones = scancode.count_ones();
+    let good_parity = if ones % 2 == 0 { 1u8 } else { 0u8 };
+
+    for (label, parity_bit, exp_trap) in [
+        ("valid 0x1C", good_parity, false),
+        ("bad parity", good_parity ^ 1, true),
+    ] {
+        let mut rig = LaneRig::new("ps2_host", &[], 0x03);
+        // Idle high
+        for _ in 0..20 { rig.step(0x03); }
+        let mut frame = vec![0u8]; // Start bit
+        for k in 0..8 { frame.push((scancode >> k) & 1); }
+        frame.push(parity_bit);
+        frame.push(1u8); // Stop bit
+
+        for b in frame {
+            // Setup DATA while CLK=1, then pull CLK=0 (falling edge samples!)
+            for _ in 0..10 { rig.step(0x02 | b); }
+            for _ in 0..10 { rig.step(b); }
+            for _ in 0..10 { rig.step(0x02 | b); }
+        }
+        let mut s = rig.step(0x03);
+        for _ in 0..30 {
+            if s.halted != 0 { break; }
+            s = rig.step(0x03);
+        }
+        assert_eq!(rig.od_violations, 0, "PS/2 OD violation!");
+        if exp_trap {
+            assert!(s.trapped != 0 && s.trap_code == 0xB1, "PS/2 ({label}) expected trap 0xB1");
+            // Verify fail-safe hardware trap pin disengage (hi-Z)!
+            assert_eq!(s.pin_oe, 0, "PS/2 trap must disengage pin_oe to hi-Z!");
+            assert_eq!(s.pin_out, 0, "PS/2 trap must zero pin_out!");
+        } else {
+            assert_eq!(s.trapped, 0, "PS/2 ({label}) unexpected trap 0x{:02x}", s.trap_code);
+            assert_eq!(rig.pop_rx(), vec![scancode], "PS/2 scancode mismatch");
+        }
+    }
+    println!("OK [15] PS/2 Host RX (scancode=0x1C + odd parity + trap 0xB1 hi-Z disengage)");
+}
+
+// =========================================================================
+// Suite 16: IEEE 1149.1 JTAG TAP Master (full TAP FSM + 32-bit IDCODE)
+// =========================================================================
+fn test_jtag_master() {
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    enum Tap { Tlr, Rti, SelDr, CapDr, ShiftDr, Exit1Dr, PauseDr, Exit2Dr, UpdateDr }
+
+    let idcode = 0x1BA0_0477u32;
+    let mut state = Tap::Tlr;
+    let mut prev_tck = 0u8;
+    let mut shift_idx = 0usize;
+    let mut rig = LaneRig::new("jtag_master", &[], 0);
+    let mut tdo_in = 0u8;
+    let mut entered_shift_dr = false;
+
+    for _ in 0..800 {
+        let s = rig.step(tdo_in << 3);
+        let tck = (s.pin_out >> 1) & 1;
+        let tms = (s.pin_out >> 2) & 1;
+        if prev_tck == 0 && tck == 1 {
+            if state == Tap::ShiftDr {
+                entered_shift_dr = true;
+                shift_idx += 1;
+            }
+            state = match (state, tms) {
+                (Tap::Tlr, 1) => Tap::Tlr,
+                (Tap::Tlr, 0) => Tap::Rti,
+                (Tap::Rti, 0) => Tap::Rti,
+                (Tap::Rti, 1) => Tap::SelDr,
+                (Tap::SelDr, 0) => Tap::CapDr,
+                (Tap::CapDr, 0) => Tap::ShiftDr,
+                (Tap::CapDr, 1) => Tap::Exit1Dr,
+                (Tap::ShiftDr, 0) => Tap::ShiftDr,
+                (Tap::ShiftDr, 1) => Tap::Exit1Dr,
+                (Tap::Exit1Dr, 0) => Tap::PauseDr,
+                (Tap::Exit1Dr, 1) => Tap::UpdateDr,
+                (Tap::PauseDr, 0) => Tap::PauseDr,
+                (Tap::PauseDr, 1) => Tap::Exit2Dr,
+                (Tap::Exit2Dr, 0) => Tap::ShiftDr,
+                (Tap::Exit2Dr, 1) => Tap::UpdateDr,
+                (Tap::UpdateDr, 0) => Tap::Rti,
+                (Tap::UpdateDr, 1) => Tap::SelDr,
+                _ => Tap::Tlr,
+            };
+        }
+        if prev_tck == 1 && tck == 0 && state == Tap::ShiftDr && shift_idx < 32 {
+            tdo_in = ((idcode >> shift_idx) & 1) as u8;
+        }
+        prev_tck = tck;
+        if s.halted != 0 {
+            break;
+        }
+    }
+    assert!(entered_shift_dr, "JTAG TAP never entered Shift-DR");
+    assert_eq!(state, Tap::Rti, "JTAG TAP did not return to Run-Test/Idle, got {state:?}");
+    let rx = rig.pop_rx();
+    let got_id = u32::from_le_bytes([rx[0], rx[1], rx[2], rx[3]]);
+    assert_eq!(got_id, idcode, "JTAG IDCODE mismatch: got 0x{got_id:08x}");
+    println!("OK [16] IEEE 1149.1 JTAG TAP Master (full FSM -> RTI, IDCODE=0x{got_id:08x})");
+}
+
 fn main() {
     let t0 = Instant::now();
     test_uart_tx();
@@ -1560,8 +1666,10 @@ fn main() {
     test_full_chip_bridge();
     test_full_chip_6lane_concurrent();
     test_full_chip_pin_reclaim();
+    test_ps2_host();
+    test_jtag_master();
     println!(
-        "\n=== ALL 14/14 COMPLIANCE BFM SUITES PASSED IN {:.3}s ===",
+        "\n=== ALL 16/16 COMPLIANCE BFM SUITES PASSED IN {:.3}s ===",
         t0.elapsed().as_secs_f64()
     );
 }

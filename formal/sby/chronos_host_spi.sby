@@ -19,6 +19,7 @@ cover: smtbmc bitwuzla
 [script]
 read -formal -sv -I. chronos_host_spi.sv
 prep -top chronos_host_spi
+async2sync
 setundef -zero
 
 [files]

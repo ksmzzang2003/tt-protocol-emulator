@@ -28,25 +28,50 @@ module chronos_xbar #(
     reg [7:0]  set_or;
     reg [7:0]  clr_or;
 
-    integer i;
+    integer i_comb;
     always @(*) begin
         set_or = 8'd0;
         clr_or = 8'd0;
-        for (i = 0; i < N_LANES; i = i + 1) begin
-            set_or = set_or | evt_set_flat[i*8 +: 8];
-            clr_or = clr_or | evt_clr_flat[i*8 +: 8];
+        for (i_comb = 0; i_comb < N_LANES; i_comb = i_comb + 1) begin
+            set_or = set_or | evt_set_flat[i_comb*8 +: 8];
+            clr_or = clr_or | evt_clr_flat[i_comb*8 +: 8];
         end
     end
 
-    genvar g;
+    wire [N_LANES-1:0] win_valid;
+    wire [15:0]        win_data [0:N_LANES-1];
+
+    genvar g, s_g;
     generate
         for (g = 0; g < N_LANES; g = g + 1) begin : g_pack
             assign in_data_flat[g*16 +: 16] = data_q[g];
+
+            wire [N_LANES-1:0] hit;
+            for (s_g = 0; s_g < N_LANES; s_g = s_g + 1) begin : g_src
+                assign hit[s_g] = out_valid[s_g] && (out_dst_flat[s_g*3 +: 3] == g[2:0]);
+            end
+
+            assign win_valid[g] = |hit;
+
+            // Balanced 6:1 priority mux: higher-index source lane wins simultaneous write.
+            reg [15:0] sel_data;
+            always @(*) begin
+                casez (hit)
+                    6'b1?????: sel_data = out_data_flat[5*16 +: 16];
+                    6'b01????: sel_data = out_data_flat[4*16 +: 16];
+                    6'b001???: sel_data = out_data_flat[3*16 +: 16];
+                    6'b0001??: sel_data = out_data_flat[2*16 +: 16];
+                    6'b00001?: sel_data = out_data_flat[1*16 +: 16];
+                    6'b000001: sel_data = out_data_flat[0*16 +: 16];
+                    default:   sel_data = 16'd0;
+                endcase
+            end
+            assign win_data[g] = sel_data;
         end
     endgenerate
 
     integer d;
-    always @(posedge clk) begin
+    always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             evt_latched <= 8'd0;
             in_valid    <= {N_LANES{1'b0}};
@@ -56,12 +81,11 @@ module chronos_xbar #(
         end else begin
             evt_latched <= (evt_latched & ~clr_or) | set_or;
             for (d = 0; d < N_LANES; d = d + 1) begin
-                if (in_ack[d]) in_valid[d] <= 1'b0;
-            end
-            for (i = 0; i < N_LANES; i = i + 1) begin
-                if (out_valid[i] && (out_dst_flat[i*3 +: 3] < N_LANES[2:0])) begin
-                    in_valid[out_dst_flat[i*3 +: 3]] <= 1'b1;
-                    data_q[out_dst_flat[i*3 +: 3]]   <= out_data_flat[i*16 +: 16];
+                if (win_valid[d]) begin
+                    in_valid[d] <= 1'b1;
+                    data_q[d]   <= win_data[d];
+                end else if (in_ack[d]) begin
+                    in_valid[d] <= 1'b0;
                 end
             end
         end
@@ -74,7 +98,7 @@ module chronos_xbar #(
         if (!f_past_valid) assume (!rst_n);
 
         if (f_past_valid) begin
-            if (!$past(rst_n)) begin
+            if (!rst_n || !$past(rst_n)) begin
                 assert (evt_latched == 8'd0);
                 assert (in_valid == {N_LANES{1'b0}});
             end else begin

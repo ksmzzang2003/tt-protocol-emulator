@@ -185,6 +185,22 @@ pub const ALL_FIRMWARES: &[FirmwareEntry] = &[
         features: "wait_evt, xbar_recv, zero-host 1 Mbaud UART TX",
         source: include_str!("../../../firmware/bridge_uart_tx.asm"),
     },
+    FirmwareEntry {
+        id: "ps2_host",
+        tier: "Tier 3",
+        clock_label: "60 MHz",
+        rate_label: "PS/2 Keyboard/Mouse Host",
+        features: "HW OD, falling-CLK RX, 1-bit GF(2) odd parity, trap disengage",
+        source: include_str!("../../../firmware/ps2_host.asm"),
+    },
+    FirmwareEntry {
+        id: "jtag_master",
+        tier: "Tier 3",
+        clock_label: "60 MHz",
+        rate_label: "7.5 MHz JTAG TAP (IEEE 1149.1)",
+        features: "Full TAP FSM, side-set TCK+TMS, 32-bit IDCODE RX, 8 cyc/bit",
+        source: include_str!("../../../firmware/jtag_master.asm"),
+    },
 ];
 
 pub fn find_firmware(id: &str) -> &'static FirmwareEntry {
@@ -218,9 +234,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn all_21_firmwares_assemble_fit_256_and_pass_static_timing() {
+    fn all_23_firmwares_assemble_fit_256_and_pass_static_timing() {
         let all = assemble_all();
-        assert_eq!(all.len(), 21);
+        assert_eq!(all.len(), 23);
         for (fw, prog) in all {
             assert!(
                 !prog.words.is_empty() && prog.words.len() <= 256,

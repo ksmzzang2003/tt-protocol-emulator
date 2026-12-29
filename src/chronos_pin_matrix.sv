@@ -43,7 +43,7 @@ module chronos_pin_matrix #(
     // Input synchronizer (1-FF low latency stage for deterministic capture)
     reg [7:0] ui_sync_q;
     reg [7:0] uio_sync_q;
-    always @(posedge clk) begin
+    always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             ui_sync_q  <= 8'd0;
             uio_sync_q <= 8'd0;
@@ -135,7 +135,7 @@ module chronos_pin_matrix #(
         pin_reclaim ? l_out[0][1] : spi_miso
     };
 
-    always @(posedge clk) begin
+    always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             uo_out  <= 8'd0;
             uio_out <= 8'd0;
@@ -157,7 +157,7 @@ module chronos_pin_matrix #(
         if (pin_reclaim) assert (spi_cs_n == 1'b1);
 
         if (f_past_valid) begin
-            if (!$past(rst_n)) begin
+            if (!rst_n || !$past(rst_n)) begin
                 assert (uo_out == 8'd0);
                 assert (uio_out == 8'd0);
                 assert (uio_oe == 8'd0);

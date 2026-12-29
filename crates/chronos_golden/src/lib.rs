@@ -812,6 +812,9 @@ impl Lane {
                     self.trap_code = (ins.imm9 & 0xFF) as u8;
                     self.halted = true;
                     self.running = false;
+                    // Fail-safe hardware trap disengage: release all pins to hi-Z!
+                    self.pin_out = 0;
+                    self.pin_oe = 0;
                 }
                 _ => {}
             },
@@ -822,6 +825,13 @@ impl Lane {
             self.loop_active = next_lact;
             self.loop_cnt = next_lcnt;
             self.delay_cnt = next_delay;
+        }
+        // Phase 4: OSR/ISR are architecturally 16-bit registers
+        self.osr &= 0xFFFF;
+        self.isr &= 0xFFFF;
+        if self.trapped {
+            self.pin_out = 0;
+            self.pin_oe = 0;
         }
         self.pin_out &= !self.od_mask;
         self.assert_open_drain_invariant();

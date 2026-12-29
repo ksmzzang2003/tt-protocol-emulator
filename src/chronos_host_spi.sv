@@ -81,9 +81,9 @@ module chronos_host_spi #(
     reg [2:0] bit_cnt_q;
     reg [7:0] sh_in_q;
     reg [7:0] sh_out_q;
-    reg [1:0] wbyte_q;
-    reg [31:0] wbuf_q;
-    reg [31:0] rbuf_q;
+    reg [1:0]  wbyte_q;
+    reg [23:0] wbuf_q;
+    reg [23:0] rbuf_hi_q; // stores rbuf[31:8] (rbuf[7:0] goes straight to tx_next_q)
     reg [1:0]  r_pending_q;
     reg        tx_reload_q;
     reg [7:0]  tx_next_q;
@@ -150,7 +150,7 @@ module chronos_host_spi #(
 
     wire sel_lane_running = |(run_mask & (6'b000001 << sel_lane));
 
-    always @(posedge clk) begin
+    always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             cs_sync_q     <= 2'b11;
             sck_sync_q    <= 3'd0;
@@ -167,8 +167,8 @@ module chronos_host_spi #(
             sh_in_q       <= 8'd0;
             sh_out_q      <= 8'd0;
             wbyte_q       <= 2'd0;
-            wbuf_q        <= 32'd0;
-            rbuf_q        <= 32'd0;
+            wbuf_q        <= 24'd0;
+            rbuf_hi_q     <= 24'd0;
             r_pending_q   <= 2'b00;
             tx_reload_q   <= 1'b0;
             tx_next_q     <= 8'd0;
@@ -199,7 +199,7 @@ module chronos_host_spi #(
             // Advance 2-stage SRAM read pipeline (T: strobe, T+1: SRAM dout valid, T+2: latch)
             r_pending_q <= {r_pending_q[0], 1'b0};
             if (r_pending_q[1]) begin
-                rbuf_q      <= sel_sram_dout;
+                rbuf_hi_q   <= sel_sram_dout[31:8];
                 tx_next_q   <= sel_sram_dout[7:0];
                 tx_reload_q <= 1'b1;
             end
@@ -311,9 +311,9 @@ module chronos_host_spi #(
                             ST_READ: begin
                                 if (cmd_q == HOST_CMD_READ_SRAM) begin
                                     case (wbyte_q)
-                                        2'd0: begin tx_next_q <= rbuf_q[15:8];  tx_reload_q <= 1'b1; end
-                                        2'd1: begin tx_next_q <= rbuf_q[23:16]; tx_reload_q <= 1'b1; end
-                                        2'd2: begin tx_next_q <= rbuf_q[31:24]; tx_reload_q <= 1'b1; sram_addr <= sram_addr + 8'd1; end
+                                        2'd0: begin tx_next_q <= rbuf_hi_q[7:0];   tx_reload_q <= 1'b1; end
+                                        2'd1: begin tx_next_q <= rbuf_hi_q[15:8];  tx_reload_q <= 1'b1; end
+                                        2'd2: begin tx_next_q <= rbuf_hi_q[23:16]; tx_reload_q <= 1'b1; sram_addr <= sram_addr + 8'd1; end
                                         default: begin
                                             if (sel_lane < N_LANES[2:0] && !sel_lane_running) begin
                                                 sram_re        <= (6'b000001 << sel_lane);

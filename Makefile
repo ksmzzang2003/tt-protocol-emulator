@@ -46,7 +46,7 @@ fast-ppa:
 	@./scripts/fast_ppa.sh src/smoke_lane.sv smoke_lane 15000
 
 ppa-chip:
-	@./scripts/ppa_chip.sh 10000
+	@./scripts/ppa_chip.sh 5000 speed
 
 formal:
 	@source ./env.sh && cd formal/sby && \
@@ -65,4 +65,4 @@ eqy: fast-ppa
 
 verify-all: codegen-check certgen-check test-rust lint-sv check-lean sim-lane-diff sim-chip sim-compliance formal eqy ppa-chip
 	@echo ""
-	@echo "=== ALL PHASE 0 + PHASE 1 + PHASE 2 + PHASE 3 VERIFICATION GATES GREEN ==="
+	@echo "=== ALL PHASE 0 + PHASE 1 + PHASE 2 + PHASE 3 + PHASE 4 VERIFICATION GATES GREEN ==="

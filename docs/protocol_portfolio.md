@@ -25,3 +25,5 @@
 | `swd_master` | Tier 3 | **34 / 256** | 60 MHz | 7.5 MHz SWCLK | `swd_bit_exact` (8c) | DPIDR read req, Hi-Z turnaround, ACK check, 32b+parity RX |
 | `bridge_spi_rx` | Tier 3 | **12 / 256** | 60 MHz | On-chip SPI→UART Bridge (RX) | event/edge-driven | SPI Slave Mode 0, zero-latency xbar_send + evt_trig |
 | `bridge_uart_tx` | Tier 3 | **16 / 256** | 60 MHz | On-chip SPI→UART Bridge (TX) | event/edge-driven | wait_evt, xbar_recv, zero-host 1 Mbaud UART TX |
+| `ps2_host` | Tier 3 | **30 / 256** | 60 MHz | PS/2 Keyboard/Mouse Host | `ps2_inhibit_exact` (60c) | HW OD, falling-CLK RX, 1-bit GF(2) odd parity, trap disengage |
+| `jtag_master` | Tier 3 | **35 / 256** | 60 MHz | 7.5 MHz JTAG TAP (IEEE 1149.1) | `jtag_bit_exact` (8c) | Full TAP FSM, side-set TCK+TMS, 32-bit IDCODE RX, 8 cyc/bit |

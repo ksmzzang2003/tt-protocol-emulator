@@ -165,4 +165,20 @@ theorem swd_bit_exact : execCycles swd_bit = 8 := by decide
 theorem swd_bit_zeroDrift : ZeroDriftBitLoop swd_bit 8 :=
   zeroDrift_of_exact_body swd_bit_exact
 
+def ps2_inhibit : Program :=
+  [ { op := .opPinOp, delay := 29 }
+  , { op := .opNopWait, delay := 29 }
+  ]
+theorem ps2_inhibit_exact : execCycles ps2_inhibit = 60 := by decide
+theorem ps2_inhibit_zeroDrift : ZeroDriftBitLoop ps2_inhibit 60 :=
+  zeroDrift_of_exact_body ps2_inhibit_exact
+
+def jtag_bit : Program :=
+  [ { op := .opNopWait, delay := 3 }
+  , { op := .opShiftIn, delay := 3 }
+  ]
+theorem jtag_bit_exact : execCycles jtag_bit = 8 := by decide
+theorem jtag_bit_zeroDrift : ZeroDriftBitLoop jtag_bit 8 :=
+  zeroDrift_of_exact_body jtag_bit_exact
+
 end Chronos.FirmwareCerts

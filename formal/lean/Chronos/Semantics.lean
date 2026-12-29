@@ -199,4 +199,17 @@ theorem reset_openDrainSafe_all_traces (odMask : Bool) (pc sramDepth loopStart l
   intro _
   rfl
 
+/-- Fail-safe hardware trap disengage: trapping forces all pins to hi-Z (`out = false, oe = false`). -/
+def trapPinDisengage (trapped : Bool) (p : PinState) : PinState :=
+  if trapped then { out := false, oe := false } else p
+
+theorem trap_disengages_pins (p : PinState) :
+    trapPinDisengage true p = { out := false, oe := false } := by
+  rfl
+
+theorem trap_disengage_openDrainSafe (odMask : Bool) (p : PinState) :
+    (trapPinDisengage true p).OpenDrainSafe odMask := by
+  intro _
+  rfl
+
 end Chronos.Semantics

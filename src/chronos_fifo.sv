@@ -28,24 +28,23 @@ module chronos_fifo #(
     assign empty = (cnt_q == {(PTR_W+1){1'b0}});
     assign full  = (cnt_q == DEPTH_CNT);
     assign count = cnt_q;
-    assign dout  = mem[rd_ptr_q];
+    assign dout  = empty ? {WIDTH{1'b0}} : mem[rd_ptr_q];
 
     wire do_pop  = rd_en && !empty;
     wire do_push = wr_en && (!full || do_pop);
 
-    integer i;
-    always @(posedge clk) begin
-        if (!rst_n || clr) begin
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
             wr_ptr_q <= {PTR_W{1'b0}};
             rd_ptr_q <= {PTR_W{1'b0}};
             cnt_q    <= {(PTR_W+1){1'b0}};
-            for (i = 0; i < DEPTH; i = i + 1) begin
-                mem[i] <= {WIDTH{1'b0}};
-            end
+        end else if (clr) begin
+            wr_ptr_q <= {PTR_W{1'b0}};
+            rd_ptr_q <= {PTR_W{1'b0}};
+            cnt_q    <= {(PTR_W+1){1'b0}};
         end else begin
             if (do_push) begin
-                mem[wr_ptr_q] <= din;
-                wr_ptr_q      <= wr_ptr_q + {{(PTR_W-1){1'b0}}, 1'b1};
+                wr_ptr_q <= wr_ptr_q + {{(PTR_W-1){1'b0}}, 1'b1};
             end
             if (do_pop) begin
                 rd_ptr_q <= rd_ptr_q + {{(PTR_W-1){1'b0}}, 1'b1};
@@ -55,6 +54,12 @@ module chronos_fifo #(
                 2'b01: cnt_q <= cnt_q - {{PTR_W{1'b0}}, 1'b1};
                 default: cnt_q <= cnt_q;
             endcase
+        end
+    end
+
+    always @(posedge clk) begin
+        if (do_push && !clr) begin
+            mem[wr_ptr_q] <= din;
         end
     end
 
@@ -75,6 +80,8 @@ module chronos_fifo #(
                 // Unbounded count bounds & pointer-count consistency
                 assert (cnt_q <= DEPTH_CNT);
                 assert (wr_ptr_q - rd_ptr_q == cnt_q[PTR_W-1:0]);
+                // Gated empty output safety
+                if (empty) assert (dout == {WIDTH{1'b0}});
                 // No underflow
                 if ($past(empty)) assert (!$past(do_pop));
                 // No overflow without simultaneous pop

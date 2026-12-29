@@ -7,7 +7,8 @@ source "$ROOT/env.sh"
 LIB_SLOW="$PDK_ROOT/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_slow_1p08V_125C.lib"
 OUT_GL="$ROOT/build/tt_um_chronos_gl.v"
 OUT_LOG="$ROOT/build/tt_um_chronos_ppa.log"
-TARGET_PS="${1:-10000}"
+TARGET_PS="${1:-5000}"
+MODE="${2:-speed}"
 
 # 8x4 die = 1724.16 * 710.64 = 1,225,257.13 um^2
 # 6x RM_IHPSG13_1P_256x32 (416.64 x 118.78) = 296,931 um^2; with 12um halo = 377,507 um^2
@@ -18,18 +19,25 @@ SRAM_CLKQ_NS="5.44"
 
 mkdir -p "$ROOT/build"
 
-python3 - "$YOSYS" "$ROOT" "$LIB_SLOW" "$TARGET_PS" "$OUT_GL" "$OUT_LOG" "$DIE_AREA" "$MACRO_AREA" "$MACRO_HALO_AREA" "$SRAM_CLKQ_NS" <<'PY'
+python3 - "$YOSYS" "$ROOT" "$LIB_SLOW" "$TARGET_PS" "$MODE" "$OUT_GL" "$OUT_LOG" "$DIE_AREA" "$MACRO_AREA" "$MACRO_HALO_AREA" "$SRAM_CLKQ_NS" <<'PY'
 import re, subprocess, sys, time
 
-yosys, root, lib_slow, target_ps, out_gl, out_log, die_a, mac_a, halo_a, clkq_s = sys.argv[1:]
+yosys, root, lib_slow, target_ps, mode, out_gl, out_log, die_a, mac_a, halo_a, clkq_s = sys.argv[1:]
 die_a, mac_a, halo_a, clkq_s = map(float, (die_a, mac_a, halo_a, clkq_s))
+
+if mode == "area":
+    abc_script = f"+strash;ifraig;scorr;dc2;dretime;strash;&get,-n;&dch,-f;&nf,-D,{target_ps};&put;buffer,-N,16;topo;upsize;dnsize;stime,-p"
+elif mode == "speed":
+    abc_script = f"+strash;scorr;ifraig;strash;dch,-f;map,-D,{target_ps};buffer;topo;upsize;dnsize;stime,-p"
+else:
+    raise SystemExit(f"ERROR: unknown mode '{mode}' (expected 'speed' or 'area')")
 
 ys = f"""
 read_verilog -sv -DSYNTHESIS -I{root}/src {root}/src/chronos_sram_bb.v {root}/src/chronos_fifo.sv {root}/src/chronos_crc32.sv {root}/src/chronos_line_unit.sv {root}/src/chronos_lane.sv {root}/src/chronos_xbar.sv {root}/src/chronos_host_spi.sv {root}/src/chronos_pin_matrix.sv {root}/src/tt_um_chronos.sv
 hierarchy -check -top tt_um_chronos
 synth -top tt_um_chronos -flatten
 dfflibmap -liberty {lib_slow}
-abc -D {target_ps} -liberty {lib_slow} -script +strash;scorr;ifraig;strash;dch,-f;map,-D,{target_ps};topo;upsize;dnsize;stime,-p
+abc -D {target_ps} -liberty {lib_slow} -script {abc_script}
 clean -purge
 write_verilog -noattr -noexpr -nodec {out_gl}
 stat -liberty {lib_slow}
@@ -59,7 +67,7 @@ tot_pct = (std_area + mac_a) / die_a * 100.0
 crit_ns = clkq_s + (delay_ps / 1000.0) + 0.35 + 1.50
 fmax_mhz = 1000.0 / crit_ns if crit_ns > 0 else 0.0
 
-print(f"OK   [ppa_chip tt_um_chronos] {dt:.2f}s | target={float(target_ps)/1000:.1f}ns ({1e6/float(target_ps):.1f} MHz)")
+print(f"OK   [ppa_chip tt_um_chronos mode={mode}] {dt:.2f}s | target={float(target_ps)/1000:.1f}ns ({1e6/float(target_ps):.1f} MHz)")
 print(f"     cells={cells:,} | FFs={ffs:,} | std={std_area:,.0f} um^2 | sram={mac_a:,.0f} um^2")
 print(f"     eff_util={eff_util:.1f}% (of non-halo 8x4) | total_die={tot_pct:.1f}%")
 print(f"     abc_delay={delay_ps:.0f} ps | direct-SRAM crit={crit_ns:.2f} ns | est_slow_fmax={fmax_mhz:.1f} MHz")
