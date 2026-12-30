@@ -3,7 +3,7 @@
 **Tiny Tapeout × Jane Street Protocol Emulator ASIC Competition**  
 **Target Process:** IHP 130 nm CMOS5L (`ihp-sg13cmos5l`, 5-metal stack; signal routing `Metal2..Metal4`)  
 **Allocation:** `8×4` Tiny Tapeout tiles (`1,724.16 × 710.64 µm`, `1.225 mm²` die)  
-**Status:** **Signed off** (`phase5-gds-signoff-v1`) — 0 DRT DRC · 0 KLayout DRC · 0 Antenna · 0 Netgen LVS · 0 Setup/Hold Violations across all 3 PVT corners · Official Tiny Tapeout Precheck PASS · 5/5 Post-P&R Gate-Level Tests PASS
+**Status:** **Signed off & Hardware-Frozen** (`phase5-gds-signoff-v1` / `phase5-accel-freeze-v1`) — 17/17 silicon SHA-256 frozen · 0 DRT DRC · 0 KLayout DRC · 0 Antenna · 0 Netgen LVS · 0 Setup/Hold Violations across all 3 PVT corners · Official Tiny Tapeout Precheck PASS · **7/7 Post-P&R Gate-Level Tests PASS (incl. 0-cycle Live Single-Lane Hot-Swap & Trap Hi-Z Disengage)**
 
 ![Chronos-5 8x4 GDSII Layout](docs/chronos5_gds_layout.png)
 
@@ -21,8 +21,8 @@
 | **OpenROAD DRT DRC & Antenna** | **0 DRC / 0 Antenna** | `0` critical disconnected pins (`1` unused `ena`) |
 | **KLayout `ihp-sg13cmos5l.drc` & TT Precheck** | **PASS (0 errors)** | `main` table (FEOL/BEOL/OFFGRID/ANGLE/PIN/FORB/REC/CONN), zero-area, pin overlap, boundary & pin checks all ✅ |
 | **Netgen LVS** | **PASS (0 errors)** | `31,516 == 31,516` devices, `31,300 == 31,300` nets, circuits match uniquely |
-| **Post-P&R Gate-Level Simulation** | **5/5 PASS (`0.454 s`)** | Native ARM64 Verilator 5.055 on `tt_submission/tt_um_chronos.v` (`62,132` cycles, `136.9 kcycles/s`) |
-| **Formal Proofs & Verification** | **100% GREEN** | Lean 4.38 (`pluplu-clang` + `aitp`, 0 forbidden axioms), `8/8` SBY (`rIC3` + `bitwuzla`), `6/6 + 2` EQY, `16/16` BFM compliance suites, `23` assembled firmwares |
+| **Post-P&R Gate-Level Simulation** | **7/7 PASS (`0.528 s`)** | Native ARM64 Verilator 5.055 on `tt_submission/tt_um_chronos.v` (`76,164` cycles, `144.4 kcycles/s`) incl. **Live Single-Lane Hot-Swap (`0`-cycle jitter across `822/603/1004` edges)** & **Trap Hi-Z Disengage** |
+| **Formal Proofs & Verification** | **100% GREEN (`1.06 s` warm)** | Lean 4.38 (`pluplu-clang` + `aitp`, 0 forbidden axioms), `8/8` SBY (`rIC3` + `bitwuzla`), `6/6 + 2` EQY, `16/16` BFM compliance suites, `23` assembled firmwares, `hw-freeze` SHA-256 check |
 
 Raw machine-readable signoff reports live in [`docs/results/`](docs/results/).
 
@@ -59,6 +59,19 @@ test/           Tiny Tapeout cocotb CI testbench & behavioral IHP 256x32 SRAM mo
 scripts/        Local Nix LibreLane hardening, GL sim, Lean checker, PPA & EQY helpers
 docs/           Architecture spec, ISA ref, phase reports, GDS render & docs/results/
 ```
+
+---
+
+## Fast Feedback Loop & Competitive Positioning
+
+Applied Elon's 5-step engineering framework across verification, physical iteration, and hardware freeze — see [`docs/feedback_loop_acceleration.md`](docs/feedback_loop_acceleration.md) and the 26-entry public competitor analysis in [`docs/competitive_benchmark.md`](docs/competitive_benchmark.md).
+
+| Command | Live Measured Time | Speedup | Purpose |
+|---|---:|---:|---|
+| `make verify-all` | **`1.06 s` warm** / **`39.11 s` cold** | **`108×` warm** | All 15 parallel cached gates (incl. `hw-freeze`, `pluplu-clang`, `aitp`, BFMs, GL sim) |
+| `make or-grt` / `or-rsz` / `or-sta` | **`2.58 s` / `6.20 s` / `8.11 s`** | **`219×–687×`** | Incremental OpenROAD checkpoints (cached Nix env `0.05 s`) |
+| `make harden-fast` | **`166.37 s` (`2m 46s`)** | **`10.7×`** | Full 5-lane Synth → PDN → Place → CTS → GRT → Post-GRT STA |
+| `make check-freeze` | **`<0.02 s`** | — | Verifies 17/17 frozen `phase5-gds-signoff-v1` silicon SHA-256 hashes |
 
 ---
 

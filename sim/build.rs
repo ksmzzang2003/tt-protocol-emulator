@@ -2,6 +2,32 @@ use std::env;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+fn sha256_inputs(files: &[PathBuf]) -> String {
+    let mut cmd = Command::new("/usr/bin/shasum");
+    cmd.args(["-a", "256"]);
+    for f in files {
+        cmd.arg(f);
+    }
+    let out = cmd.output().expect("failed to run shasum");
+    assert!(out.status.success(), "shasum failed");
+    let mut digest_cmd = Command::new("/usr/bin/shasum");
+    digest_cmd.args(["-a", "256"]);
+    use std::io::Write;
+    let mut child = digest_cmd
+        .stdin(std::process::Stdio::piped())
+        .stdout(std::process::Stdio::piped())
+        .spawn()
+        .expect("failed to spawn shasum");
+    child.stdin.as_mut().unwrap().write_all(&out.stdout).unwrap();
+    let final_out = child.wait_with_output().unwrap();
+    String::from_utf8(final_out.stdout)
+        .unwrap()
+        .split_whitespace()
+        .next()
+        .unwrap()
+        .to_string()
+}
+
 fn build_verilated_lib(
     verilator: &Path,
     verilator_root: &Path,
@@ -13,7 +39,26 @@ fn build_verilated_lib(
     defines: &[&str],
     extra_flags: &[&str],
     bridge_cpp: &Path,
+    extra_hash_files: &[PathBuf],
 ) {
+    let lib_path = out_dir.join(format!("lib{lib_name}.a"));
+    let stamp_path = out_dir.join(format!("{lib_name}.sha256"));
+    let force = env::var("FORCE_VERIFY").as_deref() == Ok("1");
+
+    let mut hash_files: Vec<PathBuf> = sv_files.to_vec();
+    hash_files.push(bridge_cpp.to_path_buf());
+    hash_files.extend_from_slice(extra_hash_files);
+    hash_files.sort();
+    hash_files.dedup();
+    let digest = sha256_inputs(&hash_files);
+
+    if !force && lib_path.is_file() && stamp_path.is_file() {
+        if std::fs::read_to_string(&stamp_path).unwrap_or_default().trim() == digest {
+            println!("cargo:rustc-link-lib=static={lib_name}");
+            return;
+        }
+    }
+
     let obj_dir = out_dir.join(format!("obj_{lib_name}"));
     let _ = std::fs::remove_dir_all(&obj_dir);
 
@@ -60,46 +105,71 @@ fn build_verilated_lib(
     cpp_files.sort();
     cpp_files.dedup();
 
-    let mut objs = Vec::new();
-    for (idx, cpp) in cpp_files.iter().enumerate() {
-        let obj = out_dir.join(format!(
-            "{lib_name}_{idx}_{}.o",
-            cpp.file_stem().unwrap().to_str().unwrap()
-        ));
-        let st = Command::new("clang++")
-            .args([
-                "-std=c++20",
-                "-O3",
-                "-mcpu=apple-m4",
-                "-DNDEBUG",
-                "-DVL_TIME_CONTEXT",
-                "-c",
-                "-I",
-                obj_dir.to_str().unwrap(),
-                "-I",
-                verilator_root.join("include").to_str().unwrap(),
-                "-I",
-                verilator_root.join("include/vltstd").to_str().unwrap(),
-                cpp.to_str().unwrap(),
-                "-o",
-                obj.to_str().unwrap(),
-            ])
-            .status()
-            .expect("failed to invoke clang++");
-        assert!(st.success(), "clang++ failed on {}", cpp.display());
-        objs.push(obj);
-    }
+    let jobs: Vec<(usize, PathBuf, PathBuf)> = cpp_files
+        .iter()
+        .enumerate()
+        .map(|(idx, cpp)| {
+            let obj = out_dir.join(format!(
+                "{lib_name}_{idx}_{}.o",
+                cpp.file_stem().unwrap().to_str().unwrap()
+            ));
+            (idx, cpp.clone(), obj)
+        })
+        .collect();
 
-    let lib_path = out_dir.join(format!("lib{lib_name}.a"));
+    let n_workers = std::thread::available_parallelism()
+        .map(|n| n.get())
+        .unwrap_or(4)
+        .min(jobs.len().max(1));
+
+    let inc_obj = obj_dir.to_str().unwrap().to_string();
+    let inc_vl = verilator_root.join("include").to_str().unwrap().to_string();
+    let inc_vltstd = verilator_root.join("include/vltstd").to_str().unwrap().to_string();
+
+    let chunk_size = (jobs.len() + n_workers - 1) / n_workers;
+    std::thread::scope(|s| {
+        for chunk in jobs.chunks(chunk_size) {
+            let inc_obj = &inc_obj;
+            let inc_vl = &inc_vl;
+            let inc_vltstd = &inc_vltstd;
+            s.spawn(move || {
+                for (_, cpp, obj) in chunk {
+                    let st = Command::new("clang++")
+                        .args([
+                            "-std=c++20",
+                            "-O3",
+                            "-mcpu=apple-m4",
+                            "-DNDEBUG",
+                            "-DVL_TIME_CONTEXT",
+                            "-c",
+                            "-I",
+                            inc_obj,
+                            "-I",
+                            inc_vl,
+                            "-I",
+                            inc_vltstd,
+                            cpp.to_str().unwrap(),
+                            "-o",
+                            obj.to_str().unwrap(),
+                        ])
+                        .status()
+                        .expect("failed to invoke clang++");
+                    assert!(st.success(), "clang++ failed on {}", cpp.display());
+                }
+            });
+        }
+    });
+
     let _ = std::fs::remove_file(&lib_path);
     let mut ar = Command::new("ar");
     ar.args(["rcs", lib_path.to_str().unwrap()]);
-    for o in &objs {
+    for (_, _, o) in &jobs {
         ar.arg(o);
     }
     let st = ar.status().expect("failed to invoke ar");
     assert!(st.success(), "ar failed for {lib_name}");
 
+    std::fs::write(&stamp_path, format!("{digest}\n")).unwrap();
     println!("cargo:rustc-link-lib=static={lib_name}");
 }
 
@@ -120,6 +190,7 @@ fn main() {
     let sram_dir = root.join("test/sram_model");
     let sram_core = sram_dir.join("RM_IHPSG13_1P_core_behavioral_bm_bist.v");
     let sram_256x32 = sram_dir.join("RM_IHPSG13_1P_256x32_c2_bm_bist.v");
+    let isa_defs = src_dir.join("chronos_isa_defs.svh");
 
     let rtl_lane_files = vec![
         sram_core.clone(),
@@ -145,11 +216,12 @@ fn main() {
     for f in &rtl_chip_files {
         println!("cargo:rerun-if-changed={}", f.display());
     }
-    println!("cargo:rerun-if-changed={}", src_dir.join("chronos_isa_defs.svh").display());
+    println!("cargo:rerun-if-changed={}", isa_defs.display());
     println!("cargo:rerun-if-changed={}", src_dir.join("smoke_lane.sv").display());
     println!("cargo:rerun-if-changed={}", manifest_dir.join("csrc/smoke_bridge.cpp").display());
     println!("cargo:rerun-if-changed={}", manifest_dir.join("csrc/lane_bridge.cpp").display());
     println!("cargo:rerun-if-changed={}", manifest_dir.join("csrc/chip_bridge.cpp").display());
+    println!("cargo:rerun-if-env-changed=FORCE_VERIFY");
 
     println!("cargo:rustc-link-search=native={}", out_dir.display());
 
@@ -165,6 +237,7 @@ fn main() {
         &[],
         &[],
         &manifest_dir.join("csrc/smoke_bridge.cpp"),
+        &[],
     );
 
     let common_flags = [
@@ -190,9 +263,10 @@ fn main() {
         &["SIM", "FUNCTIONAL"],
         &common_flags,
         &manifest_dir.join("csrc/lane_bridge.cpp"),
+        std::slice::from_ref(&isa_defs),
     );
 
-    // 3. Full 6-lane tt_um_chronos + 6x real foundry 256x32 SRAM
+    // 3. Full 5-lane tt_um_chronos + 5x real foundry 256x32 SRAM
     build_verilated_lib(
         &verilator,
         &verilator_root,
@@ -204,6 +278,7 @@ fn main() {
         &["SIM", "FUNCTIONAL"],
         &common_flags,
         &manifest_dir.join("csrc/chip_bridge.cpp"),
+        std::slice::from_ref(&isa_defs),
     );
 
     println!("cargo:rustc-link-lib=dylib=c++");

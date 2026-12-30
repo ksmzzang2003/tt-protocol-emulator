@@ -25,8 +25,10 @@ constexpr uint8_t HOST_CMD_STATUS_POLL  = 0x07;
 // Global CSR addresses
 constexpr uint8_t CSR_LANE_RUN_MASK     = 0x00;
 constexpr uint8_t CSR_LANE_RESET_MASK   = 0x01;
+constexpr uint8_t CSR_LANE_TRAP_STATUS  = 0x03;
 constexpr uint8_t CSR_GLOBAL_CYCLE_LO   = 0x04;
 constexpr uint8_t CSR_PIN_RECLAIM       = 0x06;
+constexpr uint8_t CSR_LANE_TRAP_CODE_BASE = 0x20;
 
 // Helper to encode Chronos 32-bit ISA words (matches crates/isa_spec/src/lib.rs verbatim)
 constexpr uint32_t enc(uint8_t op, uint8_t sub, uint8_t rd, uint8_t rs,
@@ -51,6 +53,7 @@ constexpr uint8_t OP_MOV       = 0x7;
 constexpr uint8_t OP_CRC_OP    = 0x8;
 constexpr uint8_t OP_CFG_LANE  = 0x9;
 constexpr uint8_t OP_LOOP_SET  = 0xA;
+constexpr uint8_t OP_JMP       = 0xB;
 constexpr uint8_t OP_EVT_OP    = 0xD;
 constexpr uint8_t OP_HALT_TRAP = 0xF;
 
@@ -66,11 +69,66 @@ struct ChipOut {
     uint8_t uio_oe;
 };
 
+struct EdgeJitterMonitor {
+    bool enabled = false;
+    uint8_t prev_uo = 0;
+    bool has_prev = false;
+    uint64_t last_edge[3] = {0, 0, 0};
+    bool has_edge[3] = {false, false, false};
+    uint64_t exp_high[3] = {5, 7, 4}; // delay=4->5c, delay=6->7c, delay=3->4c
+    uint64_t exp_low[3]  = {6, 8, 5}; // +1c for jmp 0
+    uint64_t edges[3] = {0, 0, 0};
+    int64_t max_err[3] = {0, 0, 0};
+    int first_bad_lane = -1;
+    uint64_t first_bad_got = 0;
+    uint64_t first_bad_exp = 0;
+    uint64_t first_bad_cyc = 0;
+
+    void sample(uint64_t cyc, uint8_t uo_out) {
+        if (!enabled) {
+            has_prev = false;
+            return;
+        }
+        if (!has_prev) {
+            prev_uo = uo_out;
+            has_prev = true;
+            return;
+        }
+        for (int l = 0; l < 3; ++l) {
+            uint8_t bit = static_cast<uint8_t>(2 + l);
+            bool prev_b = ((prev_uo >> bit) & 1U) != 0;
+            bool cur_b  = ((uo_out >> bit) & 1U) != 0;
+            if (cur_b != prev_b) {
+                if (has_edge[l]) {
+                    uint64_t width = cyc - last_edge[l];
+                    // Transition 1->0 ends HIGH pulse; 0->1 ends LOW pulse
+                    uint64_t exp = (!cur_b) ? exp_high[l] : exp_low[l];
+                    int64_t err = static_cast<int64_t>(width) - static_cast<int64_t>(exp);
+                    if (err < 0) err = -err;
+                    if (err > max_err[l]) max_err[l] = err;
+                    if (err != 0 && first_bad_lane < 0) {
+                        first_bad_lane = l;
+                        first_bad_got = width;
+                        first_bad_exp = exp;
+                        first_bad_cyc = cyc;
+                    }
+                }
+                last_edge[l] = cyc;
+                has_edge[l] = true;
+                edges[l]++;
+            }
+        }
+        prev_uo = uo_out;
+    }
+};
+
 struct GlHarness {
     Vtt_um_chronos* dut;
     uint8_t uio_in = 0;
     int half_div = 6;
     uint64_t total_cycles = 0;
+    EdgeJitterMonitor jitter_mon;
+    bool saw_uio_oe_hi = false;
 
     GlHarness() : dut(new Vtt_um_chronos) {
         dut->clk = 0;
@@ -96,11 +154,14 @@ struct GlHarness {
         dut->clk = 0;
         dut->eval();
         total_cycles++;
-        return ChipOut{
+        ChipOut out{
             static_cast<uint8_t>(dut->uo_out),
             static_cast<uint8_t>(dut->uio_out),
             static_cast<uint8_t>(dut->uio_oe),
         };
+        jitter_mon.sample(total_cycles, out.uo_out);
+        if ((out.uio_oe & 0xC0) == 0xC0) saw_uio_oe_hi = true;
+        return out;
     }
 
     void reset(int cycles = 8) {
@@ -391,8 +452,108 @@ int main(int argc, char** argv) {
           o_done.uo_out);
     std::printf("OK [GL test 5] 24-pin CSR_PIN_RECLAIM loopback (ui_in[0..1] -> lane0 -> uo_out[0]) verified!\n");
 
+    // -------------------------------------------------------------------------
+    // Test 6: Live single-lane hot-swap over Host SPI with 0-cycle jitter proof
+    // -------------------------------------------------------------------------
+    h.reset(8);
+    // Lanes 0, 1, 2 generate continuous exact square waves on uo_out[2], uo_out[3], uo_out[4]
+    std::vector<uint32_t> p_wave0 = {
+        enc(OP_PIN_OP, 0, 0, 0, false, 0, 4, 1), // HIGH for 5 cycles
+        enc(OP_PIN_OP, 0, 0, 0, false, 0, 4, 0), // LOW for 5 cycles + 1 cycle jmp = 6
+        enc(OP_JMP,    0, 0, 0, false, 0, 0, 0),
+    };
+    std::vector<uint32_t> p_wave1 = {
+        enc(OP_PIN_OP, 0, 0, 0, false, 0, 6, 1), // HIGH for 7 cycles
+        enc(OP_PIN_OP, 0, 0, 0, false, 0, 6, 0), // LOW for 7 cycles + 1 cycle jmp = 8
+        enc(OP_JMP,    0, 0, 0, false, 0, 0, 0),
+    };
+    std::vector<uint32_t> p_wave2 = {
+        enc(OP_PIN_OP, 0, 0, 0, false, 0, 3, 1), // HIGH for 4 cycles
+        enc(OP_PIN_OP, 0, 0, 0, false, 0, 3, 0), // LOW for 4 cycles + 1 cycle jmp = 5
+        enc(OP_JMP,    0, 0, 0, false, 0, 0, 0),
+    };
+    // Lane 4 firmware v1: push 0x11 to RX FIFO and halt
+    std::vector<uint32_t> p_l4_v1 = {
+        enc(OP_ALU_I,     0, REG_R0, 0, false, 0, 0, 0x11),
+        enc(OP_FIFO_OP,   3, 0, REG_R0, false, 0, 0, 0),
+        enc(OP_HALT_TRAP, 0, 0, 0,      false, 0, 0, 0),
+    };
+    // Lane 4 firmware v2 (hot-swapped while lanes 0..2 keep running!): pull, +1, push, halt
+    std::vector<uint32_t> p_l4_v2 = {
+        enc(OP_FIFO_OP,   0, 0,      0,       false, 0, 0, 0),
+        enc(OP_MOV,       0, REG_R0, REG_OSR, false, 0, 0, 0),
+        enc(OP_ALU_I,     2, REG_R0, 0,       false, 0, 0, 1),
+        enc(OP_FIFO_OP,   3, 0,      REG_R0,  false, 0, 0, 0),
+        enc(OP_HALT_TRAP, 0, 0,      0,       false, 0, 0, 0),
+    };
+    h.write_sram(0, 0, p_wave0);
+    h.write_sram(1, 0, p_wave1);
+    h.write_sram(2, 0, p_wave2);
+    h.write_sram(4, 0, p_l4_v1);
+    h.write_csr(CSR_LANE_RUN_MASK, 0x17); // Start lanes 0, 1, 2, 4 concurrently
+    for (int i = 0; i < 80; ++i) h.tick(0x01);
+
+    // Enable per-cycle edge-jitter monitor across EVERY cycle of live hot-swap!
+    h.jitter_mon = EdgeJitterMonitor{};
+    h.jitter_mon.enabled = true;
+
+    CHECK(h.pop_rx_fifo(4) == 0x11, "hot-swap v1 RX mismatch");
+    h.write_csr(CSR_LANE_RUN_MASK, 0x07);     // Halt ONLY lane 4 (keep 0,1,2 running!)
+    h.write_csr(CSR_LANE_RESET_MASK, 0x10);   // Reset ONLY lane 4
+    h.write_csr(CSR_LANE_RESET_MASK, 0x00);
+    h.write_sram(4, 0, p_l4_v2);              // Hot-reload lane 4 SRAM over Host SPI!
+    h.push_tx_fifo(4, {0x5A});
+    h.write_csr(CSR_LANE_RUN_MASK, 0x17);     // Restart ONLY lane 4
+    for (int i = 0; i < 200; ++i) h.tick(0x01);
+    uint8_t l4_v2_rx = h.pop_rx_fifo(4);
+    h.jitter_mon.enabled = false;
+
+    CHECK(l4_v2_rx == 0x5B, "hot-swap v2 RX mismatch: got 0x%02x exp 0x5B", l4_v2_rx);
+    CHECK(h.jitter_mon.first_bad_lane < 0,
+          "hot-swap disturbed lane %d at cyc %llu: width=%llu exp=%llu",
+          h.jitter_mon.first_bad_lane,
+          static_cast<unsigned long long>(h.jitter_mon.first_bad_cyc),
+          static_cast<unsigned long long>(h.jitter_mon.first_bad_got),
+          static_cast<unsigned long long>(h.jitter_mon.first_bad_exp));
+    for (int l = 0; l < 3; ++l) {
+        CHECK(h.jitter_mon.edges[l] >= 40, "lane %d too few edges during hot-swap: %llu",
+              l, static_cast<unsigned long long>(h.jitter_mon.edges[l]));
+        CHECK(h.jitter_mon.max_err[l] == 0, "lane %d nonzero jitter: %lld cyc",
+              l, static_cast<long long>(h.jitter_mon.max_err[l]));
+    }
+    std::printf("OK [GL test 6] Live single-lane hot-swap (0x11 -> reload -> 0x5A+1=0x5B) with 0-cycle jitter across lanes 0..2 (%llu/%llu/%llu edges)!\n",
+                static_cast<unsigned long long>(h.jitter_mon.edges[0]),
+                static_cast<unsigned long long>(h.jitter_mon.edges[1]),
+                static_cast<unsigned long long>(h.jitter_mon.edges[2]));
+
+    // -------------------------------------------------------------------------
+    // Test 7: Fail-safe trap pin disengage (Hi-Z) on post-P&R netlist
+    // -------------------------------------------------------------------------
+    h.write_csr(CSR_LANE_RUN_MASK, 0x00);
+    h.write_csr(CSR_LANE_RESET_MASK, 0x08);
+    h.write_csr(CSR_LANE_RESET_MASK, 0x00);
+    h.saw_uio_oe_hi = false;
+    std::vector<uint32_t> p_trap = {
+        enc(OP_PIN_OP,    1, 0, 0, false, 0, 0,  0x03), // pin_oe = 0x03 (uio[7:6] driven)
+        enc(OP_PIN_OP,    0, 0, 0, false, 0, 10, 0x03), // drive high for 11 cycles
+        enc(OP_HALT_TRAP, 1, 0, 0, false, 0, 0,  0x2A), // trap with code 0x2A -> force Hi-Z!
+    };
+    h.write_sram(3, 0, p_trap);
+    h.write_csr(CSR_LANE_RUN_MASK, 0x08);
+    ChipOut o_post_trap{};
+    for (int i = 0; i < 60; ++i) o_post_trap = h.tick(0x01);
+    CHECK(h.saw_uio_oe_hi, "expected lane 3 uio_oe[7:6]==0x3 before trap");
+    CHECK((o_post_trap.uio_oe & 0xC0) == 0x00,
+          "trap failed to disengage uio_oe[7:6] to Hi-Z: got uio_oe=0x%02x", o_post_trap.uio_oe);
+    uint8_t trap_st = h.read_csr(CSR_LANE_TRAP_STATUS);
+    uint8_t trap_cd = h.read_csr(CSR_LANE_TRAP_CODE_BASE + 3);
+    CHECK((trap_st & 0x08) != 0, "CSR_LANE_TRAP_STATUS bit 3 not set: 0x%02x", trap_st);
+    CHECK(trap_cd == 0x2A, "CSR_LANE_TRAP_CODE[3] mismatch: got 0x%02x exp 0x2A", trap_cd);
+    std::printf("OK [GL test 7] Fail-safe trap pin disengage (uio_oe 0x3 -> Hi-Z 0x0, status=0x%02x, code=0x%02x) verified!\n",
+                trap_st, trap_cd);
+
     auto dt = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
-    std::printf("\n=== ALL 5 POST-P&R GATE-LEVEL TESTS PASSED (%llu cycles in %.3fs = %.2f kcycles/s) ===\n",
+    std::printf("\n=== ALL 7 POST-P&R GATE-LEVEL TESTS PASSED (%llu cycles in %.3fs = %.2f kcycles/s) ===\n",
                 static_cast<unsigned long long>(h.total_cycles),
                 dt,
                 (static_cast<double>(h.total_cycles) / dt) / 1e3);

@@ -4,11 +4,24 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 source "$ROOT/env.sh"
 
+FORCE="${FORCE_VERIFY:-0}"
+POS_ARGS=()
+for arg in "$@"; do
+  case "$arg" in
+    --force) FORCE="1" ;;
+    *) POS_ARGS+=("$arg") ;;
+  esac
+done
+
 LIB_SLOW="$PDK_ROOT/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_slow_1p08V_125C.lib"
 OUT_GL="$ROOT/build/tt_um_chronos_gl.v"
 OUT_LOG="$ROOT/build/tt_um_chronos_ppa.log"
-TARGET_PS="${1:-5000}"
-MODE="${2:-speed}"
+TARGET_PS="${POS_ARGS[0]:-5000}"
+MODE="${POS_ARGS[1]:-speed}"
+
+CACHE_DIR="$ROOT/build/cache"
+STAMP="$CACHE_DIR/ppa_${MODE}_${TARGET_PS}.sha256"
+CACHED_TXT="$CACHE_DIR/ppa_${MODE}_${TARGET_PS}.txt"
 
 # 8x4 die = 1724.16 * 710.64 = 1,225,257.13 um^2
 # 5x RM_IHPSG13_1P_256x32 (416.64 x 118.78) = 247,442.4 um^2; with 10um halo = 307,650 um^2
@@ -17,12 +30,32 @@ MACRO_AREA="247442.37"
 MACRO_HALO_AREA="307650.00"
 SRAM_CLKQ_NS="5.44"
 
-mkdir -p "$ROOT/build"
+mkdir -p "$ROOT/build" "$CACHE_DIR"
 
-python3 - "$YOSYS" "$ROOT" "$LIB_SLOW" "$TARGET_PS" "$MODE" "$OUT_GL" "$OUT_LOG" "$DIE_AREA" "$MACRO_AREA" "$MACRO_HALO_AREA" "$SRAM_CLKQ_NS" <<'PY'
+INPUTS=(
+  "$ROOT/src/chronos_sram_bb.v"
+  "$ROOT/src/chronos_isa_defs.svh"
+  "$ROOT/src/chronos_fifo.sv"
+  "$ROOT/src/chronos_crc32.sv"
+  "$ROOT/src/chronos_line_unit.sv"
+  "$ROOT/src/chronos_lane.sv"
+  "$ROOT/src/chronos_xbar.sv"
+  "$ROOT/src/chronos_host_spi.sv"
+  "$ROOT/src/chronos_pin_matrix.sv"
+  "$ROOT/src/tt_um_chronos.sv"
+  "$ROOT/scripts/ppa_chip.sh"
+)
+DIGEST="$( (echo "$TARGET_PS:$MODE"; shasum -a 256 "${INPUTS[@]}") | shasum -a 256 | awk '{print $1}' )"
+
+if [ "$FORCE" != "1" ] && [ -f "$STAMP" ] && [ -f "$CACHED_TXT" ] && [ "$(cat "$STAMP")" = "$DIGEST" ]; then
+  sed 's/^OK   \[ppa_chip /CACHED [ppa_chip /' "$CACHED_TXT"
+  exit 0
+fi
+
+python3 - "$YOSYS" "$ROOT" "$LIB_SLOW" "$TARGET_PS" "$MODE" "$OUT_GL" "$OUT_LOG" "$DIE_AREA" "$MACRO_AREA" "$MACRO_HALO_AREA" "$SRAM_CLKQ_NS" "$STAMP" "$CACHED_TXT" "$DIGEST" <<'PY'
 import re, subprocess, sys, time
 
-yosys, root, lib_slow, target_ps, mode, out_gl, out_log, die_a, mac_a, halo_a, clkq_s = sys.argv[1:]
+yosys, root, lib_slow, target_ps, mode, out_gl, out_log, die_a, mac_a, halo_a, clkq_s, stamp, cached_txt, digest = sys.argv[1:]
 die_a, mac_a, halo_a, clkq_s = map(float, (die_a, mac_a, halo_a, clkq_s))
 
 if mode == "area":
@@ -63,12 +96,18 @@ dm = re.search(r"Delay\s*=\s*([0-9.]+)\s*ps", txt)
 delay_ps = float(dm.group(1)) if dm else -1.0
 eff_util = std_area / (die_a - halo_a) * 100.0
 tot_pct = (std_area + mac_a) / die_a * 100.0
-# Direct-SRAM worst-case path: SRAM clk->Q (5.44 ns) + abc_delay + setup(0.35) + wire(1.50)
 crit_ns = clkq_s + (delay_ps / 1000.0) + 0.35 + 1.50
 fmax_mhz = 1000.0 / crit_ns if crit_ns > 0 else 0.0
 
-print(f"OK   [ppa_chip tt_um_chronos mode={mode}] {dt:.2f}s | target={float(target_ps)/1000:.1f}ns ({1e6/float(target_ps):.1f} MHz)")
-print(f"     cells={cells:,} | FFs={ffs:,} | std={std_area:,.0f} um^2 | sram={mac_a:,.0f} um^2")
-print(f"     eff_util={eff_util:.1f}% (of non-halo 8x4) | total_die={tot_pct:.1f}%")
-print(f"     abc_delay={delay_ps:.0f} ps | direct-SRAM crit={crit_ns:.2f} ns | est_slow_fmax={fmax_mhz:.1f} MHz")
+summary = "\n".join([
+    f"OK   [ppa_chip tt_um_chronos mode={mode}] {dt:.2f}s | target={float(target_ps)/1000:.1f}ns ({1e6/float(target_ps):.1f} MHz)",
+    f"     cells={cells:,} | FFs={ffs:,} | std={std_area:,.0f} um^2 | sram={mac_a:,.0f} um^2",
+    f"     eff_util={eff_util:.1f}% (of non-halo 8x4) | total_die={tot_pct:.1f}%",
+    f"     abc_delay={delay_ps:.0f} ps | direct-SRAM crit={crit_ns:.2f} ns | est_slow_fmax={fmax_mhz:.1f} MHz",
+]) + "\n"
+print(summary, end="")
+with open(cached_txt, "w") as f:
+    f.write(summary)
+with open(stamp, "w") as f:
+    f.write(digest + "\n")
 PY

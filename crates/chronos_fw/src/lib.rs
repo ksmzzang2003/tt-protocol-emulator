@@ -1,4 +1,4 @@
-//! Embedded Chronos-6 protocol firmware portfolio (Tier 1, Tier 2, Tier 3).
+//! Embedded Chronos-5 protocol firmware portfolio (Tier 1, Tier 2, Tier 3).
 //!
 //! Every firmware is assembled from `firmware/*.asm`, statically verified to fit
 //! inside a single `RM_IHPSG13_1P_256x32` SRAM macro (`<= 256` instructions), and

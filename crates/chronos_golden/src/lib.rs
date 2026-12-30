@@ -1,4 +1,4 @@
-//! Cycle-accurate golden behavioral model of the Chronos-6 protocol emulator.
+//! Cycle-accurate golden behavioral model of the Chronos-5 protocol emulator.
 //!
 //! Matches `src/chronos_lane.sv` bit-for-bit and cycle-for-cycle:
 //! - Zero-Bubble Direct-SRAM execution:
@@ -839,7 +839,7 @@ impl Lane {
     }
 }
 
-/// Multi-lane Chronos-6 fabric with shared global cycle counter, event bus, and crossbar mailbox.
+/// Multi-lane Chronos-5 fabric with shared global cycle counter, event bus, and crossbar mailbox.
 pub struct Fabric {
     pub lanes: Vec<Lane>,
     pub global_cycle: u64,

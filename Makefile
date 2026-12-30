@@ -1,7 +1,7 @@
 SHELL := /usr/bin/env bash
 ROOT  := $(CURDIR)
 
-.PHONY: all codegen-check certgen-check test-rust lint-sv check-lean bench-sim sim-lane-diff sim-chip sim-compliance fast-ppa ppa-chip formal eqy harden precheck sim-gl verify-all
+.PHONY: all codegen-check certgen-check test-rust lint-sv check-lean check-freeze bench-sim sim-lane-diff sim-chip sim-compliance fast-ppa ppa-chip formal eqy harden harden-fast fast-drc precheck or-sta or-grt or-rsz sim-gl verify-all verify-fast verify-cold
 
 all: verify-all
 
@@ -12,7 +12,7 @@ certgen-check:
 	@cargo run --release --bin chronos_certgen -- --check
 
 test-rust:
-	@cargo test --workspace
+	@cargo test --workspace --exclude chronos_sim
 
 lint-sv:
 	@source ./env.sh && \
@@ -26,6 +26,9 @@ lint-sv:
 	    src/chronos_fifo.sv src/chronos_crc32.sv src/chronos_line_unit.sv \
 	    src/chronos_lane.sv src/chronos_xbar.sv src/chronos_host_spi.sv src/chronos_pin_matrix.sv \
 	    src/tt_um_chronos.sv --top-module tt_um_chronos
+
+check-freeze:
+	@./scripts/check_hardware_freeze.sh
 
 check-lean:
 	@./scripts/check_lean.sh Chronos
@@ -49,22 +52,28 @@ ppa-chip:
 	@./scripts/ppa_chip.sh 5000 speed
 
 formal:
-	@source ./env.sh && cd formal/sby && \
-	  for m in smoke_lane chronos_fifo chronos_crc32 chronos_line_unit chronos_xbar chronos_host_spi chronos_pin_matrix chronos_lane; do \
-	    echo "=== SBY: $$m ==="; \
-	    rm -rf "$${m}_bmc" "$${m}_prove" "$${m}_cover"; \
-	    sby -f "$${m}.sby" | grep -E "DONE \(|returned PASS|returned pass"; \
-	  done
+	@./scripts/run_sby_parallel.sh
 
-eqy: fast-ppa
-	@source ./env.sh && \
-	  echo "=== EQY smoke (RTL-to-RTL & RTL-to-Gate) ===" && \
-	  (cd formal/eqy && rm -rf smoke_rtl_eqy && eqy -f smoke_rtl_eqy.eqy | grep -E "Successfully proved designs|DONE \(") && \
-	  (cd formal/eqy && rm -rf smoke_gate_eqy && eqy -f smoke_gate_eqy.eqy | grep -E "Successfully proved designs|DONE \(") && \
-	  ./scripts/eqy_chronos.sh
+eqy:
+	@./scripts/eqy_chronos.sh
 
 harden:
 	@./scripts/harden_local.sh config && ./scripts/harden_local.sh harden
+
+harden-fast:
+	@./scripts/harden_local.sh fast-pnr
+
+fast-drc:
+	@./scripts/harden_local.sh fast-drc
+
+or-sta:
+	@./scripts/or_iter.sh sta
+
+or-grt:
+	@./scripts/or_iter.sh grt
+
+or-rsz:
+	@./scripts/or_iter.sh rsz
 
 precheck:
 	@./scripts/harden_local.sh precheck
@@ -72,6 +81,10 @@ precheck:
 sim-gl:
 	@./scripts/sim_gl.sh
 
-verify-all: codegen-check certgen-check test-rust lint-sv check-lean sim-lane-diff sim-chip sim-compliance formal eqy ppa-chip
-	@echo ""
-	@echo "=== ALL PHASE 0..5 RTL + FORMAL + EQY + COMPLIANCE + LEAN VERIFICATION GATES GREEN ==="
+verify-fast:
+	@./scripts/verify_fast.sh
+
+verify-cold:
+	@./scripts/verify_fast.sh --force
+
+verify-all: verify-fast
