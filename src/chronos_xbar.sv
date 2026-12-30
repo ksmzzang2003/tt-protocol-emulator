@@ -1,10 +1,10 @@
 `timescale 1ns/1ps
 `default_nettype none
 
-// 6-lane inter-lane event bus + 16-bit mailbox stream crossbar.
+// 5-lane inter-lane event bus + 16-bit mailbox stream crossbar.
 // Deterministic priority: higher-index lane wins simultaneous write to same destination.
 module chronos_xbar #(
-    parameter int N_LANES = 6
+    parameter int N_LANES = 5
 ) (
     input  wire                clk,
     input  wire                rst_n,
@@ -53,17 +53,16 @@ module chronos_xbar #(
 
             assign win_valid[g] = |hit;
 
-            // Balanced 6:1 priority mux: higher-index source lane wins simultaneous write.
+            // Balanced 5:1 priority mux: higher-index source lane wins simultaneous write.
             reg [15:0] sel_data;
             always @(*) begin
                 casez (hit)
-                    6'b1?????: sel_data = out_data_flat[5*16 +: 16];
-                    6'b01????: sel_data = out_data_flat[4*16 +: 16];
-                    6'b001???: sel_data = out_data_flat[3*16 +: 16];
-                    6'b0001??: sel_data = out_data_flat[2*16 +: 16];
-                    6'b00001?: sel_data = out_data_flat[1*16 +: 16];
-                    6'b000001: sel_data = out_data_flat[0*16 +: 16];
-                    default:   sel_data = 16'd0;
+                    5'b1????: sel_data = out_data_flat[4*16 +: 16];
+                    5'b01???: sel_data = out_data_flat[3*16 +: 16];
+                    5'b001??: sel_data = out_data_flat[2*16 +: 16];
+                    5'b0001?: sel_data = out_data_flat[1*16 +: 16];
+                    5'b00001: sel_data = out_data_flat[0*16 +: 16];
+                    default:  sel_data = 16'd0;
                 endcase
             end
             assign win_data[g] = sel_data;
@@ -109,8 +108,7 @@ module chronos_xbar #(
                         ($past(out_valid[1]) && $past(out_dst_flat[5:3]) == 3'd0) ||
                         ($past(out_valid[2]) && $past(out_dst_flat[8:6]) == 3'd0) ||
                         ($past(out_valid[3]) && $past(out_dst_flat[11:9]) == 3'd0) ||
-                        ($past(out_valid[4]) && $past(out_dst_flat[14:12]) == 3'd0) ||
-                        ($past(out_valid[5]) && $past(out_dst_flat[17:15]) == 3'd0)
+                        ($past(out_valid[4]) && $past(out_dst_flat[14:12]) == 3'd0)
                     );
                 end
                 // Event bit 0 set dominance

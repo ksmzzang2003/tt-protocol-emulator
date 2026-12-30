@@ -9,12 +9,12 @@
 //     uo_out[0]   -> Host SPI MISO
 //     uo_out[1]   -> Host IRQ_N
 //     ui_in[3..7] -> Lanes 0..4 pin_in[5..7] (shared clean inputs)
-//     uo_out[2..7]-> Lane 0..5 pin_out[0] (dedicated TX outputs!)
+//     uo_out[2..7]-> Lane 0..4 pin_out[0] + Lane 4 pin_out[1] (dedicated TX outputs!)
 //     uio[0..7]   -> Lanes 0..3 / 4..5 bidirectional IOs with HW open-drain safety
 //   Autonomous reclaim mode (pin_reclaim == 1):
 //     Releases ui_in[0..2] and uo_out[0..1] for full 24-pin protocol operation.
 module chronos_pin_matrix #(
-    parameter int N_LANES = 6
+    parameter int N_LANES = 5
 ) (
     input  wire                clk,
     input  wire                rst_n,
@@ -92,12 +92,6 @@ module chronos_pin_matrix #(
         pin_reclaim ? ui_sync_q[0] : uio_sync_q[4],
         uio_sync_q[2], uio_sync_q[0], ui_sync_q[7], ui_sync_q[4], ui_sync_q[3]
     };
-    assign lane_pin_in_flat[5*8 +: 8] = {
-        pin_reclaim ? ui_sync_q[2] : uio_sync_q[4],
-        pin_reclaim ? ui_sync_q[1] : uio_sync_q[7],
-        pin_reclaim ? ui_sync_q[0] : uio_sync_q[5],
-        uio_sync_q[3], uio_sync_q[1], ui_sync_q[7], ui_sync_q[6], ui_sync_q[5]
-    };
 
     genvar g;
 
@@ -118,14 +112,14 @@ module chronos_pin_matrix #(
     // uio[2..3]: Lane 1 pin 0..1 (e.g. SPI MOSI/SCLK)
     // uio[4..5]: Lane 2 pin 0..1 (e.g. 10BASE-T TXP/TXN)
     // uio[6..7]: Lane 3 pin 0..1 (e.g. auxiliary/CAN)
-    // uo_out[2..7]: Lane 0..5 pin 0 mirror for zero-contention logic analyzer viewing
+    // uo_out[2..6]: Lane 0..4 pin 0 mirror; uo_out[7]: Lane 4 pin 1
     wire [7:0] cand_uio_out = {l_out[3][1:0], l_out[2][1:0], l_out[1][1:0], l_out[0][1:0]};
     wire [7:0] cand_uio_oe  = {l_oe[3][1:0],  l_oe[2][1:0],  l_oe[1][1:0],  l_oe[0][1:0]};
     wire [7:0] cand_uio_od  = {l_od[3][1:0],  l_od[2][1:0],  l_od[1][1:0],  l_od[0][1:0]};
     wire [7:0] safe_uio_out = cand_uio_out & ~cand_uio_od;
 
     wire [7:0] cand_uo_out = {
-        l_out[5][0],
+        l_out[4][1],
         l_out[4][0],
         l_out[3][0],
         l_out[2][0],

@@ -1320,38 +1320,34 @@ fn test_full_chip_bridge() {
 }
 
 // =========================================================================
-// Suite 13: Full-Chip 6-Lane Simultaneous Multi-Protocol Concurrency!
+// Suite 13: Full-Chip 5-Lane Simultaneous Multi-Protocol Concurrency!
 // =========================================================================
-fn test_full_chip_6lane_concurrent() {
+fn test_full_chip_5lane_concurrent() {
     let mut bfm = HostSpiBfm::new(4);
-    // Load 6 DIFFERENT protocols into ALL 6 foundry 256x32 SRAM macros!
+    // Load 5 DIFFERENT protocols into ALL 5 foundry 256x32 SRAM macros!
     bfm.load_fw(0, "i2c_master");
     bfm.load_fw(1, "spi_master_m0");
     bfm.load_fw(2, "eth_10base_t_tx");
     bfm.load_fw(3, "can_node");
     bfm.load_fw(4, "ws2812b_tx");
-    bfm.load_fw(5, "uart_tx");
 
     let eth_pl = [0xDEu8, 0xAD, 0xBE, 0xEF];
     let spi_pl = [0xA5u8, 0x3C];
     let grb_pl = [0xA5u8, 0x5A, 0x3C];
-    let uart_pl = b"TT";
     bfm.push_tx(0, &[1, 0xA0]);
     bfm.push_tx(1, &spi_pl);
     bfm.push_tx(2, &[eth_pl.len() as u8, eth_pl[0], eth_pl[1], eth_pl[2], eth_pl[3]]);
     bfm.push_tx(3, &[0x55, 0xA0, 0x01, 0x42]);
     bfm.push_tx(4, &grb_pl);
-    bfm.push_tx(5, uart_pl);
 
     // Pre-arm external pull-ups for I2C (uio[1:0]=11) and CAN (uio[6]=1)
     bfm.uio_in = 0x43;
-    // Start ALL 6 LANES ATOMICALLY!
-    bfm.write_csr(CSR_LANE_RUN_MASK, 0x3F);
+    // Start ALL 5 LANES ATOMICALLY!
+    bfm.write_csr(CSR_LANE_RUN_MASK, 0x1F);
 
     let mut od_violations = 0u64;
     let mut eth_samples = Vec::new();
     let mut ws_samples = Vec::new();
-    let mut uart_samples = Vec::new();
     let mut prev_spi_clk = 0u8;
     let mut spi_bits = Vec::new();
     let mut i2c_prev_sda = 1u8;
@@ -1390,8 +1386,6 @@ fn test_full_chip_6lane_concurrent() {
         eth_samples.push((o.uo_out >> 4) & 1);
         // Capture Lane 4 (WS2812B on uo_out[6])
         ws_samples.push((o.uo_out >> 6) & 1);
-        // Capture Lane 5 (UART TX on uo_out[7])
-        uart_samples.push((o.uo_out >> 7) & 1);
 
         // Capture Lane 1 (SPI M0: MOSI=uio_out[2], SCLK=uio_out[3])
         let sclk = (o.uio_out >> 3) & 1;
@@ -1488,16 +1482,12 @@ fn test_full_chip_6lane_concurrent() {
         if wi - hs > 0 { ws_pulses.push(wi - hs); }
         while wi < ws_samples.len() && ws_samples[wi] == 0 { wi += 1; }
     }
-    assert_eq!(ws_pulses.len(), 24, "6-lane concurrent WS2812B pulse count mismatch");
-
-    // Verify UART (Lane 5)
-    let uart_dec = decode_uart_stream(&uart_samples, 60);
-    assert_eq!(uart_dec.as_slice(), uart_pl, "6-lane concurrent UART mismatch: {uart_dec:?}");
+    assert_eq!(ws_pulses.len(), 24, "5-lane concurrent WS2812B pulse count mismatch");
 
     let st = bfm.status_poll();
-    assert_eq!(st & 0x02, 0, "expected zero trapped lanes in 6-lane concurrent run, st=0x{st:02x}");
-    assert_eq!((st >> 2) & 0x3F, 0x3F, "expected all 6 concurrent lanes halted, st=0x{st:02x}");
-    println!("OK [13] Full-Chip 6-Lane CONCURRENT (I2C+SPI+10BASE-T+CAN+WS2812B+UART, 0 OD violations!)");
+    assert_eq!(st & 0x02, 0, "expected zero trapped lanes in 5-lane concurrent run, st=0x{st:02x}");
+    assert_eq!((st >> 2) & 0x1F, 0x1F, "expected all 5 concurrent lanes halted, st=0x{st:02x}");
+    println!("OK [13] Full-Chip 5-Lane CONCURRENT (I2C+SPI+10BASE-T+CAN+WS2812B, 0 OD violations!)");
 }
 
 // =========================================================================
@@ -1664,7 +1654,7 @@ fn main() {
     test_i2s_tx();
     test_swd_master();
     test_full_chip_bridge();
-    test_full_chip_6lane_concurrent();
+    test_full_chip_5lane_concurrent();
     test_full_chip_pin_reclaim();
     test_ps2_host();
     test_jtag_master();

@@ -167,8 +167,8 @@ impl Drop for HostSpiBfm {
 fn main() {
     let mut bfm = HostSpiBfm::new(6); // SCK = clk / 12 (plenty of sync margin)
 
-    // Test 1: Burst SRAM write & readback across ALL 6 real foundry 256x32 SRAM macros
-    for lane in 0u8..6 {
+    // Test 1: Burst SRAM write & readback across ALL 5 real foundry 256x32 SRAM macros
+    for lane in 0u8..5 {
         let pattern: Vec<u32> = (0..8u32)
             .map(|i| 0xA500_0000 ^ ((lane as u32) << 16) ^ (i * 0x0103))
             .collect();
@@ -176,16 +176,16 @@ fn main() {
         let got = bfm.read_sram(lane, 0, pattern.len());
         assert_eq!(got, pattern, "SRAM readback mismatch on lane {lane}");
     }
-    println!("OK [chip test 1] 6x foundry 256x32 SRAM burst write/readback verified!");
+    println!("OK [chip test 1] 5x foundry 256x32 SRAM burst write/readback verified!");
 
     // Test 2: CSR read/write sanity
-    bfm.write_csr(CSR_LANE_RESET_MASK, 0x3F);
-    assert_eq!(bfm.read_csr(CSR_LANE_RESET_MASK), 0x3F);
+    bfm.write_csr(CSR_LANE_RESET_MASK, 0x1F);
+    assert_eq!(bfm.read_csr(CSR_LANE_RESET_MASK), 0x1F);
     bfm.write_csr(CSR_LANE_RESET_MASK, 0x00);
     assert_eq!(bfm.read_csr(CSR_LANE_RESET_MASK), 0x00);
     println!("OK [chip test 2] CSR bank read/write verified!");
 
-    // Test 3: Full 6-lane concurrent execution via real physical pins + Host SPI
+    // Test 3: Full 5-lane concurrent execution via real physical pins + Host SPI
     let p_lane0 = assemble(
         r#"
         movl r0, 0x3C
@@ -245,29 +245,17 @@ fn main() {
     "#,
     )
     .unwrap();
-    let p_lane5 = assemble(
-        r#"
-        pull
-        mov r0, osr
-        xori r0, 0xFF
-        push_rs r0
-        halt
-    "#,
-    )
-    .unwrap();
 
     bfm.write_sram(0, 0, &p_lane0.words);
     bfm.write_sram(1, 0, &p_lane1.words);
     bfm.write_sram(2, 0, &p_lane2.words);
     bfm.write_sram(3, 0, &p_lane3.words);
     bfm.write_sram(4, 0, &p_lane4.words);
-    bfm.write_sram(5, 0, &p_lane5.words);
 
     bfm.push_tx_fifo(4, &[0x41]);
-    bfm.push_tx_fifo(5, &[0x55]);
 
-    // Atomically start ALL 6 lanes!
-    bfm.write_csr(CSR_LANE_RUN_MASK, 0x3F);
+    // Atomically start ALL 5 lanes!
+    bfm.write_csr(CSR_LANE_RUN_MASK, 0x1F);
 
     let mut seen_uo_toggle = false;
     for _ in 0..400 {
@@ -285,23 +273,21 @@ fn main() {
     assert!(seen_uo_toggle, "expected physical uo_out lane pin activity");
 
     let st = bfm.status_poll();
-    assert_eq!((st >> 2) & 0x3F, 0x3F, "expected all 6 lanes halted, status=0x{st:02x}");
+    assert_eq!((st >> 2) & 0x1F, 0x1F, "expected all 5 lanes halted, status=0x{st:02x}");
 
     let l1_byte = bfm.pop_rx_fifo(1);
     let l4_byte = bfm.pop_rx_fifo(4);
-    let l5_byte = bfm.pop_rx_fifo(5);
     assert_eq!(l1_byte, 0x3C, "lane0->xbar->lane1 mismatch: got 0x{l1_byte:02x}");
     assert_eq!(l4_byte, 0x42, "lane4 FIFO add1 mismatch: got 0x{l4_byte:02x}");
-    assert_eq!(l5_byte, 0xAA, "lane5 FIFO xorFF mismatch: got 0x{l5_byte:02x}");
-    println!("OK [chip test 3] 6-lane concurrent execution + xbar + FIFO DMA + OD safety verified!");
+    println!("OK [chip test 3] 5-lane concurrent execution + xbar + FIFO DMA + OD safety verified!");
 
-    // Test 4: Full-chip 6-lane Verilator throughput benchmark
+    // Test 4: Full-chip 5-lane Verilator throughput benchmark
     const BENCH_CYC: u64 = 500_000;
     let t0 = Instant::now();
     let sink = unsafe { chip_bench_cycles(bfm.h, BENCH_CYC) };
     let dt = t0.elapsed().as_secs_f64();
     println!(
-        "OK [chip bench] {BENCH_CYC} full 6-lane cycles in {:.3}s = {:.2} Mcycles/s (sink=0x{sink:02x})",
+        "OK [chip bench] {BENCH_CYC} full 5-lane cycles in {:.3}s = {:.2} Mcycles/s (sink=0x{sink:02x})",
         dt,
         (BENCH_CYC as f64) / dt / 1e6
     );

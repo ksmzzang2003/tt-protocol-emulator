@@ -1,7 +1,7 @@
 `timescale 1ns/1ps
 `default_nettype none
 
-// Tiny Tapeout Top-Level Wrapper: Chronos-6 (6L_256x32_F8)
+// Tiny Tapeout Top-Level Wrapper: Chronos-5 (5L_256x32_F8)
 // Process: ihp-sg13cmos5l | Slot: 8x4 tiles (1,724.16 x 710.64 um)
 module tt_um_chronos (
     input  wire [7:0] ui_in,    // Dedicated inputs
@@ -13,7 +13,7 @@ module tt_um_chronos (
     input  wire       clk,      // Clock (up to 66.7 MHz TT demo board)
     input  wire       rst_n     // Active-low synchronous reset
 );
-    localparam int N_LANES = 6;
+    localparam int N_LANES = 5;
     localparam int ADDR_W  = 8;
 
     wire _unused_ena = ena;

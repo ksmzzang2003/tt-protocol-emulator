@@ -11,9 +11,9 @@
 //   0x04 READ_CSR:     [csr_addr:8][val:8]
 //   0x05 PUSH_TX_FIFO: [lane:8][byte:8]... (burst)
 //   0x06 POP_RX_FIFO:  [lane:8][byte:8]... (burst)
-//   0x07 STATUS_POLL:  [status:8] = {halt_mask[5:0], trap_any, rx_any}
+//   0x07 STATUS_POLL:  [status:8] = {1'b0, halt_mask[4:0], trap_any, rx_any}
 module chronos_host_spi #(
-    parameter int N_LANES = 6,
+    parameter int N_LANES = 5,
     parameter int ADDR_W  = 8
 ) (
     input  wire                clk,
@@ -90,7 +90,7 @@ module chronos_host_spi #(
 
     wire [7:0] rx_byte_next = {sh_in_q[6:0], mosi_sync_q[1]};
 
-    // Selected lane read muxes (explicit 6-way cases -> ZERO out-of-bounds X bits!)
+    // Selected lane read muxes (explicit 5-way cases -> ZERO out-of-bounds X bits!)
     wire [2:0] sel_lane = arg0_q[2:0];
     reg  [31:0] sel_sram_dout;
     reg  [7:0]  sel_rx_dout;
@@ -103,7 +103,6 @@ module chronos_host_spi #(
             3'd2: begin sel_sram_dout = sram_dout_flat[95:64];   sel_rx_dout = rx_dout_flat[23:16]; end
             3'd3: begin sel_sram_dout = sram_dout_flat[127:96];  sel_rx_dout = rx_dout_flat[31:24]; end
             3'd4: begin sel_sram_dout = sram_dout_flat[159:128]; sel_rx_dout = rx_dout_flat[39:32]; end
-            3'd5: begin sel_sram_dout = sram_dout_flat[191:160]; sel_rx_dout = rx_dout_flat[47:40]; end
             default: begin sel_sram_dout = 32'd0;                sel_rx_dout = 8'd0;                end
         endcase
 
@@ -113,16 +112,15 @@ module chronos_host_spi #(
             3'd2: rx_pop_byte = rx_dout_flat[23:16];
             3'd3: rx_pop_byte = rx_dout_flat[31:24];
             3'd4: rx_pop_byte = rx_dout_flat[39:32];
-            3'd5: rx_pop_byte = rx_dout_flat[47:40];
             default: rx_pop_byte = 8'd0;
         endcase
 
         csr_rd_val = 8'd0;
         case (arg0_q)
-            CSR_LANE_RUN_MASK:    csr_rd_val = {2'b00, run_mask};
-            CSR_LANE_RESET_MASK:  csr_rd_val = {2'b00, lane_rst_mask};
-            CSR_LANE_HALT_STATUS: csr_rd_val = {2'b00, lane_halted};
-            CSR_LANE_TRAP_STATUS: csr_rd_val = {2'b00, lane_trapped};
+            CSR_LANE_RUN_MASK:    csr_rd_val = {3'b000, run_mask};
+            CSR_LANE_RESET_MASK:  csr_rd_val = {3'b000, lane_rst_mask};
+            CSR_LANE_HALT_STATUS: csr_rd_val = {3'b000, lane_halted};
+            CSR_LANE_TRAP_STATUS: csr_rd_val = {3'b000, lane_trapped};
             CSR_GLOBAL_CYCLE_LO:  csr_rd_val = global_cyc[7:0];
             CSR_GLOBAL_CYCLE_HI:  csr_rd_val = global_cyc[15:8];
             CSR_PIN_RECLAIM:      csr_rd_val = {7'd0, pin_reclaim};
@@ -131,24 +129,21 @@ module chronos_host_spi #(
             8'h12: csr_rd_val = lane_pc_flat[23:16];
             8'h13: csr_rd_val = lane_pc_flat[31:24];
             8'h14: csr_rd_val = lane_pc_flat[39:32];
-            8'h15: csr_rd_val = lane_pc_flat[47:40];
             8'h20: csr_rd_val = lane_trap_code_flat[7:0];
             8'h21: csr_rd_val = lane_trap_code_flat[15:8];
             8'h22: csr_rd_val = lane_trap_code_flat[23:16];
             8'h23: csr_rd_val = lane_trap_code_flat[31:24];
             8'h24: csr_rd_val = lane_trap_code_flat[39:32];
-            8'h25: csr_rd_val = lane_trap_code_flat[47:40];
             8'h30: csr_rd_val = lane_status_flat[7:0];
             8'h31: csr_rd_val = lane_status_flat[15:8];
             8'h32: csr_rd_val = lane_status_flat[23:16];
             8'h33: csr_rd_val = lane_status_flat[31:24];
             8'h34: csr_rd_val = lane_status_flat[39:32];
-            8'h35: csr_rd_val = lane_status_flat[47:40];
             default: csr_rd_val = 8'd0;
         endcase
     end
 
-    wire sel_lane_running = |(run_mask & (6'b000001 << sel_lane));
+    wire sel_lane_running = |(run_mask & (5'b00001 << sel_lane));
 
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
@@ -232,7 +227,7 @@ module chronos_host_spi #(
                                 cmd_q   <= rx_byte_next;
                                 wbyte_q <= 2'd0;
                                 if (rx_byte_next == HOST_CMD_STATUS_POLL) begin
-                                    tx_next_q   <= {lane_halted, trap_any, rx_any};
+                                    tx_next_q   <= {1'b0, lane_halted, trap_any, rx_any};
                                     tx_reload_q <= 1'b1;
                                     state_q     <= ST_READ;
                                 end else begin
@@ -250,7 +245,7 @@ module chronos_host_spi #(
                                         if (rx_byte_next[2:0] < N_LANES[2:0]) begin
                                             tx_next_q   <= rx_pop_byte;
                                             tx_reload_q <= 1'b1;
-                                            rx_re       <= (6'b000001 << rx_byte_next[2:0]);
+                                            rx_re       <= (5'b00001 << rx_byte_next[2:0]);
                                         end
                                         state_q <= ST_READ;
                                     end
@@ -264,7 +259,7 @@ module chronos_host_spi #(
                                 sram_addr <= rx_byte_next[ADDR_W-1:0];
                                 if (cmd_q == HOST_CMD_READ_SRAM) begin
                                     if (sel_lane < N_LANES[2:0] && !sel_lane_running) begin
-                                        sram_re        <= (6'b000001 << sel_lane);
+                                        sram_re        <= (5'b00001 << sel_lane);
                                         r_pending_q[0] <= 1'b1;
                                     end
                                     state_q <= ST_READ;
@@ -283,7 +278,7 @@ module chronos_host_spi #(
                                             default: begin
                                                 sram_din <= {rx_byte_next, wbuf_q[23:0]};
                                                 if (sel_lane < N_LANES[2:0] && !sel_lane_running) begin
-                                                    sram_we <= (6'b000001 << sel_lane);
+                                                    sram_we <= (5'b00001 << sel_lane);
                                                 end
                                             end
                                         endcase
@@ -301,7 +296,7 @@ module chronos_host_spi #(
                                     HOST_CMD_PUSH_TX_FIFO: begin
                                         if (sel_lane < N_LANES[2:0]) begin
                                             tx_din <= rx_byte_next;
-                                            tx_we  <= (6'b000001 << sel_lane);
+                                            tx_we  <= (5'b00001 << sel_lane);
                                         end
                                     end
                                     default: state_q <= ST_CMD;
@@ -316,7 +311,7 @@ module chronos_host_spi #(
                                         2'd2: begin tx_next_q <= rbuf_hi_q[23:16]; tx_reload_q <= 1'b1; sram_addr <= sram_addr + 8'd1; end
                                         default: begin
                                             if (sel_lane < N_LANES[2:0] && !sel_lane_running) begin
-                                                sram_re        <= (6'b000001 << sel_lane);
+                                                sram_re        <= (5'b00001 << sel_lane);
                                                 r_pending_q[0] <= 1'b1;
                                             end
                                         end
@@ -326,7 +321,7 @@ module chronos_host_spi #(
                                     if (sel_lane < N_LANES[2:0]) begin
                                         tx_next_q   <= sel_rx_dout;
                                         tx_reload_q <= 1'b1;
-                                        rx_re       <= (6'b000001 << sel_lane);
+                                        rx_re       <= (5'b00001 << sel_lane);
                                     end
                                 end
                             end

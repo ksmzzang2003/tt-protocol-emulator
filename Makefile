@@ -1,7 +1,7 @@
 SHELL := /usr/bin/env bash
 ROOT  := $(CURDIR)
 
-.PHONY: all codegen-check certgen-check test-rust lint-sv check-lean bench-sim sim-lane-diff sim-chip sim-compliance fast-ppa ppa-chip formal eqy verify-all
+.PHONY: all codegen-check certgen-check test-rust lint-sv check-lean bench-sim sim-lane-diff sim-chip sim-compliance fast-ppa ppa-chip formal eqy harden precheck sim-gl verify-all
 
 all: verify-all
 
@@ -63,6 +63,15 @@ eqy: fast-ppa
 	  (cd formal/eqy && rm -rf smoke_gate_eqy && eqy -f smoke_gate_eqy.eqy | grep -E "Successfully proved designs|DONE \(") && \
 	  ./scripts/eqy_chronos.sh
 
+harden:
+	@./scripts/harden_local.sh config && ./scripts/harden_local.sh harden
+
+precheck:
+	@./scripts/harden_local.sh precheck
+
+sim-gl:
+	@./scripts/sim_gl.sh
+
 verify-all: codegen-check certgen-check test-rust lint-sv check-lean sim-lane-diff sim-chip sim-compliance formal eqy ppa-chip
 	@echo ""
-	@echo "=== ALL PHASE 0 + PHASE 1 + PHASE 2 + PHASE 3 + PHASE 4 VERIFICATION GATES GREEN ==="
+	@echo "=== ALL PHASE 0..5 RTL + FORMAL + EQY + COMPLIANCE + LEAN VERIFICATION GATES GREEN ==="

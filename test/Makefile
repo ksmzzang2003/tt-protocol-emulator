@@ -6,12 +6,26 @@ SIM ?= icarus
 FST ?= -fst # Use more efficient FST format
 TOPLEVEL_LANG ?= verilog
 SRC_DIR = $(PWD)/../src
-PROJECT_SOURCES = project.v
+SRAM_DIR = $(PWD)/sram_model
+PROJECT_SOURCES = \
+	chronos_fifo.sv \
+	chronos_crc32.sv \
+	chronos_line_unit.sv \
+	chronos_lane.sv \
+	chronos_xbar.sv \
+	chronos_host_spi.sv \
+	chronos_pin_matrix.sv \
+	tt_um_chronos.sv
+
+# Behavioral IHP 256x32 SRAM models (used in both RTL and GL simulation)
+VERILOG_SOURCES += $(SRAM_DIR)/RM_IHPSG13_1P_core_behavioral_bm_bist.v
+VERILOG_SOURCES += $(SRAM_DIR)/RM_IHPSG13_1P_256x32_c2_bm_bist.v
 
 ifneq ($(GATES),yes)
 
 # RTL simulation:
 SIM_BUILD				= sim_build/rtl
+COMPILE_ARGS    += -g2012 -DFUNCTIONAL -DSIM
 VERILOG_SOURCES += $(addprefix $(SRC_DIR)/,$(PROJECT_SOURCES))
 
 else
