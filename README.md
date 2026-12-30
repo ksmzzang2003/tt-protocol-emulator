@@ -1,42 +1,78 @@
-![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg) ![](../../workflows/fpga/badge.svg)
+# Chronos-5 (`tt_um_chronos`) — Formally Verified Protocol Emulator ASIC
 
-# Tiny Tapeout Verilog Project Template
+**Tiny Tapeout × Jane Street Protocol Emulator ASIC Competition**  
+**Target Process:** IHP 130 nm CMOS5L (`ihp-sg13cmos5l`, 5-metal stack; signal routing `Metal2..Metal4`)  
+**Allocation:** `8×4` Tiny Tapeout tiles (`1,724.16 × 710.64 µm`, `1.225 mm²` die)  
+**Status:** **Signed off** (`phase5-gds-signoff-v1`) — 0 DRT DRC · 0 KLayout DRC · 0 Antenna · 0 Netgen LVS · 0 Setup/Hold Violations across all 3 PVT corners · Official Tiny Tapeout Precheck PASS · 5/5 Post-P&R Gate-Level Tests PASS
 
-- [Read the documentation for project](docs/info.md)
+![Chronos-5 8x4 GDSII Layout](docs/chronos5_gds_layout.png)
 
-## What is Tiny Tapeout?
+---
 
-Tiny Tapeout is an educational project that aims to make it easier and cheaper than ever to get your digital and analog designs manufactured on a real chip.
+## Final Signed-Off Results (`Chronos-5`, `5L_256x32_F8`)
 
-To learn more and get started, visit https://tinytapeout.com.
+| Gate / Metric | Result | Details |
+|---|---|---|
+| **Architecture** | **5 concurrent deterministic lanes** | 32-bit orthogonal ISA, 8-deep TX/RX FIFOs, 16-bit inter-lane crossbar, 32-bit programmable GF(2) CRC, 16-bit Line-Code LUT + sticky RLC, 16-bit fractional NCO, HW open-drain safety, 24-pin `CSR_PIN_RECLAIM` |
+| **On-Chip Instruction SRAM** | **40 Kbit (5 KiB)** | `5 × RM_IHPSG13_1P_256x32_c2_bm_bist` (`247,442.5 µm²`, `1,280 × 32-bit` instructions) |
+| **Active Stdcells / Utilization** | **31,507 cells / `56.37%` core** | `433,553 µm²` stdcells (`45.13%` non-macro util), `3,221` FFs, `60,020` fill cells |
+| **Post-RCX 3-Corner $f_{\max}$** | **`54.57` / `88.30` / `135.99 MHz`** | Slow `1.08V/125°C`: `+1.674 ns` setup / `+0.320 ns` hold · Typ `1.20V/25°C`: `+8.675 ns` / `+0.181 ns` · Fast `1.32V/-40°C`: `+12.647 ns` / `+0.097 ns` (@ `20 ns` / `50 MHz` signoff) |
+| **Wirelength / Vias / Power** | **`2.344 m` / `256,351` / `13.80 mW`** | Typ power at 50 MHz (`32.1 µW` leakage) |
+| **OpenROAD DRT DRC & Antenna** | **0 DRC / 0 Antenna** | `0` critical disconnected pins (`1` unused `ena`) |
+| **KLayout `ihp-sg13cmos5l.drc` & TT Precheck** | **PASS (0 errors)** | `main` table (FEOL/BEOL/OFFGRID/ANGLE/PIN/FORB/REC/CONN), zero-area, pin overlap, boundary & pin checks all ✅ |
+| **Netgen LVS** | **PASS (0 errors)** | `31,516 == 31,516` devices, `31,300 == 31,300` nets, circuits match uniquely |
+| **Post-P&R Gate-Level Simulation** | **5/5 PASS (`0.454 s`)** | Native ARM64 Verilator 5.055 on `tt_submission/tt_um_chronos.v` (`62,132` cycles, `136.9 kcycles/s`) |
+| **Formal Proofs & Verification** | **100% GREEN** | Lean 4.38 (`pluplu-clang` + `aitp`, 0 forbidden axioms), `8/8` SBY (`rIC3` + `bitwuzla`), `6/6 + 2` EQY, `16/16` BFM compliance suites, `23` assembled firmwares |
 
-## Set up your Verilog project
+Raw machine-readable signoff reports live in [`docs/results/`](docs/results/).
 
-1. Add your Verilog files to the `src` folder.
-2. Edit the [info.yaml](info.yaml) and update information about your project, paying special attention to the `source_files` and `top_module` properties. If you are upgrading an existing Tiny Tapeout project, check out our [online info.yaml migration tool](https://tinytapeout.github.io/tt-yaml-upgrade-tool/).
-3. Edit [docs/info.md](docs/info.md) and add a description of your project.
-4. Adapt the testbench to your design. See [test/README.md](test/README.md) for more information.
+---
 
-The GitHub action will automatically build the ASIC files using [LibreLane](https://www.zerotoasiccourse.com/terminology/librelane/).
+## Development Process & Milestones
 
-## Enable GitHub actions to build the results page
+| Tag | Phase | Key Deliverables & Docs |
+|---|---|---|
+| [`golden-rtl-v1`](https://github.com/ksmzzang2003/tt-protocol-emulator/tree/golden-rtl-v1) | **Phase 0–2:** Exploration, SSOT ISA, Golden RTL & Formal Proofs | [`pdk_sram_summary.md`](docs/pdk_sram_summary.md) · [`ppa_pareto_report.md`](docs/ppa_pareto_report.md) · [`isa_reference.md`](docs/isa_reference.md) |
+| [`phase3-compliance-v1`](https://github.com/ksmzzang2003/tt-protocol-emulator/tree/phase3-compliance-v1) | **Phase 3:** Protocol Firmware Portfolio & Compliance BFMs | [`protocol_portfolio.md`](docs/protocol_portfolio.md) (21 → 23 firmwares, Verilator BFM suites, Lean 4 timing certs) |
+| [`phase4-ppa-opt-v1`](https://github.com/ksmzzang2003/tt-protocol-emulator/tree/phase4-ppa-opt-v1) | **Phase 4:** Async `RESET_B`, PPA Optimization & Competitor Benchmark | [`phase4_ppa_optimization.md`](docs/phase4_ppa_optimization.md) · [`competitive_benchmark.md`](docs/competitive_benchmark.md) |
+| [`phase5-gds-signoff-v1`](https://github.com/ksmzzang2003/tt-protocol-emulator/tree/phase5-gds-signoff-v1) | **Phase 5:** 5-Metal `ihp-sg13cmos5l` GDS Signoff, Precheck & GL Sim | [`phase5_signoff_report.md`](docs/phase5_signoff_report.md) · [`architecture_spec.md`](docs/architecture_spec.md) · [`docs/results/`](docs/results/) |
 
-- [Enabling GitHub Pages](https://tinytapeout.com/faq/#my-github-action-is-failing-on-the-pages-part)
+### Key Physical-Design Breakthroughs (Phase 5)
+1. **Split setup/hold clock uncertainty** ([`src/chronos.sdc`](src/chronos.sdc)): `-setup 0.25 / -hold 0.05` cut spurious hold buffers by >95% while keeping `+97.2 ps` fast-corner post-RCX hold slack.
+2. **Removed clock double-width NDR** (`CTS_APPLY_NDR: "none"`) to stop wasting scarce `Metal3` horizontal tracks.
+3. **5-lane open-center atrium** (`5L_256x32_F8`, `56.37%` core util): opened a `572 × 582 µm` routing atrium above `g_lane[2]`, turning `Metal3` overflow into `0 / 0 / 0` in 3–5 seconds with 100% of the ISA, FIFOs, CRC, firmwares, and Lean 4 proofs intact.
+4. **Resolved `Metal2` pin-access DRC wall** (`GPL_CELL_PADDING: 4`, `DPL_CELL_PADDING: 4`, `GRT_LAYER_ADJUSTMENTS: [0.0, 0.35, 0.10, 0.0, 0.0]`, [`src/tracks.info`](src/tracks.info)): eliminated bumper-to-bumper cell abutment and pushed vertical trunks onto `Metal4`, collapsing a stalled 17-hour DRT run into **0 DRC in ~11–13 min**.
+5. **Post-GRT wire-aware resizing + SRAM LEF `OBS` handling**: lifted slow-corner post-RCX $f_{\max}$ from `51.0 → 54.57 MHz` (`+1.67 ns` slack @ 50 MHz) and bypassed OpenROAD 26.4's `[PSM-0043]` false positive on the SRAM LEF abstract's `Metal4` `OBS` gap (verified metal-free by 0 KLayout DRC and 0 Netgen LVS).
 
-## Resources
+---
 
-- [FAQ](https://tinytapeout.com/faq/)
-- [Digital design lessons](https://tinytapeout.com/digital_design/)
-- [Learn how semiconductors work](https://tinytapeout.com/siliwiz/)
-- [Join the community](https://tinytapeout.com/discord)
-- [Build your design locally](https://www.tinytapeout.com/guides/local-hardening/)
+## Repository Structure
 
-## What next?
+```text
+src/            SystemVerilog RTL, LibreLane config.json, chronos.sdc, tracks.info, pdn_cfg.tcl
+crates/         Rust SSOT workspace (isa_spec, chronos_asm, chronos_golden, chronos_fw)
+firmware/       23 protocol firmware programs (*.asm)
+formal/         Lean 4.38 timing/ISA proofs, SymbiYosys (rIC3/bitwuzla), EQY equivalence specs
+sim/            Native ARM64 Verilator FFI harness, chip sim & 16-suite compliance BFMs
+tb/             Post-P&R Verilator gate-level testbench (tb_gl.cpp)
+test/           Tiny Tapeout cocotb CI testbench & behavioral IHP 256x32 SRAM models
+scripts/        Local Nix LibreLane hardening, GL sim, Lean checker, PPA & EQY helpers
+docs/           Architecture spec, ISA ref, phase reports, GDS render & docs/results/
+```
 
-- [Submit your design to the next shuttle](https://app.tinytapeout.com/).
-- Edit [this README](README.md) and explain your design, how it works, and how to test it.
-- Share your project on your social network of choice:
-  - LinkedIn [#tinytapeout](https://www.linkedin.com/search/results/content/?keywords=%23tinytapeout) [@TinyTapeout](https://www.linkedin.com/company/100708654/)
-  - Mastodon [#tinytapeout](https://chaos.social/tags/tinytapeout) [@matthewvenn](https://chaos.social/@matthewvenn)
-  - X (formerly Twitter) [#tinytapeout](https://twitter.com/hashtag/tinytapeout) [@tinytapeout](https://twitter.com/tinytapeout)
-  - Bluesky [@tinytapeout.com](https://bsky.app/profile/tinytapeout.com)
+---
+
+## Reproducing Locally
+
+```bash
+# 1. Full RTL + Rust SSOT + Lean 4 + SBY + EQY + BFM compliance + synthesis PPA gate
+make verify-all
+
+# 2. Native ARM64 LibreLane 5-metal GDS signoff + tt_submission/ packaging + TT Precheck
+./scripts/harden_local.sh all
+
+# 3. Native ARM64 Verilator post-P&R gate-level simulation against tt_submission/tt_um_chronos.v
+make sim-gl
+```
+
+*Tiny Tapeout datasheet:* [`docs/info.md`](docs/info.md)
