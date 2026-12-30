@@ -1,0 +1,14 @@
+name: Hardware Freeze Check
+
+on:
+  push:
+    branches: [cmos5l, main]
+  pull_request:
+
+jobs:
+  hw-freeze:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify cryptographic SHA-256 hardware freeze (17/17 files)
+        run: ./scripts/check_hardware_freeze.sh

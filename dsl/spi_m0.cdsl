@@ -1,0 +1,14 @@
+// Declarative SPI Master Mode 0 (15 MHz SCLK @ 60 MHz, 4 cycles/bit exact)
+protocol spi_m0 lane 1 clock 60000000 {
+    idle 0x00 for 4;
+    pull;
+    clr_isr;
+    loop 8 {
+        timing exact 4 spi_m0_bit_dsl {
+            shift_out 1 msb side 0x0 for 2;
+            shift_in 1 msb pin 2 side 0x1 for 2;
+        }
+    }
+    push side 0x0;
+    halt;
+}

@@ -5,6 +5,8 @@ members = [
     "crates/chronos_asm",
     "crates/chronos_golden",
     "crates/chronos_fw",
+    "crates/chronos_synth",
+    "crates/chronos_dsl",
     "sim",
 ]
 

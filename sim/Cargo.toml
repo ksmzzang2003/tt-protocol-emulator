@@ -9,3 +9,4 @@ isa_spec = { path = "../crates/isa_spec" }
 chronos_asm = { path = "../crates/chronos_asm" }
 chronos_golden = { path = "../crates/chronos_golden" }
 chronos_fw = { path = "../crates/chronos_fw" }
+chronos_synth = { path = "../crates/chronos_synth" }

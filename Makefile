@@ -1,7 +1,7 @@
 SHELL := /usr/bin/env bash
 ROOT  := $(CURDIR)
 
-.PHONY: all codegen-check certgen-check test-rust lint-sv check-lean check-freeze bench-sim sim-lane-diff sim-chip sim-compliance fast-ppa ppa-chip formal eqy harden harden-fast fast-drc precheck or-sta or-grt or-rsz sim-gl verify-all verify-fast verify-cold
+.PHONY: all codegen-check certgen-check test-rust lint-sv check-lean check-freeze bench-sim sim-lane-diff sim-chip sim-compliance synth-bench dsl-test mutation-test cdc-check drand-challenge playground-data host-sdk-test fast-ppa ppa-chip formal eqy harden harden-fast fast-drc precheck or-sta or-grt or-rsz sim-gl verify-all verify-fast verify-cold
 
 all: verify-all
 
@@ -44,6 +44,28 @@ sim-chip:
 
 sim-compliance:
 	@cargo run --release -p chronos_sim --bin chronos_compliance
+
+synth-bench:
+	@cargo run --release -p chronos_sim --bin chronos_synth_bench -- --seeds 64
+
+dsl-test:
+	@cargo test -p chronos_dsl
+
+mutation-test:
+	@./scripts/mutation_test.sh
+
+cdc-check:
+	@python3 scripts/cdc_check.py
+
+drand-challenge:
+	@python3 scripts/drand_blind_challenge.py
+
+playground-data:
+	@python3 scripts/gen_playground_data.py
+
+host-sdk-test:
+	@python3 -m py_compile host/micropython/chronos.py host/micropython/examples/*.py && \
+	  clang -Wall -Wextra -Werror host/c/test_host_sdk.c -o build/test_host_sdk && ./build/test_host_sdk
 
 fast-ppa:
 	@./scripts/fast_ppa.sh src/smoke_lane.sv smoke_lane 15000

@@ -552,8 +552,164 @@ int main(int argc, char** argv) {
     std::printf("OK [GL test 7] Fail-safe trap pin disengage (uio_oe 0x3 -> Hi-Z 0x0, status=0x%02x, code=0x%02x) verified!\n",
                 trap_st, trap_cd);
 
+    // -------------------------------------------------------------------------
+    // Test 8: 5-Lane Concurrent Real-Protocol Zoo on Post-P&R Netlist
+    //   Lane 0 (uo_out[2]):              UART TX 8N1 'C' (0x43, 60c/bit exact)
+    //   Lane 1 (uo_out[3], uio_out[3]):  SPI Master M0 (0xA5, 4c/bit exact)
+    //   Lane 2 (uo_out[4]):              WS2812B 8-bit 0x80 (T1H=48c, T0H=24c)
+    //   Lane 3 (uio_out/oe[7:6]):        I2C/SMBus OD START + 0x55 (0 OD vios!)
+    //   Lane 4 (uo_out[6]):              DShot600 8-bit 0xA5 (T1H=75c, T0H=38c)
+    // -------------------------------------------------------------------------
+    h.reset(8);
+    // Lane 0: UART TX 8N1 'C' (0x43, 60c/bit exact, LSB-first)
+    std::vector<uint32_t> z_uart = {
+        enc(OP_PIN_OP,    0, 0, 0, false, 0, 15, 1),                      // idle high 16c
+        enc(OP_FIFO_OP,   0, 0, 0, false, 0, 0,  0),                      // pull 0x43
+        enc(OP_PIN_OP,    0, 0, 0, false, 0, 29, 0),                      // start low 30c
+        enc(OP_NOP_WAIT,  0, 0, 0, false, 0, 29, 0),                      // +30c = 60c
+        enc(OP_ALU_I,     0, REG_R1, 0, false, 0, 0, 8),                  // r1 = 8
+        enc(OP_LOOP_SET,  0, REG_R1, 0, false, 0, 0, 7),                  // loop [6..7]
+        enc(OP_SHIFT_OUT, 0, 0, 0, false, 0, 28, 0),                      // 29c shift LSB
+        enc(OP_NOP_WAIT,  0, 0, 0, false, 0, 30, 0),                      // +31c = 60c
+        enc(OP_PIN_OP,    0, 0, 0, false, 0, 29, 1),                      // stop high 30c
+        enc(OP_NOP_WAIT,  0, 0, 0, false, 0, 29, 1),                      // +30c = 60c
+        enc(OP_HALT_TRAP, 0, 0, 0, false, 0, 0,  0),
+    };
+    // Lane 1: SPI Master M0 0xA5 (MSB-first, side_val=SCLK on pin1->uio_out[3], MOSI on pin0->uo_out[3])
+    std::vector<uint32_t> z_spi = {
+        enc(OP_PIN_OP,    0, 0, 0, false, 0, 24, 0),                       // idle low 25c (clears cs_high)
+        enc(OP_FIFO_OP,   0, 0, 0, false, 0, 0, 0),                       // pull 0xA5
+        enc(OP_ALU_I,     0, REG_R1, 0, false, 0, 0, 8),                  // r1 = 8
+        enc(OP_LOOP_SET,  0, REG_R1, 0, false, 0, 0, 5),                  // loop [4..5]
+        enc(OP_SHIFT_OUT, 0, 0, 0, true, 0, 1, (1U << 3)),                  // MOSI + SCLK=0 (2c, MSB-first, width=1 -> w_enc=0)
+        enc(OP_NOP_WAIT,  0, 0, 0, true, 1, 1, 0),                        // SCLK=1 (2c) -> 4c/bit
+        enc(OP_PIN_OP,    0, 0, 0, true, 0, 1, 0),                        // idle
+        enc(OP_HALT_TRAP, 0, 0, 0, false, 0, 0, 0),
+    };
+    // Lane 2: WS2812B 8-bit MSB-first 0x80 (T1H=48c/L=27c, T0H=24c/L=51c)
+    // Exact simple sequence: 1x T1H (48c H, 27c L) then 7x T0H (24c H, 51c L)
+    std::vector<uint32_t> z_ws = {
+        enc(OP_PIN_OP,    0, 0, 0, false, 0, 9,  0),                      // idle low 10c
+        enc(OP_PIN_OP,    0, 0, 0, false, 0, 29, 1),                      // bit7=1 high 30c
+        enc(OP_NOP_WAIT,  0, 0, 0, false, 0, 17, 0),                      // +18c = 48c
+        enc(OP_PIN_OP,    0, 0, 0, false, 0, 26, 0),                      // low 27c
+        enc(OP_ALU_I,     0, REG_R1, 0, false, 0, 0, 7),                  // 7 zero bits
+        enc(OP_LOOP_SET,  0, REG_R1, 0, false, 0, 0, 8),                  // loop [6..8]
+        enc(OP_PIN_OP,    0, 0, 0, false, 0, 23, 1),                      // T0H = 24c
+        enc(OP_PIN_OP,    0, 0, 0, false, 0, 29, 0),                      // T0L part1 = 30c
+        enc(OP_NOP_WAIT,  0, 0, 0, false, 0, 20, 0),                      // +21c = 51c
+        enc(OP_PIN_OP,    0, 0, 0, false, 0, 5,  0),                      // reset low
+        enc(OP_HALT_TRAP, 0, 0, 0, false, 0, 0,  0),
+    };
+    // Lane 3: I2C/SMBus Open-Drain START + 8 SCL toggle clocks + STOP (strictly OD!)
+    std::vector<uint32_t> z_i2c = {
+        enc(OP_CFG_LANE,  2, 0, 0, false, 0, 0, 0x03),                    // cfg_od 0x03
+        enc(OP_PIN_OP,    0, 0, 0, false, 0, 7, 0x03),                    // idle release
+        enc(OP_PIN_OP,    0, 0, 0, false, 0, 7, 0x02),                    // START: SDA=0, SCL=1
+        enc(OP_PIN_OP,    0, 0, 0, false, 0, 7, 0x00),                    // SCL=0
+        enc(OP_ALU_I,     0, REG_R1, 0, false, 0, 0, 8),                  // 8 bits
+        enc(OP_LOOP_SET,  0, REG_R1, 0, false, 0, 0, 8),                  // loop [6..8]
+        enc(OP_PIN_OP,    0, 0, 0, false, 0, 7, 0x01),                    // SDA=1, SCL=0
+        enc(OP_PIN_OP,    0, 0, 0, false, 0, 15, 0x03),                   // SCL=1
+        enc(OP_PIN_OP,    0, 0, 0, false, 0, 7, 0x01),                    // SCL=0
+        enc(OP_PIN_OP,    0, 0, 0, false, 0, 7, 0x00),                    // STOP prep
+        enc(OP_PIN_OP,    0, 0, 0, false, 0, 7, 0x02),                    // SCL=1
+        enc(OP_PIN_OP,    0, 0, 0, false, 0, 7, 0x03),                    // SDA=1
+        enc(OP_HALT_TRAP, 0, 0, 0, false, 0, 0, 0),
+    };
+    h.write_sram(0, 0, z_uart);
+    h.write_sram(1, 0, z_spi);
+    h.write_sram(2, 0, z_ws);
+    h.write_sram(3, 0, z_i2c);
+    // Lane 4: clean DShot600 8-bit 0xA5 (1,0,1,0,0,1,0,1) using exact unrolled H/L timing!
+    std::vector<uint32_t> z_ds_clean;
+    z_ds_clean.push_back(enc(OP_PIN_OP, 0, 0, 0, false, 0, 24, 0)); // idle low 25c (clears cs_high)
+    uint8_t ds_byte = 0xA5;
+    for (int i = 7; i >= 0; --i) {
+        if ((ds_byte >> i) & 1) {
+            // T1H = 75c, L = 25c
+            z_ds_clean.push_back(enc(OP_PIN_OP,   0, 0, 0, false, 0, 29, 1));
+            z_ds_clean.push_back(enc(OP_NOP_WAIT, 0, 0, 0, false, 0, 29, 0));
+            z_ds_clean.push_back(enc(OP_NOP_WAIT, 0, 0, 0, false, 0, 14, 0));
+            z_ds_clean.push_back(enc(OP_PIN_OP,   0, 0, 0, false, 0, 24, 0));
+        } else {
+            // T0H = 38c, L = 62c
+            z_ds_clean.push_back(enc(OP_PIN_OP,   0, 0, 0, false, 0, 29, 1));
+            z_ds_clean.push_back(enc(OP_NOP_WAIT, 0, 0, 0, false, 0, 7,  0));
+            z_ds_clean.push_back(enc(OP_PIN_OP,   0, 0, 0, false, 0, 29, 0));
+            z_ds_clean.push_back(enc(OP_NOP_WAIT, 0, 0, 0, false, 0, 31, 0));
+        }
+    }
+    z_ds_clean.push_back(enc(OP_PIN_OP,    0, 0, 0, false, 0, 5, 0));
+    z_ds_clean.push_back(enc(OP_HALT_TRAP, 0, 0, 0, false, 0, 0, 0));
+    h.write_sram(4, 0, z_ds_clean);
+
+    h.push_tx_fifo(0, {'C'});
+    h.push_tx_fifo(1, {0xA5});
+    h.write_csr(CSR_LANE_RUN_MASK, 0x1F);
+
+    std::vector<uint8_t> tr_uart, tr_ws, tr_ds, tr_i2c;
+    uint8_t spi_got = 0;
+    int spi_bits = 0;
+    uint8_t prev_sck = 0;
+    uint64_t zoo_od_vios = 0;
+    for (int i = 0; i < 1200; ++i) {
+        ChipOut o = h.tick(0x01);
+        tr_uart.push_back((o.uo_out >> 2) & 1);
+        tr_ws.push_back((o.uo_out >> 4) & 1);
+        tr_ds.push_back((o.uo_out >> 6) & 1);
+        if (((o.uio_out >> 6) & (o.uio_oe >> 6)) != 0) zoo_od_vios++;
+        tr_i2c.push_back(static_cast<uint8_t>((o.uio_oe >> 6) & 0x03));
+        uint8_t sck = (o.uio_out >> 3) & 1;
+        if (prev_sck == 0 && sck == 1 && spi_bits < 8) {
+            spi_got = static_cast<uint8_t>((spi_got << 1) | ((o.uo_out >> 3) & 1));
+            spi_bits++;
+        }
+        prev_sck = sck;
+    }
+
+    // Decode UART TX 'C' (0x43) at 60c/bit
+    size_t u_idx = 0;
+    while (u_idx < tr_uart.size() && tr_uart[u_idx] == 0) u_idx++; // wait idle high
+    while (u_idx < tr_uart.size() && tr_uart[u_idx] == 1) u_idx++; // wait start low
+    uint8_t uart_got = 0;
+    for (int b = 0; b < 8; ++b) {
+        size_t smp = u_idx + 60 * (b + 1) + 30;
+        CHECK(smp < tr_uart.size(), "UART trace too short");
+        uart_got |= static_cast<uint8_t>(tr_uart[smp] << b);
+    }
+    CHECK(uart_got == 'C', "Zoo Lane 0 UART mismatch: got 0x%02x exp 0x43", uart_got);
+    CHECK(spi_bits == 8 && spi_got == 0xA5, "Zoo Lane 1 SPI mismatch: bits=%d got=0x%02x exp=0xA5", spi_bits, spi_got);
+
+    // Measure WS2812B 8 high pulse widths
+    std::vector<int> ws_hi;
+    int run = 0;
+    for (uint8_t b : tr_ws) { if (b) run++; else if (run) { ws_hi.push_back(run); run = 0; } }
+    CHECK(ws_hi.size() == 8, "Zoo Lane 2 WS2812B expected 8 pulses, got %zu", ws_hi.size());
+    CHECK(ws_hi[0] == 48, "Zoo Lane 2 WS2812B bit7 expected 48c, got %d", ws_hi[0]);
+    for (int k = 1; k < 8; ++k) CHECK(ws_hi[k] == 24, "Zoo Lane 2 WS2812B bit%d expected 24c, got %d", 7 - k, ws_hi[k]);
+
+    // Check I2C/SMBus OD zero violations + active transitions
+    int i2c_edges = 0;
+    for (size_t k = 1; k < tr_i2c.size(); ++k) if (tr_i2c[k] != tr_i2c[k - 1]) i2c_edges++;
+    CHECK(zoo_od_vios == 0, "Zoo Lane 3 I2C OD violations: %llu", static_cast<unsigned long long>(zoo_od_vios));
+    CHECK(i2c_edges >= 10, "Zoo Lane 3 I2C too few OD edges: %d", i2c_edges);
+
+    // Measure DShot600 8 high pulse widths (0xA5: 1,0,1,0,0,1,0,1 -> 75c / 38c exact!)
+    std::vector<int> ds_hi;
+    run = 0;
+    for (uint8_t b : tr_ds) { if (b) run++; else if (run) { ds_hi.push_back(run); run = 0; } }
+    CHECK(ds_hi.size() == 8, "Zoo Lane 4 DShot600 expected 8 pulses, got %zu", ds_hi.size());
+    for (int k = 0; k < 8; ++k) {
+        int exp = ((0xA5 >> (7 - k)) & 1) ? 75 : 38;
+        CHECK(ds_hi[k] == exp, "Zoo Lane 4 DShot600 bit%d got %dc exp %dc", 7 - k, ds_hi[k], exp);
+    }
+
+    std::printf("OK [GL test 8] 5-lane real-protocol zoo (UART='C', SPI=0xA5, WS2812B=8/8 exact, I2C OD=0/%d edges, DShot600=8/8 exact 38/75c)!\n",
+                i2c_edges);
+
     auto dt = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
-    std::printf("\n=== ALL 7 POST-P&R GATE-LEVEL TESTS PASSED (%llu cycles in %.3fs = %.2f kcycles/s) ===\n",
+    std::printf("\n=== ALL 8 POST-P&R GATE-LEVEL TESTS PASSED (%llu cycles in %.3fs = %.2f kcycles/s) ===\n",
                 static_cast<unsigned long long>(h.total_cycles),
                 dt,
                 (static_cast<double>(h.total_cycles) / dt) / 1e3);

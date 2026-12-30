@@ -1,0 +1,17 @@
+// Declarative HDLC Flag + Inline CRC-16/CCITT Bit Timing @ 60 MHz
+protocol hdlc_bit lane 2 clock 60000000 {
+    crc_poly 0x1021;
+    crc_cfg 16 msb;
+    idle 0x01 for 10;
+    pull;
+    loop 8 {
+        timing exact 10 hdlc_bit_dsl {
+            shift_out 1 lsb for 4;
+            nop for 6;
+        }
+    }
+    timing exact 10 hdlc_idle_dsl {
+        drive 0x01 for 10;
+    }
+    halt;
+}

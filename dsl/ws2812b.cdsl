@@ -1,0 +1,13 @@
+// Declarative WS2812B 800 kHz RGB Pulse Shapes @ 60 MHz
+protocol ws2812b lane 2 clock 60000000 {
+    idle 0x00 for 8;
+    timing exact 75 ws_bit1_dsl {
+        drive 0x01 for 48;
+        drive 0x00 for 27;
+    }
+    timing exact 75 ws_bit0_dsl {
+        drive 0x01 for 24;
+        drive 0x00 for 51;
+    }
+    halt;
+}

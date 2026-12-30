@@ -1,0 +1,15 @@
+[package]
+name = "chronos_dsl"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+isa_spec = { path = "../isa_spec" }
+chronos_asm = { path = "../chronos_asm" }
+
+[dev-dependencies]
+chronos_golden = { path = "../chronos_golden" }
+
+[[bin]]
+name = "chronos_dslc"
+path = "src/bin/chronos_dslc.rs"

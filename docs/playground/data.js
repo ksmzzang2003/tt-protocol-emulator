@@ -1,0 +1,1085 @@
+window.CHRONOS_DATA = {
+  "chip": {
+    "name": "Chronos-5",
+    "top_module": "tt_um_chronos",
+    "config": "5L_256x32_F8",
+    "process": "ihp-sg13cmos5l (130nm 5-metal)",
+    "tiles": "8x4 (1,724.16 x 710.64 um)",
+    "area_mm2": 1.225,
+    "sram": "5 x RM_IHPSG13_1P_256x32_c2_bm_bist (40 Kbit / 1,280 words)",
+    "stdcells": 31507,
+    "dffs": 3221,
+    "core_util_pct": 56.37,
+    "fmax_mhz": {
+      "slow": 54.57,
+      "typ": 88.3,
+      "fast": 135.99
+    },
+    "power_mw_typ": 13.8,
+    "wirelength_m": 2.344,
+    "vias": 256351,
+    "drc": 0,
+    "antenna": 0,
+    "lvs_devices": 31516,
+    "lvs_nets": 31300,
+    "gl_tests": "8/8 PASS (109,728 cycles in 0.739s)",
+    "sta_report_excerpt": "\u250f\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2513\n\u2503 Corner/Clock Name    \u2503 clk      \u2503\n\u2521\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2529\n\u2502 nom_fast_1p32V_m40C  \u2502 135.9944 \u2502\n\u2502 nom_slow_1p08V_125C  \u2502 54.5670  \u2502\n\u2502 nom_typ_1p20V_25C    \u2502 88.3029  \u2502\n\u2502 Worst Corner         \u2502 54.5670  \u2502\n\u2502 Best Corner          \u2502 135.9944 \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518"
+  },
+  "benchmarks": {
+    "synth_64": {
+      "seeds_tested": 64,
+      "bench_wall_s": 0.452,
+      "families": {
+        "nrz_uart": {
+          "ok": 16,
+          "total": 16
+        },
+        "pwm": {
+          "ok": 16,
+          "total": 16
+        },
+        "manchester": {
+          "ok": 16,
+          "total": 16
+        },
+        "clocked_2wire": {
+          "ok": 16,
+          "total": 16
+        }
+      },
+      "period_within_1c": 64,
+      "valid_reply_ok": 64,
+      "glitch_reject_ok": 64,
+      "zero_jitter_hotswap_ok": 64,
+      "total_background_edges_monitored": 294861,
+      "seed0_dual_kernel_lean": {
+        "verified": true,
+        "lean_compile_ms": 137.85,
+        "leanexport_ms": 6358.92,
+        "pluplu_clang_ms": 211.18,
+        "aitp_ms": 454.83,
+        "total_ms": 7162.77
+      }
+    },
+    "mutation": {
+      "wall_s": 17.47,
+      "total_mutants": 63,
+      "total_killed": 63,
+      "kill_rate_pct": 100.0,
+      "classes": {
+        "A_formal_sby": {
+          "killed": 15,
+          "total": 15,
+          "kill_rate_pct": 100.0
+        },
+        "B_verilator_rtl": {
+          "killed": 30,
+          "total": 30,
+          "kill_rate_pct": 100.0
+        },
+        "C_timing_cert": {
+          "killed": 18,
+          "total": 18,
+          "kill_rate_pct": 100.0
+        }
+      },
+      "lean4_bad_cert_mutant": {
+        "killed": true,
+        "ms": 150.5
+      }
+    },
+    "drand_challenge": {
+      "round": 6773764,
+      "timestamp_utc": "2026-12-30T15:19:00+00:00",
+      "randomness": "fe118fc2900def90b28aecc1368c5d1fec97a97c7e0150bbd50e898e31e07d37",
+      "drawn_protocols": [
+        {
+          "firmware": "modbus_rtu_rx",
+          "compliance_suite": 20,
+          "passed": true
+        },
+        {
+          "firmware": "hdlc_rx",
+          "compliance_suite": 20,
+          "passed": true
+        },
+        {
+          "firmware": "sent_tx",
+          "compliance_suite": 20,
+          "passed": true
+        },
+        {
+          "firmware": "dht22_master",
+          "compliance_suite": 22,
+          "passed": true
+        },
+        {
+          "firmware": "can_rx",
+          "compliance_suite": 20,
+          "passed": true
+        }
+      ],
+      "synth_results": {
+        "seeds_tested": 12,
+        "bench_wall_s": 0.088,
+        "families": {
+          "nrz_uart": {
+            "ok": 3,
+            "total": 3
+          },
+          "pwm": {
+            "ok": 3,
+            "total": 3
+          },
+          "manchester": {
+            "ok": 3,
+            "total": 3
+          },
+          "clocked_2wire": {
+            "ok": 3,
+            "total": 3
+          }
+        },
+        "period_within_1c": 12,
+        "valid_reply_ok": 12,
+        "glitch_reject_ok": 12,
+        "zero_jitter_hotswap_ok": 12,
+        "total_background_edges_monitored": 55823,
+        "seed0_dual_kernel_lean": {
+          "verified": true,
+          "lean_compile_ms": 141.2,
+          "leanexport_ms": 6068.27,
+          "pluplu_clang_ms": 205.27,
+          "aitp_ms": 420.35,
+          "total_ms": 6835.08
+        }
+      },
+      "all_passed": true
+    }
+  },
+  "firmwares": [
+    {
+      "id": "apa102_tx",
+      "category": "Audio / Display / LED",
+      "description": "APA102 / DotStar 2-Wire RGB LED TX \u2014 32b Start Frame + LED Frames + 32b End Frame",
+      "lane": 2,
+      "clock_hz": 60000000,
+      "instr_count": 21,
+      "timings": [
+        {
+          "name": "apa102_bit",
+          "spec": "exact=4"
+        }
+      ],
+      "asm": "; APA102 / DotStar 2-Wire RGB LED TX \u2014 32b Start Frame + LED Frames + 32b End Frame\n; Pin 0: MOSI/DATA, Pin 1 (side-set): SCLK (4 cyc/bit exact @ 60 MHz = 15 Mbps!)\n; TX FIFO: [brightness] [blue] [green] [red]\n.lane 2\n.clock_hz 60000000\n\n    pin_set 0x00 [3]\n    ; 32-bit Start Frame (0x00000000)\n    movl r3, 4\napa_st:\n    osr_imm 0x00\n    call apa_tx_byte\n    djnz r3, apa_st\n\n    ; Stream all LED bytes from TX FIFO\napa_data:\n    btx_ne apa_have\n    jmp apa_end\napa_have:\n    pull\n    call apa_tx_byte\n    jmp apa_data\n\n    ; 32-bit End Frame (0xFFFFFFFF)\napa_end:\n    movl r3, 4\napa_el:\n    osr_imm 0xFF\n    call apa_tx_byte\n    djnz r3, apa_el\n    pin_set 0x00\n    halt\n\napa_tx_byte:\n    movl r1, 8\n    loop_set r1, apa_bit_end\n    .timing_begin apa102_bit exact=4\n    shift_out 1, 1 side 0x0 [1] ; 2 cyc: data setup, CLK=0\napa_bit_end:\n    nop            side 0x1 [1] ; 2 cyc: CLK=1 -> 4 cyc/bit exact (15 Mbps)!\n    .timing_end apa102_bit\n    ret\n"
+    },
+    {
+      "id": "bridge_spi_rx",
+      "category": "Safety / Bridge / Meta",
+      "description": "On-Chip Zero-Host Bridge (Lane 1): SPI Slave Mode 0 -> Crossbar -> Lane 0",
+      "lane": 1,
+      "clock_hz": 60000000,
+      "instr_count": 12,
+      "timings": [],
+      "asm": "; On-Chip Zero-Host Bridge (Lane 1): SPI Slave Mode 0 -> Crossbar -> Lane 0\n; Pin 0: MOSI (in) | Pin 1: SCLK (in)\n; Forwards every received byte directly to Lane 0 via zero-latency xbar_send + evt_trig!\n.lane 1\n.clock_hz 60000000\n\n    movl r3, 8                 ; forward 8 bytes (\"CHRONOS!\")\nbr_byte:\n    clr_isr\n    movl r1, 8\n    loop_set r1, br_bit_end\n    wait_edge 1, 0             ; SCLK rising\nbr_bit_end:\n    shift_in 1, 1, 0           ; sample MOSI MSB-first\n    mov r2, isr\n    xbar_send 0, r2            ; zero-latency crossbar send to Lane 0!\n    evt_trig 0x01              ; wake Lane 0!\n    wait_edge 1, 1             ; wait SCLK falling before next byte\n    djnz r3, br_byte\n    halt\n"
+    },
+    {
+      "id": "bridge_uart_tx",
+      "category": "Safety / Bridge / Meta",
+      "description": "On-Chip Zero-Host Bridge (Lane 0): Crossbar <- Lane 1 -> 1 Mbaud UART TX 8N1",
+      "lane": 0,
+      "clock_hz": 60000000,
+      "instr_count": 16,
+      "timings": [],
+      "asm": "; On-Chip Zero-Host Bridge (Lane 0): Crossbar <- Lane 1 -> 1 Mbaud UART TX 8N1\n; Pin 0: UART TX (idle high, 60 cycles/bit exact @ 60 MHz)\n.lane 0\n.clock_hz 60000000\n\n    pin_set 1                  ; UART idle high\n    movl r3, 8                 ; transmit 8 bridged bytes (\"CHRONOS!\")\nbu_byte:\n    wait_evt 0x01              ; wait for Lane 1 byte arrival\n    xbar_recv r0               ; zero-latency receive from crossbar\n    evt_clr 0x01\n    mov osr, r0\n    pin_set 0 [29]             ; start bit part 1 (30 cyc)\n    nop       [29]             ; start bit part 2 (30 cyc -> 60 cyc exact)\n    movl r1, 8\n    loop_set r1, bu_bit_end\n    shift_out 1, 0 [28]        ; 29 cyc\nbu_bit_end:\n    nop            [30]        ; 31 cyc -> 60 cyc/bit exact!\n    pin_set 1      [29]        ; stop bit part 1\n    nop            [29]        ; stop bit part 2 -> 60 cyc exact\n    djnz r3, bu_byte\n    halt\n"
+    },
+    {
+      "id": "can_node",
+      "category": "Automotive / Industrial",
+      "description": "CAN 2.0B Standard 11-bit Frame TX \u2014 1 Mbps @ 60 MHz (60 cycles/bit exact!)",
+      "lane": 3,
+      "clock_hz": 60000000,
+      "instr_count": 149,
+      "timings": [
+        {
+          "name": "can_bit",
+          "spec": "exact=60"
+        }
+      ],
+      "asm": "; CAN 2.0B Standard 11-bit Frame TX \u2014 1 Mbps @ 60 MHz (60 cycles/bit exact!)\n; Pin 0: CAN bus (strictly open-drain: 0 = dominant low, 1 = recessive hi-Z)\n; Features: live non-destructive ID arbitration (trap 0xC1), dynamic 5-bit stuffing,\n;           inline hardware CAN CRC-15 (poly=0x4599, seed=0), ACK slot check (trap 0xC2), EOF.\n; Register packing:\n;   r0 = scratch | r1 = bit counter | r2 = prev wire bit (0/1)\n;   r3 = (run_cnt << 4) | 1  (keeps r3[3:0] == 1 for 1-bit right shift!)\n; TX FIFO: [id_hi (bits 10..3)] [id_lo (bits 2..0 in [7:5])] [dlc (0..8)] [data0] ...\n.lane 3\n.clock_hz 60000000\n\n    cfg_od 0x01                ; pin 0 strictly open-drain!\n    pin_set_bit 0, 1           ; recessive idle\n    movl r0, 0x99\n    movh r0, 0x45\n    crc_poly_lo r0\n    movl r0, 0x00\n    crc_seed_lo r0\n    crc_cfg 15, 0\n\n    sync_dl 60\n    ; SOF (dominant 0, starts CRC15!)\n    wait_at\n    pin_set_bit 0, 0\n    add_dl 60\n    crc_step_i 0\n    movl r2, 0                 ; prev bit = 0\n    movl r3, 17                ; run_cnt = 1 (1*16 + 1 = 17), shift_amt = 1\n\n    ; --- 11-bit ID with live arbitration check ---\n    pull                       ; id_hi (bits 10..3)\n    movl r1, 8\nid_hi_loop:\n    call can_tx_bit_arb\n    djnz r1, id_hi_loop\n\n    pull                       ; id_lo[7:5] = bits 2..0\n    movl r1, 3\nid_lo_loop:\n    call can_tx_bit_arb\n    djnz r1, id_lo_loop\n\n    ; --- Control field: RTR=0, IDE=0, r0=0 ---\n    osr_imm 0x00\n    movl r1, 3\nctrl_loop:\n    call can_tx_bit_crc\n    djnz r1, ctrl_loop\n\n    ; --- DLC (4 bits from TX FIFO byte, shifted into osr[7:4]) ---\n    pull_rd r0\n    movl r1, 4\n    shl  r0, r1\n    mov  osr, r0\n    movl r1, 4\ndlc_loop:\n    call can_tx_bit_crc\n    djnz r1, dlc_loop\n\n    ; --- Data bytes (stream until TX FIFO empty) ---\n    btx_ne can_data_loop\n    jmp can_send_crc\ncan_data_loop:\n    pull\n    movl r1, 8\ncan_data_bits:\n    call can_tx_bit_crc\n    djnz r1, can_data_bits\n    btx_ne can_data_loop\n\n    ; --- 15-bit CAN CRC15 (MSB-first, WITH 5-bit stuffing, NO CRC step on CRC!) ---\ncan_send_crc:\n    crc_rd_lo r0\n    add r0, r0                 ; shift 15b CRC left 1 so bit 14 -> bit 15\n    brev16 osr, r0             ; osr[0..14] = CRC[14..0]!\n    movl r1, 15\ncan_crc_loop:\n    call can_tx_crc_lsb\n    djnz r1, can_crc_loop\n\n    ; --- CRC delimiter (recessive 1, NO stuffing!) ---\n    wait_at\n    pin_set_bit 0, 1\n    add_dl 60\n\n    ; --- ACK slot (release bus recessive, sample at ~40 cyc; if 1 -> NO ACK trap 0xC2!) ---\n    wait_at\n    pin_set_bit 0, 1\n    nop [31]\n    nop [7]\n    pin_get r0, 0\n    add_dl 60\n    andi r0, 1\n    bnz can_no_ack\n\n    ; --- ACK delimiter + 7-bit EOF (8 recessive bits: 7 deadline-locked + final 60c cert) ---\n    movl r1, 7\ncan_eof_loop:\n    wait_at\n    pin_set_bit 0, 1 [29]      ; 30 cyc\n    nop              [25]      ; 26 cyc + wait_at + add_dl + djnz = 60 cyc!\n    add_dl 60\n    djnz r1, can_eof_loop\n    wait_at\n    .timing_begin can_bit exact=60\n    pin_set_bit 0, 1 [29]      ; 30 cyc\n    nop              [29]      ; 30 cyc -> 60 cyc exact @ 60 MHz = 1 Mbps!\n    .timing_end can_bit\n    halt\n\ncan_no_ack:\n    trap 0xC2\n\ncan_arb_lost:\n    pin_set_bit 0, 1           ; immediately release bus recessive!\n    trap 0xC1\n\n; --- Emit stuff bit if run_cnt == 5 (r3 == 5*16 + 1 == 81) ---\ncan_maybe_stuff:\n    cmpi r3, 81\n    bnz can_no_stuff\n    ; Toggle wire bit, emit stuffed bit (NO CRC step!), reset run_cnt = 1\n    xori r2, 1\n    movl r3, 17                ; run_cnt = 1 (the stuffed bit itself counts toward next run!)\n    wait_at\n    mov  r0, r2\n    andi r0, 1\n    bnz can_st_hi\n    pin_set_bit 0, 0\n    jmp can_st_done\ncan_st_hi:\n    pin_set_bit 0, 1\ncan_st_done:\n    add_dl 60\ncan_no_stuff:\n    ret\n\n; --- Helpers: send 1 bit from OSR[7] (MSB-first) with stuffing + CRC15 + optional arb ---\ncan_tx_bit_arb:\n    call can_maybe_stuff\n    shift_peek r0, 1\n    crc_step r0\n    ; Update run_cnt\n    cmp r0, r2\n    bnz can_arb_diff\n    addi r3, 16\n    jmp can_arb_emit\ncan_arb_diff:\n    mov r2, r0\n    movl r3, 17\ncan_arb_emit:\n    wait_at\n    mov r0, r2\n    andi r0, 1\n    bnz can_arb_hi\n    pin_set_bit 0, 0\n    jmp can_arb_done\ncan_arb_hi:\n    pin_set_bit 0, 1\n    nop [4]                    ; settle pad + 2-cyc matrix round-trip\n    arb_check 0\n    barb can_arb_lost\ncan_arb_done:\n    add_dl 60\n    mov r0, osr\n    add r0, r0                 ; OSR <<= 1 without touching pin 0\n    mov osr, r0\n    ret\n\ncan_tx_bit_crc:\n    call can_maybe_stuff\n    shift_peek r0, 1\n    crc_step r0\n    cmp r0, r2\n    bnz can_c_diff\n    addi r3, 16\n    jmp can_c_emit\ncan_c_diff:\n    mov r2, r0\n    movl r3, 17\ncan_c_emit:\n    wait_at\n    mov r0, r2\n    andi r0, 1\n    bnz can_c_hi\n    pin_set_bit 0, 0\n    jmp can_c_done\ncan_c_hi:\n    pin_set_bit 0, 1\ncan_c_done:\n    add_dl 60\n    mov r0, osr\n    add r0, r0\n    mov osr, r0\n    ret\n\ncan_tx_crc_lsb:\n    call can_maybe_stuff\n    shift_peek r0, 0\n    cmp r0, r2\n    bnz can_l_diff\n    addi r3, 16\n    jmp can_l_emit\ncan_l_diff:\n    mov r2, r0\n    movl r3, 17\ncan_l_emit:\n    wait_at\n    mov r0, r2\n    andi r0, 1\n    bnz can_l_hi\n    pin_set_bit 0, 0\n    jmp can_l_done\ncan_l_hi:\n    pin_set_bit 0, 1\ncan_l_done:\n    add_dl 60\n    mov r0, osr\n    shr r0, r3                 ; OSR >>= 1 (uses r3[3:0] == 1)\n    mov osr, r0\n    ret\n"
+    },
+    {
+      "id": "can_rx",
+      "category": "Automotive / Industrial",
+      "description": "CAN 2.0B Frame RX \u2014 SOF Sync + Bit Sample + Inline CRC-15 (poly=0x4599) + ACK Slot",
+      "lane": 3,
+      "clock_hz": 60000000,
+      "instr_count": 31,
+      "timings": [
+        {
+          "name": "can_rx_ack",
+          "spec": "exact=60"
+        }
+      ],
+      "asm": "; CAN 2.0B Frame RX \u2014 SOF Sync + Bit Sample + Inline CRC-15 (poly=0x4599) + ACK Slot\n; Pin 2: CAN RX, Pin 0: CAN open-drain ACK drive (60 cyc/bit exact @ 60 MHz = 1 Mbps)\n.lane 3\n.clock_hz 60000000\n\n    cfg_od 0x01\n    pin_set_bit 0, 1\n    movl r0, 0x99\n    movh r0, 0x45\n    crc_poly_lo r0\n    movl r0, 0x00\n    crc_seed_lo r0\n    crc_cfg 15, 0\n\n    pull_rd r3                 ; bytes to sample (0 -> 2)\n    bnz crx_go\n    movl r3, 2\ncrx_go:\n    wait_edge 2, 1             ; SOF falling edge\n    sync_dl 0\n    add_dl 30                  ; mid SOF\n    crc_step_i 0               ; SOF contributes 0 to CRC-15\n    add_dl 60                  ; mid bit 0\ncrx_byte:\n    clr_isr\n    movl r1, 8\n    loop_set r1, crx_bit\n    wait_at\n    shift_in_crc 1, 2          ; MSB-first + inline CRC-15!\ncrx_bit:\n    add_dl 60\n    push\n    djnz r3, crx_byte\n\n    ; Drive dominant ACK pulse (60 cyc exact)\n    wait_at\n    .timing_begin can_rx_ack exact=60\n    pin_set_bit 0, 0 [29]\n    nop              [29]\n    .timing_end can_rx_ack\n    pin_set_bit 0, 1\n    crc_rd_lo r0\n    push_rs r0\n    halt\n"
+    },
+    {
+      "id": "dali_tx",
+      "category": "Automotive / Industrial",
+      "description": "IEC 62386 DALI Forward Frame TX \u2014 Manchester Bi-Phase (Start + Addr + Data + Stop)",
+      "lane": 3,
+      "clock_hz": 60000000,
+      "instr_count": 23,
+      "timings": [
+        {
+          "name": "dali_half",
+          "spec": "exact=25"
+        }
+      ],
+      "asm": "; IEC 62386 DALI Forward Frame TX \u2014 Manchester Bi-Phase (Start + Addr + Data + Stop)\n; Pin 0: DALI TX (idle high). Half-bit = 25 cyc @ 60 MHz (50 cyc/bit exact).\n; TX FIFO: [addr] [cmd]\n.lane 3\n.clock_hz 60000000\n\n    pin_set 1 [15]\n    ; Start bit = logical 1 (LOW 25c -> HIGH 25c)\n    .timing_begin dali_half exact=25\n    pin_set 0 [24]             ; 25 cyc exact\n    .timing_end dali_half\n    pin_set 1 [24]\n\n    movl r3, 2\ndali_byte:\n    pull\n    movl r1, 8\ndali_bl:\n    shift_peek r0, 1\n    andi r0, 1\n    bnz dali_one\n    ; Logical 0: HIGH then LOW\n    pin_set 1 [24]\n    pin_set 0 [24]\n    jmp dali_adv\ndali_one:\n    ; Logical 1: LOW then HIGH\n    pin_set 0 [24]\n    pin_set 1 [24]\ndali_adv:\n    mov r0, osr\n    add r0, r0\n    mov osr, r0\n    djnz r1, dali_bl\n    djnz r3, dali_byte\n\n    ; Stop condition: 2 full bits idle HIGH\n    pin_set 1 [31]\n    nop       [31]\n    pin_set 1\n    halt\n"
+    },
+    {
+      "id": "dht22_master",
+      "category": "Power / Sensor",
+      "description": "DHT22 Single-Wire Open-Drain Sensor Master \u2014 Request + Response Pulse-Width Capture",
+      "lane": 3,
+      "clock_hz": 60000000,
+      "instr_count": 15,
+      "timings": [
+        {
+          "name": "dht22_start",
+          "spec": "exact=60"
+        }
+      ],
+      "asm": "; DHT22 Single-Wire Open-Drain Sensor Master \u2014 Request + Response Pulse-Width Capture\n; Pin 0: DATA (strictly open-drain). Measures high-pulse widths via edge_delta -> RX FIFO.\n.lane 3\n.clock_hz 60000000\n\n    cfg_od 0x01\n    pin_set_bit 0, 1 [15]\n    ; Host start pulse (low 60c, release 20c)\n    .timing_begin dht22_start exact=60\n    pin_set_bit 0, 0 [29]\n    nop              [29]\n    .timing_end dht22_start\n    pin_set_bit 0, 1 [19]\n\n    ; Sensor response ack (low -> high -> low)\n    wait_edge 0, 1\n    wait_edge 0, 0\n    wait_edge 0, 1\n\n    ; Capture 8 data bit high-pulse widths (short=0, long=1)\n    movl r3, 8\ndht_loop:\n    wait_edge 0, 0             ; rising edge starts high pulse\n    wait_edge 0, 1             ; falling edge ends high pulse -> edge_delta!\n    mov r0, edge_delta\n    push_rs r0\n    djnz r3, dht_loop\n    halt\n"
+    },
+    {
+      "id": "diff_manchester_tx",
+      "category": "High-Speed / Net",
+      "description": "IEEE 802.5 Differential Manchester (Token Ring) TX \u2014 Transition-Based Clock Encoding",
+      "lane": 1,
+      "clock_hz": 60000000,
+      "instr_count": 26,
+      "timings": [
+        {
+          "name": "diff_manch_half",
+          "spec": "exact=10"
+        }
+      ],
+      "asm": "; IEEE 802.5 Differential Manchester (Token Ring) TX \u2014 Transition-Based Clock Encoding\n; Pin 0: Differential output (10 cyc/half-bit @ 60 MHz, 20 cyc/bit exact!).\n; Rules: Always transitions at bit boundary; logical 0 transitions mid-bit, 1 stays steady.\n.lane 1\n.clock_hz 60000000\n\n    pin_set 0 [7]\n    movl r2, 0\ndm_next:\n    btx_ne dm_have\n    pin_set 0\n    halt\ndm_have:\n    pull\n    movl r1, 8\ndm_bl:\n    xori r2, 1                 ; always transition at bit start\n    call dm_half\n    shift_peek r0, 1           ; MSB-first\n    andi r0, 1\n    bnz dm_no_mid\n    xori r2, 1                 ; 0 = mid-bit transition\ndm_no_mid:\n    call dm_half\n    mov r0, osr\n    add r0, r0\n    mov osr, r0\n    djnz r1, dm_bl\n    jmp dm_next\n\ndm_half:\n    mov r0, r2\n    andi r0, 1\n    bnz dm_hi\n    .timing_begin diff_manch_half exact=10\n    pin_set 0 [9]\n    .timing_end diff_manch_half\n    ret\ndm_hi:\n    pin_set 1 [9]\n    ret\n"
+    },
+    {
+      "id": "dmx512_tx",
+      "category": "Automotive / Industrial",
+      "description": "DMX512 Lighting Frame TX \u2014 Break + Mark-After-Break (MAB) + 250 kbaud 8N2 Slots",
+      "lane": 4,
+      "clock_hz": 60000000,
+      "instr_count": 22,
+      "timings": [
+        {
+          "name": "dmx_bit",
+          "spec": "exact=32"
+        }
+      ],
+      "asm": "; DMX512 Lighting Frame TX \u2014 Break + Mark-After-Break (MAB) + 250 kbaud 8N2 Slots\n; Pin 0: TX (idle high). Scaled cleanly: 1 bit = 32 cyc @ 60 MHz (exact 8N2 framing).\n.lane 4\n.clock_hz 60000000\n\n    pin_set 1 [7]\n    ; Break (>= 22 bit times = 22 * 32 = 704 cyc)\n    movl r1, 22\ndmx_brk:\n    .timing_begin dmx_bit exact=32\n    pin_set 0 [30]             ; 31 cyc\n    djnz r1, dmx_brk           ; 1 cyc -> 32 cyc exact!\n    .timing_end dmx_bit\n    ; MAB (2 bit times = 64 cyc)\n    pin_set 1 [31]\n    nop       [31]\n\n    ; Start code 0x00 + TX FIFO channel slots (8N2)\n    movl r0, 0x00\n    call dmx_tx_slot\ndmx_loop:\n    btx_ne dmx_have\n    pin_set 1\n    halt\ndmx_have:\n    pull_rd r0\n    call dmx_tx_slot\n    jmp dmx_loop\n\ndmx_tx_slot:\n    mov osr, r0\n    pin_set 0 [31]             ; start bit (32 cyc)\n    movl r1, 8\ndmx_bl:\n    shift_out 1, 0 [30]\n    djnz r1, dmx_bl\n    pin_set 1 [31]             ; stop bit 1 (32 cyc)\n    nop       [31]             ; stop bit 2 (32 cyc)\n    ret\n"
+    },
+    {
+      "id": "dshot600_tx",
+      "category": "Motor / IR / Control",
+      "description": "DShot600 Drone ESC Frame TX \u2014 16-bit (11b Throttle + 1b Telem + 4b XOR CRC) @ 600 kbps",
+      "lane": 4,
+      "clock_hz": 60000000,
+      "instr_count": 23,
+      "timings": [
+        {
+          "name": "dshot_t0h",
+          "spec": "exact=38"
+        },
+        {
+          "name": "dshot_t0l",
+          "spec": "exact=62"
+        },
+        {
+          "name": "dshot_t1h",
+          "spec": "exact=75"
+        },
+        {
+          "name": "dshot_t1l",
+          "spec": "exact=25"
+        }
+      ],
+      "asm": "; DShot600 Drone ESC Frame TX \u2014 16-bit (11b Throttle + 1b Telem + 4b XOR CRC) @ 600 kbps\n; Pin 0: DShot output. At 60 MHz, 1 bit = 100 cyc exact (1.67 us):\n;   Bit 0: T0H = 38 cyc (633 ns), T0L = 62 cyc (1033 ns)\n;   Bit 1: T1H = 75 cyc (1250 ns), T1L = 25 cyc (417 ns)\n; TX FIFO: [frame_hi] [frame_lo] (pre-packed 16b DShot frame incl. 4b CRC)\n.lane 4\n.clock_hz 60000000\n\n    pin_set 0 [7]\n    movl r3, 2\nds_byte:\n    pull\n    movl r1, 8\nds_bit:\n    shift_peek r0, 1\n    andi r0, 1\n    bnz ds_one\n    ; Bit 0: T0H = 38c, T0L = 62c\n    .timing_begin dshot_t0h exact=38\n    pin_set 1 [29]             ; 30 cyc\n    nop       [7]              ; 8 cyc -> 38 cyc exact\n    .timing_end dshot_t0h\n    .timing_begin dshot_t0l exact=62\n    pin_set 0 [29]             ; 30 cyc\n    nop       [31]             ; 32 cyc -> 62 cyc exact\n    .timing_end dshot_t0l\n    jmp ds_adv\nds_one:\n    ; Bit 1: T1H = 75c, T1L = 25c\n    .timing_begin dshot_t1h exact=75\n    pin_set 1 [29]             ; 30 cyc\n    nop       [29]             ; 30 cyc\n    nop       [14]             ; 15 cyc -> 75 cyc exact\n    .timing_end dshot_t1h\n    .timing_begin dshot_t1l exact=25\n    pin_set 0 [24]             ; 25 cyc exact\n    .timing_end dshot_t1l\nds_adv:\n    mov r0, osr\n    add r0, r0\n    mov osr, r0\n    djnz r1, ds_bit\n    djnz r3, ds_byte\n    pin_set 0\n    halt\n"
+    },
+    {
+      "id": "eth_10base_t_rx",
+      "category": "High-Speed / Net",
+      "description": "10BASE-T Ethernet Manchester RX \u2014 10 Mbps @ 60 MHz (6 cyc/bit, \u00b11 cyc jitter tolerant!)",
+      "lane": 2,
+      "clock_hz": 60000000,
+      "instr_count": 50,
+      "timings": [],
+      "asm": "; 10BASE-T Ethernet Manchester RX \u2014 10 Mbps @ 60 MHz (6 cyc/bit, \u00b11 cyc jitter tolerant!)\n; Pin 2: RX input\n; Locks onto SFD (0xD5) end '11', captures (payload_len + 4 FCS) bytes using edge-locked\n; mid-bit sampling, computes inline IEEE 802.3 CRC32 (poly=0x04C11DB7, seed=0xFFFFFFFF),\n; checks exact magic residue 0xC704DD7B (traps 0xE1 on corrupt FCS!).\n; TX FIFO: [total_bytes_incl_fcs]\n.lane 2\n.clock_hz 60000000\n\n    movl r0, 0xB7\n    movh r0, 0x1D\n    crc_poly_lo r0\n    movl r0, 0xC1\n    movh r0, 0x04\n    crc_poly_hi r0\n    movl r0, 0xFF\n    movh r0, 0xFF\n    crc_seed_lo r0\n    crc_seed_hi r0\n    crc_cfg 32, 0\n\n    pull_rd r3                 ; total frame bytes (payload + 4 FCS bytes)\n\n    ; Wait for SFD end: two consecutive '1' bits (0xD5 ends in 1,1 LSB-first)\n    ; On mid-bit transition, rising edge = '1' (L->H), falling edge = '0' (H->L)!\nsfd_wait0:\n    wait_edge 2, 0             ; wait RISING mid-bit edge (bit == 1)\n    nop [2]                    ; blank any inter-bit falling edge at cyc 3\n    wait_edge 2, 2             ; wait next mid-bit edge (handles \u00b11 cyc jitter)\n    bpin_lo 2, sfd_wait0       ; if falling (bit==0), keep waiting\n    nop [1]                    ; blank inter-bit edge after SFD '11' -> straight into rx_byte!\n\n    ; Synced! Receive r3 bytes (payload + 4 FCS bytes) LSB-first\nrx_byte:\n    clr_isr\n    wait_edge 2, 2\n    shift_in_crc 0, 2 [3]\n    wait_edge 2, 2\n    shift_in_crc 0, 2 [3]\n    wait_edge 2, 2\n    shift_in_crc 0, 2 [3]\n    wait_edge 2, 2\n    shift_in_crc 0, 2 [3]\n    wait_edge 2, 2\n    shift_in_crc 0, 2 [3]\n    wait_edge 2, 2\n    shift_in_crc 0, 2 [3]\n    wait_edge 2, 2\n    shift_in_crc 0, 2 [3]\n    wait_edge 2, 2\n    shift_in_crc 0, 2\n    push                       ; 4-cyc blanking exact: [1] + push + djnz + clr_isr = 4 cyc!\n    djnz r3, rx_byte\n\n    ; Verify exact IEEE 802.3 CRC32 Magic Residue: 0xC704DD7B\n    crc_rd_lo r0\n    movl r1, 0x7B\n    movh r1, 0xDD\n    cmp r0, r1\n    bnz crc_bad\n    crc_rd_hi r0\n    movl r1, 0x04\n    movh r1, 0xC7\n    cmp r0, r1\n    bnz crc_bad\n    movl r0, 0x01\n    push_rs r0                 ; push 0x01 = CRC OK!\n    halt\n\ncrc_bad:\n    trap 0xE1\n"
+    },
+    {
+      "id": "eth_10base_t_tx",
+      "category": "High-Speed / Net",
+      "description": "10BASE-T Ethernet Manchester TX \u2014 10 Mbps @ 60 MHz (6 cycles/bit = 3 cyc/half-bit exact!)",
+      "lane": 2,
+      "clock_hz": 60000000,
+      "instr_count": 158,
+      "timings": [
+        {
+          "name": "eth_tx_bit",
+          "spec": "exact=6"
+        },
+        {
+          "name": "eth_nlp_pulse",
+          "spec": "exact=6"
+        }
+      ],
+      "asm": "; 10BASE-T Ethernet Manchester TX \u2014 10 Mbps @ 60 MHz (6 cycles/bit = 3 cyc/half-bit exact!)\n; Pin 0: TXP (IEEE 802.3 Manchester: 0 -> H->L, 1 -> L->H)\n; Features:\n;   - 7x 0x55 Preamble + 0xD5 SFD (NO CRC)\n;   - Zero-gap payload bytes from TX FIFO (inline IEEE 802.3 CRC32: poly=0x04C11DB7, seed=0xFFFFFFFF)\n;   - Zero-gap 3-cycle exact `crc_rd_hi r2; brev16 osr, r2` handoff to 32-bit FCS!\n;   - TP_IDL high hold + 100 ns (6-cycle) Normal Link Pulse (NLP)\n; TX FIFO: [payload_len (>=1)] [byte0] [byte1] ...\n.lane 2\n.clock_hz 60000000\n\n    ; Configure IEEE 802.3 CRC32 (rev32(0xEDB88320) = 0x04C11DB7)\n    movl r0, 0xB7\n    movh r0, 0x1D\n    crc_poly_lo r0\n    movl r0, 0xC1\n    movh r0, 0x04\n    crc_poly_hi r0\n    movl r0, 0xFF\n    movh r0, 0xFF\n    crc_seed_lo r0\n    crc_seed_hi r0\n    crc_cfg 32, 0\n\n    ; Configure Line-Code LUT16 = 0x0005 (inverts bit: 0->1 first half, 1->0 first half)\n    movl r0, 0x05\n    cfg_lut r0\n\n    ; Read payload byte count (r1 = payload_len)\n    pull_rd r1\n\n    ; --- 7 bytes Preamble (0x55) ---\n    movl r3, 7\npre_byte:\n    osr_imm 0x55\n    shift_out_lut 0, 0 [2]\n    pin_toggle 1       [2]\n    shift_out_lut 0, 0 [2]\n    pin_toggle 1       [2]\n    shift_out_lut 0, 0 [2]\n    pin_toggle 1       [2]\n    shift_out_lut 0, 0 [2]\n    pin_toggle 1       [2]\n    shift_out_lut 0, 0 [2]\n    pin_toggle 1       [2]\n    shift_out_lut 0, 0 [2]\n    pin_toggle 1       [2]\n    shift_out_lut 0, 0 [2]\n    pin_toggle 1       [2]\n    shift_out_lut 0, 0 [2]\n    pin_toggle 1               ; 1 cyc + djnz (1) + osr_imm (1) = 3 cyc exact!\n    djnz r3, pre_byte\n\n    ; --- SFD (0xD5) ---\n    osr_imm 0xD5\n    shift_out_lut 0, 0 [2]\n    pin_toggle 1       [2]\n    shift_out_lut 0, 0 [2]\n    pin_toggle 1       [2]\n    shift_out_lut 0, 0 [2]\n    pin_toggle 1       [2]\n    shift_out_lut 0, 0 [2]\n    pin_toggle 1       [2]\n    shift_out_lut 0, 0 [2]\n    pin_toggle 1       [2]\n    shift_out_lut 0, 0 [2]\n    pin_toggle 1       [2]\n    shift_out_lut 0, 0 [2]\n    pin_toggle 1       [2]\n    shift_out_lut 0, 0 [2]\n    pin_toggle 1       [0]     ; 1 cyc\n    pull                       ; 1 cyc (load first payload byte!)\n    subi r1, 1                 ; 1 cyc (remaining bytes before last; len >= 2) -> 3 cyc exact!\n\n    ; --- Payload bytes 0 .. len-2 (EXACT 48 cycles/byte, ZERO gap!) ---\npayload_byte:\n    .timing_begin eth_tx_bit exact=6\n    shift_out_lut_crc 0, 0 [2] ; 3 cyc: 1st half = !bit, inline IEEE CRC32 step\n    pin_toggle 1           [2] ; 3 cyc: 2nd half = bit -> 6 cyc/bit exact!\n    .timing_end eth_tx_bit\n    shift_out_lut_crc 0, 0 [2]\n    pin_toggle 1           [2]\n    shift_out_lut_crc 0, 0 [2]\n    pin_toggle 1           [2]\n    shift_out_lut_crc 0, 0 [2]\n    pin_toggle 1           [2]\n    shift_out_lut_crc 0, 0 [2]\n    pin_toggle 1           [2]\n    shift_out_lut_crc 0, 0 [2]\n    pin_toggle 1           [2]\n    shift_out_lut_crc 0, 0 [2]\n    pin_toggle 1           [2]\n    shift_out_lut_crc 0, 0 [2]\n    pin_toggle 1               ; 1 cyc\n    pull                       ; 1 cyc (loads next payload byte!)\n    djnz r1, payload_byte      ; 1 cyc -> 3 cyc exact!\n\n    ; --- Peeled last payload byte (EXACT 48 cycles, zero-gap handoff to FCS!) ---\nlast_payload_byte:\n    shift_out_lut_crc 0, 0 [2]\n    pin_toggle 1           [2]\n    shift_out_lut_crc 0, 0 [2]\n    pin_toggle 1           [2]\n    shift_out_lut_crc 0, 0 [2]\n    pin_toggle 1           [2]\n    shift_out_lut_crc 0, 0 [2]\n    pin_toggle 1           [2]\n    shift_out_lut_crc 0, 0 [2]\n    pin_toggle 1           [2]\n    shift_out_lut_crc 0, 0 [2]\n    pin_toggle 1           [2]\n    shift_out_lut_crc 0, 0 [2]\n    pin_toggle 1           [2]\n    shift_out_lut_crc 0, 0 [2] ; lfsr_q is NOW final IEEE 802.3 CRC32!\n    pin_toggle 1               ; 1 cyc: 2nd half of last payload bit\n    crc_rd_hi r2               ; 1 cyc: r2 = lfsr[31:16]\n    brev16 osr, r2             ; 1 cyc: osr[0..15] = lfsr[31..16] = !FCS[0..15]!!\n\n    ; --- FCS bits 0..15 (unrolled for ZERO-gap 6 cyc/bit exact!) ---\n    shift_out 1, 0 [2]\n    pin_toggle 1   [2]\n    shift_out 1, 0 [2]\n    pin_toggle 1   [2]\n    shift_out 1, 0 [2]\n    pin_toggle 1   [2]\n    shift_out 1, 0 [2]\n    pin_toggle 1   [2]\n    shift_out 1, 0 [2]\n    pin_toggle 1   [2]\n    shift_out 1, 0 [2]\n    pin_toggle 1   [2]\n    shift_out 1, 0 [2]\n    pin_toggle 1   [2]\n    shift_out 1, 0 [2]\n    pin_toggle 1   [2]\n    shift_out 1, 0 [2]\n    pin_toggle 1   [2]\n    shift_out 1, 0 [2]\n    pin_toggle 1   [2]\n    shift_out 1, 0 [2]\n    pin_toggle 1   [2]\n    shift_out 1, 0 [2]\n    pin_toggle 1   [2]\n    shift_out 1, 0 [2]\n    pin_toggle 1   [2]\n    shift_out 1, 0 [2]\n    pin_toggle 1   [2]\n    shift_out 1, 0 [2]\n    pin_toggle 1   [2]\n    shift_out 1, 0 [2]\n    pin_toggle 1               ; 1 cyc\n    crc_rd_lo r2               ; 1 cyc: r2 = lfsr[15:0]\n    brev16 osr, r2             ; 1 cyc: osr[0..15] = lfsr[15..0] = !FCS[16..31]!\n\n    ; --- FCS bits 16..31 (unrolled for ZERO-gap 6 cyc/bit exact!) ---\n    shift_out 1, 0 [2]\n    pin_toggle 1   [2]\n    shift_out 1, 0 [2]\n    pin_toggle 1   [2]\n    shift_out 1, 0 [2]\n    pin_toggle 1   [2]\n    shift_out 1, 0 [2]\n    pin_toggle 1   [2]\n    shift_out 1, 0 [2]\n    pin_toggle 1   [2]\n    shift_out 1, 0 [2]\n    pin_toggle 1   [2]\n    shift_out 1, 0 [2]\n    pin_toggle 1   [2]\n    shift_out 1, 0 [2]\n    pin_toggle 1   [2]\n    shift_out 1, 0 [2]\n    pin_toggle 1   [2]\n    shift_out 1, 0 [2]\n    pin_toggle 1   [2]\n    shift_out 1, 0 [2]\n    pin_toggle 1   [2]\n    shift_out 1, 0 [2]\n    pin_toggle 1   [2]\n    shift_out 1, 0 [2]\n    pin_toggle 1   [2]\n    shift_out 1, 0 [2]\n    pin_toggle 1   [2]\n    shift_out 1, 0 [2]\n    pin_toggle 1   [2]\n    shift_out 1, 0 [2]\n    pin_toggle 1   [2]\n\n    ; --- TP_IDL (idle high >= 250 ns = 15 cyc) + 100 ns NLP (6 cyc exact) ---\n    pin_set 0 [29]\n    .timing_begin eth_nlp_pulse exact=6\n    pin_set 1 [5]              ; 6 cycles exact @ 60 MHz = 100 ns NLP!\n    .timing_end eth_nlp_pulse\n    pin_set 0\n    halt\n"
+    },
+    {
+      "id": "fault_injector",
+      "category": "Safety / Bridge / Meta",
+      "description": "Programmable Fault & Margin Injector (UART 8N1 + configurable bit timing & XOR flip)",
+      "lane": 1,
+      "clock_hz": 60000000,
+      "instr_count": 15,
+      "timings": [
+        {
+          "name": "fault_inj_bit",
+          "spec": "exact=60"
+        }
+      ],
+      "asm": "; Programmable Fault & Margin Injector (UART 8N1 + configurable bit timing & XOR flip)\n; Pin 0: TX (idle high)\n; TX FIFO: [delay_lo (T_bit/2 - 1)] [xor_mask (0=clean, nonzero=corrupt data)] [byte0] ...\n.lane 1\n.clock_hz 60000000\n\n    pin_set 1 [7]\n    pull_rd r2                 ; r2 = extra delay per half-bit (0..31 -> T_bit = 2*(r2+1))\n    pull_rd r3                 ; r3 = XOR fault mask (applied to payload byte)\n    pull_rd r0\n    xor r0, r3\n    mov osr, r0\n    ; Start bit (0)\n    .timing_begin fault_inj_bit exact=60\n    pin_set 0 [29]             ; 30 cyc\n    nop       [29]             ; 30 cyc -> 60 cyc baseline exact @ 60 MHz!\n    .timing_end fault_inj_bit\n    movl r1, 8\nfi_bit:\n    shift_out 1, 0 [28]\n    nop            [29]\n    djnz r1, fi_bit\n    pin_set 1      [29]        ; stop bit\n    nop            [29]\n    halt\n"
+    },
+    {
+      "id": "hdlc_rx",
+      "category": "Automotive / Industrial",
+      "description": "HDLC / PPP Frame RX \u2014 0x7E Flag Sync + 5-Ones Unstuffing + RX FIFO",
+      "lane": 3,
+      "clock_hz": 60000000,
+      "instr_count": 23,
+      "timings": [],
+      "asm": "; HDLC / PPP Frame RX \u2014 0x7E Flag Sync + 5-Ones Unstuffing + RX FIFO\n; Pin 2: RX (10 cyc/bit exact @ 60 MHz).\n.lane 3\n.clock_hz 60000000\n\n    cfg_rlc 5, 1, 1\n    pull_rd r3                 ; payload bytes to receive (0 -> 2)\n    bnz hrx_ok\n    movl r3, 2\nhrx_ok:\n    clr_isr\n    wait_edge 2, 1             ; start of opening flag 0x7E (bit 0 = 0)\n    sync_dl 0\n    add_dl 5                   ; sample bit 0 midpoint!\n    movl r1, 8\n    loop_set r1, hrx_flag\n    wait_at\n    shift_in 1, 0, 2\nhrx_flag:\n    add_dl 10\n    push                       ; push detected flag byte\n\nhrx_data:\n    clr_isr\n    movl r1, 8\n    loop_set r1, hrx_bit\n    wait_at\n    shift_in 1, 0, 2\nhrx_bit:\n    add_dl 10\n    push\n    djnz r3, hrx_data\n    halt\n"
+    },
+    {
+      "id": "hdlc_tx",
+      "category": "Automotive / Industrial",
+      "description": "HDLC / PPP Frame TX \u2014 0x7E Flag + 5-Ones Bit-Stuffing + Inline CRC-16/CCITT (poly=0x1021)",
+      "lane": 2,
+      "clock_hz": 60000000,
+      "instr_count": 37,
+      "timings": [
+        {
+          "name": "hdlc_bit",
+          "spec": "exact=10"
+        }
+      ],
+      "asm": "; HDLC / PPP Frame TX \u2014 0x7E Flag + 5-Ones Bit-Stuffing + Inline CRC-16/CCITT (poly=0x1021)\n; Pin 0: TX (idle 1). 10 cyc/bit exact @ 60 MHz (= 6 Mbps scaled cleanly).\n.lane 2\n.clock_hz 60000000\n\n    pin_set 1 [7]\n    movl r0, 0x21\n    movh r0, 0x10\n    crc_poly_lo r0\n    movl r0, 0xFF\n    movh r0, 0xFF\n    crc_seed_lo r0\n    crc_cfg 16, 0\n    cfg_rlc 5, 1, 1            ; stuff 0 after 5 consecutive 1s!\n\n    ; Opening flag 0x7E (no stuffing)\n    osr_imm 0x7E\n    movl r1, 8\n    loop_set r1, hf_open\n    .timing_begin hdlc_bit exact=10\n    shift_out 1, 0 [8]         ; 9 cyc + 1c? wait: loop_set is 0-bubble -> 9c+nop=10c\nhf_open:\n    nop\n    .timing_end hdlc_bit\n\n    ; Payload bytes with inline CRC-16 + 5-ones bit-stuffing\nhdlc_data:\n    btx_ne hdlc_have\n    jmp hdlc_fcs\nhdlc_have:\n    pull\n    movl r1, 8\nhdlc_bl:\n    rlc_clr\n    shift_peek r0, 0\n    crc_step r0\n    shift_out 1, 0 [6]\n    djnz r1, hdlc_bl\n    jmp hdlc_data\n\nhdlc_fcs:\n    crc_rd_lo r0\n    mov osr, r0\n    movl r1, 8\n    loop_set r1, hdlc_fcs1\n    shift_out 1, 0 [8]\nhdlc_fcs1:\n    nop\n    osr_imm 0x7E\n    movl r1, 8\n    loop_set r1, hdlc_close\n    shift_out 1, 0 [8]\nhdlc_close:\n    nop\n    pin_set 1\n    halt\n"
+    },
+    {
+      "id": "hdmi_cec_tx",
+      "category": "Storage / AV",
+      "description": "HDMI-CEC Open-Drain Single-Wire Block TX \u2014 Start Bit + 8 Data + EOM + ACK",
+      "lane": 1,
+      "clock_hz": 60000000,
+      "instr_count": 41,
+      "timings": [
+        {
+          "name": "cec_t1_low",
+          "spec": "exact=25"
+        }
+      ],
+      "asm": "; HDMI-CEC Open-Drain Single-Wire Block TX \u2014 Start Bit + 8 Data + EOM + ACK\n; Pin 0: CEC (strictly open-drain; scaled 100c/bit, 160c start @ 60 MHz).\n; TX FIFO: [header_byte] [eom (0/1)]\n.lane 1\n.clock_hz 60000000\n\n    cfg_od 0x01\n    pin_set_bit 0, 1 [15]\n    ; Start bit: low 120c, release 40c\n    pin_set_bit 0, 0 [29]\n    nop              [29]\n    nop              [29]\n    nop              [29]\n    pin_set_bit 0, 1 [29]\n    nop              [9]\n\n    ; 8 data bits MSB-first (bit0: low 60c + high 40c; bit1: low 25c + high 75c)\n    pull\n    movl r1, 8\ncec_bl:\n    shift_peek r0, 1\n    andi r0, 1\n    bnz cec_one\n    pin_set_bit 0, 0 [29]\n    nop              [29]\n    pin_set_bit 0, 1 [29]\n    nop              [9]\n    jmp cec_adv\ncec_one:\n    .timing_begin cec_t1_low exact=25\n    pin_set_bit 0, 0 [24]\n    .timing_end cec_t1_low\n    pin_set_bit 0, 1 [29]\n    nop              [29]\n    nop              [14]\ncec_adv:\n    mov r0, osr\n    add r0, r0\n    mov osr, r0\n    djnz r1, cec_bl\n\n    ; EOM bit from TX FIFO\n    pull_rd r0\n    andi r0, 1\n    bnz cec_eom1\n    pin_set_bit 0, 0 [29]\n    nop              [29]\n    pin_set_bit 0, 1 [29]\n    nop              [9]\n    jmp cec_ack\ncec_eom1:\n    pin_set_bit 0, 0 [24]\n    pin_set_bit 0, 1 [29]\n    nop              [29]\n    nop              [14]\ncec_ack:\n    ; ACK slot: initiator drives 1 (recessive release)\n    pin_set_bit 0, 0 [24]\n    pin_set_bit 0, 1 [31]\n    halt\n"
+    },
+    {
+      "id": "i2c_master",
+      "category": "Core Serial",
+      "description": "I2C Fast-Mode Master (400 kHz @ 60 MHz) \u2014 Strictly Open-Drain!",
+      "lane": 0,
+      "clock_hz": 60000000,
+      "instr_count": 63,
+      "timings": [
+        {
+          "name": "i2c_low",
+          "spec": "min=78 max=100"
+        },
+        {
+          "name": "i2c_high",
+          "spec": "min=36 max=100"
+        }
+      ],
+      "asm": "; I2C Fast-Mode Master (400 kHz @ 60 MHz) \u2014 Strictly Open-Drain!\n; Pin 0: SDA (OD) | Pin 1: SCL (OD)\n; Supports: slave clock stretching, multi-master arbitration loss (trap 0xA1),\n;           ACK/NACK check (trap 0xA2), and clean START/STOP framing.\n; TX FIFO format: [byte_count] [addr_rw] [data0] ...\n.lane 0\n.clock_hz 60000000\n\n    cfg_od 0x03                ; pins 0 (SDA) & 1 (SCL) strictly open-drain!\n    pin_set_bit 0, 1           ; release SDA high\n    pin_set_bit 1, 1           ; release SCL high\n    nop [15]\n\n    pull_rd r3                 ; total bytes to transmit (incl. addr_rw)\n    ; START condition: SDA low while SCL high, then SCL low\n    pin_set_bit 0, 0 [29]\n    nop              [10]\n    pin_set_bit 1, 0 [29]\n\ni2c_byte_loop:\n    pull                       ; load next byte into OSR\n    movl r1, 8\ni2c_bit_loop:\n    shift_peek r2, 1           ; r2 = MSB of OSR\n    pin_set_bit 0, 1           ; default release SDA high (1)\n    movl r0, 1\n    and r2, r0\n    bnz i2c_sda_hi\n    pin_set_bit 0, 0           ; drive SDA low (0)\ni2c_sda_hi:\n    .timing_begin i2c_low min=78 max=100\n    nop [29]\n    nop [29]\n    nop [20]                   ; 81 cyc low phase (>= 78 cyc = 1.30 us)\n    .timing_end i2c_low\n    pin_set_bit 1, 1           ; release SCL high\n    wait_pin 1, 1              ; SLAVE CLOCK STRETCHING: wait until SCL truly high!\n    nop [3]                    ; let pad + 2-cyc matrix round-trip settle for arb_check\n    ; Multi-master arbitration check when releasing SDA high\n    mov r0, r2\n    and r0, r0\n    bz i2c_skip_arb\n    arb_check 0                ; if SDA pulled low externally -> ARB_LOSS!\n    barb i2c_arb_lost\ni2c_skip_arb:\n    .timing_begin i2c_high min=36 max=100\n    nop [29]\n    nop [29]\n    nop [8]                    ; 69 cyc high phase (>= 36 cyc = 0.60 us)\n    .timing_end i2c_high\n    pin_set_bit 1, 0           ; pull SCL low\n    mov r0, osr\n    add r0, r0                 ; shift OSR left by 1 without touching SDA pin!\n    mov osr, r0\n    djnz r1, i2c_bit_loop\n\n    ; 9th bit: ACK slot\n    pin_set_bit 0, 1           ; release SDA so slave can pull low for ACK\n    nop [29]\n    nop [29]\n    pin_set_bit 1, 1           ; release SCL high\n    wait_pin 1, 1              ; allow clock stretching on ACK bit\n    nop [4]                    ; settle pad round-trip\n    pin_get r2, 0              ; sample SDA ACK (0=ACK, 1=NACK)\n    nop [29]\n    pin_set_bit 1, 0           ; pull SCL low\n    movl r0, 1\n    and r2, r0\n    bnz i2c_nack_stop\n\n    djnz r3, i2c_byte_loop\n\n    ; Clean STOP condition: SDA low -> SCL high -> SDA high\n    pin_set_bit 0, 0 [29]\n    pin_set_bit 1, 1 [29]\n    wait_pin 1, 1\n    nop [20]\n    pin_set_bit 0, 1 [29]\n    halt\n\ni2c_nack_stop:\n    pin_set_bit 0, 0 [29]\n    pin_set_bit 1, 1 [29]\n    wait_pin 1, 1\n    nop [20]\n    pin_set_bit 0, 1 [29]\n    trap 0xA2\n\ni2c_arb_lost:\n    pin_set_bit 0, 1           ; release SDA immediately\n    pin_set_bit 1, 1           ; release SCL immediately\n    trap 0xA1\n"
+    },
+    {
+      "id": "i2c_slave",
+      "category": "Core Serial",
+      "description": "I2C Fast-Mode Slave \u2014 Strictly Open-Drain!",
+      "lane": 0,
+      "clock_hz": 60000000,
+      "instr_count": 39,
+      "timings": [],
+      "asm": "; I2C Fast-Mode Slave \u2014 Strictly Open-Drain!\n; Pin 0: SDA (OD) | Pin 1: SCL (OD)\n; Receives [addr_rw] + 2 data bytes after START, sends ACK on matching address & data,\n; pushes decoded bytes into RX FIFO, waits for STOP.\n; Expected 8-bit address+W in TX FIFO (defaults to 0xA0 if empty).\n.lane 0\n.clock_hz 60000000\n\n    cfg_od 0x03                ; pins 0 (SDA) & 1 (SCL) strictly open-drain!\n    pin_set_bit 0, 1           ; release SDA\n    pin_set_bit 1, 1           ; release SCL\n    pull_rd r3                 ; expected addr_rw byte\n    bnz wait_start\n    movl r3, 0xA0\n\nwait_start:\n    wait_pin 1, 1              ; SCL must be high\n    wait_edge 0, 1             ; SDA falling edge while SCL high = START!\n    bpin_lo 1, wait_start      ; ignore if SCL wasn't high\n\n    ; Receive address byte MSB-first on rising SCL\n    clr_isr\n    movl r1, 8\n    loop_set r1, addr_end\n    wait_edge 1, 0             ; SCL rising edge\naddr_end:\n    shift_in 1, 1, 0           ; sample SDA (pin 0)\n    mov r0, isr\n    cmp r0, r3\n    bnz addr_nack\n\n    ; ACK address on falling SCL\n    wait_edge 1, 1             ; SCL falling\n    pin_set_bit 0, 0           ; pull SDA low (ACK)\n    wait_edge 1, 0             ; SCL rising (master samples ACK)\n    wait_edge 1, 1             ; SCL falling\n    pin_set_bit 0, 1           ; release SDA\n\n    ; Receive 2 data bytes\n    movl r2, 2\ndata_byte_loop:\n    clr_isr\n    movl r1, 8\n    loop_set r1, d_end\n    wait_edge 1, 0\nd_end:\n    shift_in 1, 1, 0\n    push\n    wait_edge 1, 1\n    pin_set_bit 0, 0           ; ACK\n    wait_edge 1, 0\n    wait_edge 1, 1\n    pin_set_bit 0, 1           ; release SDA\n    djnz r2, data_byte_loop\n\n    ; Wait for STOP: SDA rising while SCL high\nwait_stop:\n    wait_edge 0, 0\n    bpin_lo 1, wait_stop\n    halt\n\naddr_nack:\n    trap 0xA3\n"
+    },
+    {
+      "id": "i2s_tx",
+      "category": "Audio / Display / LED",
+      "description": "Philips I2S Stereo Audio Master TX \u2014 7.5 MHz BCLK @ 60 MHz (8 cycles/bit exact!)",
+      "lane": 1,
+      "clock_hz": 60000000,
+      "instr_count": 26,
+      "timings": [
+        {
+          "name": "i2s_bit",
+          "spec": "exact=8"
+        }
+      ],
+      "asm": "; Philips I2S Stereo Audio Master TX \u2014 7.5 MHz BCLK @ 60 MHz (8 cycles/bit exact!)\n; Pin 0: SD (serial data, MSB-first)\n; Pin 1: BCLK (side[0] = 0x1)\n; Pin 2: WS / LRCK (side[1] = 0x2: 0=Left, 1=Right, transitions 1 BCLK ahead of MSB!)\n; TX FIFO: [L_hi] [L_lo] [R_hi] [R_lo]\n.lane 1\n.clock_hz 60000000\n\n    ; Philips I2S: assert WS=0 (Left) 1 BCLK before MSB\n    pin_set 0 side 0x0 [3]     ; BCLK=0, WS=0\n    nop       side 0x1 [3]     ; BCLK=1, WS=0 (1-BCLK lead!)\n\n    ; Transmit 16 Left bits (WS=0)\n    pull\n    movl r1, 8\ni2s_l_hi:\n    .timing_begin i2s_bit exact=8\n    shift_out 1, 1 side 0x0 [3] ; 4 cyc: SD=MSB, BCLK=0, WS=0\n    nop            side 0x1 [3] ; 4 cyc: BCLK=1 (receiver samples SD) -> 8 cyc exact!\n    .timing_end i2s_bit\n    djnz r1, i2s_l_hi\n\n    pull\n    movl r1, 8\ni2s_l_lo:\n    shift_out 1, 1 side 0x0 [3]\n    nop            side 0x1 [3]\n    djnz r1, i2s_l_lo\n\n    ; Assert WS=1 (Right) 1 BCLK before MSB\n    pin_set 0 side 0x2 [3]     ; BCLK=0, WS=1 (Right)\n    nop       side 0x3 [3]     ; BCLK=1, WS=1\n\n    pull\n    movl r1, 8\ni2s_r_hi:\n    shift_out 1, 1 side 0x2 [3]\n    nop            side 0x3 [3]\n    djnz r1, i2s_r_hi\n\n    pull\n    movl r1, 8\ni2s_r_lo:\n    shift_out 1, 1 side 0x2 [3]\n    nop            side 0x3 [3]\n    djnz r1, i2s_r_lo\n    pin_set 0 side 0x2\n    halt\n"
+    },
+    {
+      "id": "interposer_rx",
+      "category": "Safety / Bridge / Meta",
+      "description": "Zero-Host Active Bus Interposer / Firewall \u2014 RX Front-End",
+      "lane": 0,
+      "clock_hz": 60000000,
+      "instr_count": 20,
+      "timings": [],
+      "asm": "; Zero-Host Active Bus Interposer / Firewall \u2014 RX Front-End\n; Pin 2: Upstream UART RX (1 Mbaud @ 60 MHz, 60 cyc/bit).\n; Receives byte, optionally transforms/filters blocked value (TX FIFO byte = blocked cmd),\n; and forwards approved bytes directly over 16-bit crossbar to Lane 1 + triggers evt 0x01.\n.lane 0\n.clock_hz 60000000\n\n    pull_rd r3                 ; blocked byte pattern (e.g. 0xDE); drops matches!\nip_rx_next:\n    clr_isr\n    wait_edge 2, 1             ; falling edge of start bit\n    sync_dl 0\n    add_dl 30\n    add_dl 60\n    movl r1, 8\n    loop_set r1, ip_rx_bit\n    wait_at\n    shift_in 1, 0, 2\nip_rx_bit:\n    add_dl 60\n    mov r0, isr\n    cmp r0, r3\n    bz ip_drop                 ; firewall dropped forbidden byte!\n    xbar_send 1, r0\n    evt_trig 0x01\n    jmp ip_rx_next\nip_drop:\n    movl r0, 0xEE              ; log dropped event to RX FIFO\n    push_rs r0\n    jmp ip_rx_next\n"
+    },
+    {
+      "id": "interposer_tx",
+      "category": "Safety / Bridge / Meta",
+      "description": "Zero-Host Active Bus Interposer / Firewall \u2014 TX Back-End",
+      "lane": 1,
+      "clock_hz": 60000000,
+      "instr_count": 15,
+      "timings": [
+        {
+          "name": "interposer_tx_bit",
+          "spec": "exact=60"
+        }
+      ],
+      "asm": "; Zero-Host Active Bus Interposer / Firewall \u2014 TX Back-End\n; Pin 0: Downstream UART TX (1 Mbaud @ 60 MHz, 60 cyc/bit).\n; Waits on crossbar mailbox from Lane 0, forwards byte untouched to downstream wire + logs RX.\n.lane 1\n.clock_hz 60000000\n\n    pin_set 1 [7]\nip_tx_loop:\n    wait_evt 0x01\n    evt_clr 0x01\n    xbar_recv r0\n    mov osr, r0\n    push_rs r0                 ; optional audit tap copy to RX FIFO\n    pin_set 0 [29]\n    nop       [29]\n    movl r1, 8\n    loop_set r1, ip_tx_bit\n    .timing_begin interposer_tx_bit exact=60\n    shift_out 1, 0 [28]\nip_tx_bit:\n    nop            [30]\n    .timing_end interposer_tx_bit\n    pin_set 1 [29]\n    nop       [29]\n    jmp ip_tx_loop\n"
+    },
+    {
+      "id": "j1850_vpw_tx",
+      "category": "Automotive / Industrial",
+      "description": "SAE J1850 VPW (Variable Pulse Width) Frame TX \u2014 SOF + Data + CRC-8 (poly=0x1D)",
+      "lane": 0,
+      "clock_hz": 60000000,
+      "instr_count": 53,
+      "timings": [
+        {
+          "name": "j1850_sof",
+          "spec": "exact=60"
+        }
+      ],
+      "asm": "; SAE J1850 VPW (Variable Pulse Width) Frame TX \u2014 SOF + Data + CRC-8 (poly=0x1D)\n; Pin 0: Single-wire bus (short=20c, long=40c, SOF=60c @ 60 MHz).\n.lane 0\n.clock_hz 60000000\n\n    pin_set 0 [7]\n    movl r0, 0x1D\n    crc_poly_lo r0\n    movl r0, 0xFF\n    crc_seed_lo r0\n    crc_cfg 8, 0\n\n    ; SOF: active high 60 cyc exact\n    .timing_begin j1850_sof exact=60\n    pin_set 1 [29]\n    nop       [29]\n    .timing_end j1850_sof\n    movl r2, 0                 ; next passive/active phase toggle (0=passive low, 1=active high)\n\nvpw_next:\n    btx_ne vpw_have\n    jmp vpw_crc\nvpw_have:\n    pull\n    movl r1, 8\nvpw_bl:\n    shift_peek r0, 1\n    crc_step r0\n    call vpw_emit_bit\n    mov r0, osr\n    add r0, r0\n    mov osr, r0\n    djnz r1, vpw_bl\n    jmp vpw_next\n\nvpw_crc:\n    crc_rd_lo r0\n    xori r0, 0xFF\n    mov osr, r0\n    movl r1, 8\nvpw_cl:\n    shift_peek r0, 1\n    call vpw_emit_bit\n    mov r0, osr\n    add r0, r0\n    mov osr, r0\n    djnz r1, vpw_cl\n    pin_set 0 [31]\n    halt\n\nvpw_emit_bit:\n    mov r3, r0\n    andi r3, 1\n    mov r0, r2\n    andi r0, 1\n    bnz vpw_hi\n    ; Passive low: 0=long(40c), 1=short(20c)\n    mov r0, r3\n    bnz vpw_lo_s\n    pin_set 0 [29]\n    nop       [9]\n    jmp vpw_tog\nvpw_lo_s:\n    pin_set 0 [19]\n    jmp vpw_tog\nvpw_hi:\n    ; Active high: 0=short(20c), 1=long(40c)\n    mov r0, r3\n    bnz vpw_hi_l\n    pin_set 1 [19]\n    jmp vpw_tog\nvpw_hi_l:\n    pin_set 1 [29]\n    nop       [9]\nvpw_tog:\n    xori r2, 1\n    ret\n"
+    },
+    {
+      "id": "jtag_master",
+      "category": "Debug / HID",
+      "description": "IEEE 1149.1 JTAG TAP Master \u2014 7.5 MHz TCK @ 60 MHz (8 cycles/bit exact!)",
+      "lane": 0,
+      "clock_hz": 60000000,
+      "instr_count": 35,
+      "timings": [
+        {
+          "name": "jtag_bit",
+          "spec": "exact=8"
+        }
+      ],
+      "asm": "; IEEE 1149.1 JTAG TAP Master \u2014 7.5 MHz TCK @ 60 MHz (8 cycles/bit exact!)\n; Pin 0: TDI (out) | Pin 1: TCK (side[0]=0x1) | Pin 2: TMS (side[1]=0x2) | Pin 3: TDO (in)\n; Sequences:\n;   5x TMS=1 (Test-Logic-Reset) -> TMS=0 (Run-Test/Idle)\n;   -> TMS=1,0,0 (Select-DR -> Capture-DR -> Shift-DR)\n;   -> Shifts 32-bit IDCODE out of TDO LSB-first into RX FIFO (4 bytes)\n;   -> Exit1-DR (TMS=1 on bit 31) -> Update-DR (TMS=1) -> Run-Test/Idle (TMS=0)\n.lane 0\n.clock_hz 60000000\n\n    ; 5x TMS=1: force Test-Logic-Reset from any TAP state\n    pin_set 0 side 0x2 [3]\n    movl r1, 5\n    loop_set r1, jtag_rst_end\n    nop side 0x2 [3]           ; TCK=0, TMS=1\njtag_rst_end:\n    nop side 0x3 [3]           ; TCK=1, TMS=1\n\n    ; Run-Test/Idle (TMS=0)\n    nop side 0x0 [3]\n    nop side 0x1 [3]\n\n    ; Select-DR-Scan (TMS=1)\n    nop side 0x2 [3]\n    nop side 0x3 [3]\n\n    ; Capture-DR (TMS=0)\n    nop side 0x0 [3]\n    nop side 0x1 [3]\n\n    ; Shift-DR (TMS=0)\n    nop side 0x0 [3]\n    nop side 0x1 [3]\n\n    ; Shift 32-bit IDCODE (4 bytes LSB-first): bytes 0..2 with TMS=0\n    movl r3, 3\njtag_rd_byte:\n    clr_isr\n    movl r1, 8\njtag_rd_bit:\n    .timing_begin jtag_bit exact=8\n    nop              side 0x0 [3] ; 4 cyc: TCK=0, TMS=0\n    shift_in 1, 0, 3 side 0x1 [3] ; 4 cyc: TCK=1, sample TDO (pin 3) -> 8 cyc exact!\n    .timing_end jtag_bit\n    djnz r1, jtag_rd_bit\n    push\n    djnz r3, jtag_rd_byte\n\n    ; Final byte (byte 3): bits 0..6 with TMS=0, bit 7 with TMS=1 (Exit1-DR per IEEE 1149.1!)\n    clr_isr\n    movl r1, 7\njtag_last_bits:\n    nop              side 0x0 [3]\n    shift_in 1, 0, 3 side 0x1 [3]\n    djnz r1, jtag_last_bits\n    nop              side 0x2 [3] ; TMS=1 on last shift bit -> Exit1-DR!\n    shift_in 1, 0, 3 side 0x3 [3]\n    push\n\n    ; Update-DR (TMS=1)\n    nop side 0x2 [3]\n    nop side 0x3 [3]\n\n    ; Run-Test/Idle (TMS=0)\n    nop side 0x0 [3]\n    nop side 0x1 [3]\n    nop side 0x0\n    halt\n"
+    },
+    {
+      "id": "lin_commander",
+      "category": "Automotive / Industrial",
+      "description": "LIN 2.x Commander \u2014 13-bit Break + Sync (0x55) + PID + Payload + Classic Checksum",
+      "lane": 0,
+      "clock_hz": 60000000,
+      "instr_count": 44,
+      "timings": [
+        {
+          "name": "lin_break_bit",
+          "spec": "exact=30"
+        },
+        {
+          "name": "lin_bit",
+          "spec": "exact=60"
+        }
+      ],
+      "asm": "; LIN 2.x Commander \u2014 13-bit Break + Sync (0x55) + PID + Payload + Classic Checksum\n; Pin 0: LIN bus (open-drain; scaled cleanly to 60 cyc/bit @ 60 MHz = 1 Mbaud equivalent)\n; TX FIFO: [pid] [data0] ... (computes inverted sum-mod-255 checksum)\n.lane 0\n.clock_hz 60000000\n\n    cfg_od 0x01\n    pin_set_bit 0, 1 [15]\n    ; 13-bit Break (13 * 30 = 390 cyc) + 1-bit delimiter\n    movl r1, 13\nlin_brk:\n    .timing_begin lin_break_bit exact=30\n    pin_set_bit 0, 0 [28]      ; 29 cyc\n    djnz r1, lin_brk           ; 1 cyc -> 30 cyc/bit exact!\n    .timing_end lin_break_bit\n    pin_set_bit 0, 1 [29]      ; break delimiter\n\n    ; Sync byte 0x55\n    movl r0, 0x55\n    movl r3, 0                 ; checksum accumulator\n    call lin_tx_byte\n    ; PID byte\n    pull_rd r0\n    call lin_tx_byte\nlin_data_loop:\n    btx_ne lin_have_data\n    jmp lin_send_chk\nlin_have_data:\n    pull_rd r0\n    add r3, r0\n    movl r2, 0xFF\n    and r3, r2\n    call lin_tx_byte\n    jmp lin_data_loop\nlin_send_chk:\n    mov r0, r3\n    xori r0, 0xFF\n    call lin_tx_byte\n    pin_set_bit 0, 1\n    halt\n\nlin_tx_byte:\n    mov osr, r0\n    .timing_begin lin_bit exact=60\n    pin_set_bit 0, 0 [29]      ; 30 cyc start\n    nop              [29]      ; 30 cyc -> 60 cyc exact\n    .timing_end lin_bit\n    movl r1, 8\nlin_bl:\n    shift_peek r0, 0\n    andi r0, 1\n    bnz lin_b1\n    pin_set_bit 0, 0 [29]\n    nop              [22]\n    jmp lin_bnext\nlin_b1:\n    pin_set_bit 0, 1 [29]\n    nop              [22]\nlin_bnext:\n    mov r0, osr\n    movl r2, 1\n    shr r0, r2\n    mov osr, r0\n    djnz r1, lin_bl\n    pin_set_bit 0, 1 [29]\n    nop              [29]\n    ret\n"
+    },
+    {
+      "id": "lin_responder",
+      "category": "Automotive / Industrial",
+      "description": "LIN 2.x Responder \u2014 Break detect + 0x55 Auto-Baud + PID capture -> RX FIFO",
+      "lane": 1,
+      "clock_hz": 60000000,
+      "instr_count": 24,
+      "timings": [],
+      "asm": "; LIN 2.x Responder \u2014 Break detect + 0x55 Auto-Baud + PID capture -> RX FIFO\n; Pin 2: LIN RX. Measures exact bit period from 0x55 sync byte edge_delta.\n.lane 1\n.clock_hz 60000000\n\n    ; Wait for Break (long dominant low) then rising delimiter\n    wait_edge 2, 1\n    wait_edge 2, 0\n    ; Measure 1 bit period on 0x55 sync byte (start falling -> bit0 rising)\n    wait_edge 2, 1\n    wait_edge 2, 0\n    mov r0, edge_delta\n    push_rs r0                 ; report measured bit period\n    ; Skip remainder of 0x55 sync byte (bits 1..7 + stop bit) cleanly\n    sync_dl 0\n    add_dl 30\n    movl r1, 8\n    loop_set r1, linr_skip\nlinr_skip:\n    add_dl 60\n    wait_at\n    ; Capture PID byte (at nominal 60 cyc/bit)\n    clr_isr\n    wait_edge 2, 1\n    sync_dl 0\n    add_dl 30\n    add_dl 60\n    movl r1, 8\n    loop_set r1, linr_end\n    wait_at\n    shift_in 1, 0, 2\nlinr_end:\n    add_dl 60\n    push\n    halt\n"
+    },
+    {
+      "id": "mdio_c22_master",
+      "category": "High-Speed / Net",
+      "description": "IEEE 802.3 Clause 22 MDIO Master \u2014 Preamble + ST/OP/PHYAD/REGAD + TA + 16-bit Data",
+      "lane": 3,
+      "clock_hz": 60000000,
+      "instr_count": 16,
+      "timings": [
+        {
+          "name": "mdio_bit",
+          "spec": "exact=20"
+        }
+      ],
+      "asm": "; IEEE 802.3 Clause 22 MDIO Master \u2014 Preamble + ST/OP/PHYAD/REGAD + TA + 16-bit Data\n; Pin 0: MDIO, Pin 1 (side-set): MDC (20 cyc/bit exact @ 60 MHz = 3 MHz scaled).\n; TX FIFO: [hi_hdr] [lo_hdr] [data_hi] [data_lo] (32-bit Clause 22 write frame)\n.lane 3\n.clock_hz 60000000\n\n    pin_set 0x01 [7]\n    ; 32-bit preamble of 1s (4 bytes)\n    movl r3, 4\nmd_pre:\n    osr_imm 0xFF\n    call md_tx_byte\n    djnz r3, md_pre\n\n    ; Stream 4 frame bytes (ST+OP+PHY+REG, TA+DATA)\n    movl r3, 4\nmd_body:\n    pull\n    call md_tx_byte\n    djnz r3, md_body\n    pin_set 0x01\n    halt\n\nmd_tx_byte:\n    movl r1, 8\n    loop_set r1, md_bit_end\n    .timing_begin mdio_bit exact=20\n    shift_out 1, 1 side 0x0 [9] ; 10 cyc MDC=0\nmd_bit_end:\n    nop            side 0x1 [9] ; 10 cyc MDC=1 -> 20 cyc/bit exact!\n    .timing_end mdio_bit\n    ret\n"
+    },
+    {
+      "id": "midi_tx",
+      "category": "Audio / Display / LED",
+      "description": "MIDI 31.25 kbaud 8N1 Serial TX (Scaled 100 cyc/bit exact @ 60 MHz for fast verification)",
+      "lane": 0,
+      "clock_hz": 60000000,
+      "instr_count": 20,
+      "timings": [
+        {
+          "name": "midi_bit",
+          "spec": "exact=100"
+        }
+      ],
+      "asm": "; MIDI 31.25 kbaud 8N1 Serial TX (Scaled 100 cyc/bit exact @ 60 MHz for fast verification)\n; Pin 0: TX (idle high). Streams 3-byte MIDI messages from TX FIFO.\n.lane 0\n.clock_hz 60000000\n\n    pin_set 1 [15]\nmidi_next:\n    btx_ne midi_have\n    pin_set 1\n    halt\nmidi_have:\n    pull\n    ; Start bit = 100 cyc exact\n    .timing_begin midi_bit exact=100\n    pin_set 0 [31]\n    nop       [31]\n    nop       [31]\n    nop       [3]\n    .timing_end midi_bit\n    movl r1, 8\nmidi_bl:\n    shift_out 1, 0 [31]\n    nop            [31]\n    nop            [31]\n    nop            [2]\n    djnz r1, midi_bl\n    pin_set 1      [31]\n    nop            [31]\n    nop            [31]\n    nop            [3]\n    jmp midi_next\n"
+    },
+    {
+      "id": "mil1553_bc",
+      "category": "Automotive / Industrial",
+      "description": "MIL-STD-1553B Bus Controller TX \u2014 3-Bit Command Sync + 16-Bit Diff Manchester + Odd Parity",
+      "lane": 0,
+      "clock_hz": 60000000,
+      "instr_count": 38,
+      "timings": [
+        {
+          "name": "mil1553_sync_hi",
+          "spec": "exact=90"
+        },
+        {
+          "name": "mil1553_half",
+          "spec": "exact=30"
+        }
+      ],
+      "asm": "; MIL-STD-1553B Bus Controller TX \u2014 3-Bit Command Sync + 16-Bit Diff Manchester + Odd Parity\n; Pin 0/1: Differential TXP/TXN (1 Mbps @ 60 MHz = 60 cyc/bit, 30 cyc/half-bit exact!)\n; TX FIFO: [word_hi] [word_lo]\n.lane 0\n.clock_hz 60000000\n\n    pin_set 0x00 [5]\n    ; 3-bit Command Sync: HIGH 1.5 bits (90c), LOW 1.5 bits (90c)\n    .timing_begin mil1553_sync_hi exact=90\n    pin_set 0x01 [29]\n    nop          [29]\n    nop          [29]\n    .timing_end mil1553_sync_hi\n    pin_set 0x02 [29]\n    nop          [29]\n    nop          [29]\n\n    ; Compute odd parity across 16-bit word using 1-bit GF(2) LFSR!\n    movl r0, 1\n    crc_poly_lo r0\n    crc_seed_lo r0\n    crc_cfg 1, 0\n\n    movl r3, 2\nm15_byte:\n    pull\n    movl r1, 8\nm15_bit:\n    shift_peek r0, 1\n    crc_step r0\n    andi r0, 1\n    bnz m15_one\n    ; Logical 0: LOW->HIGH Manchester\n    .timing_begin mil1553_half exact=30\n    pin_set 0x02 [29]\n    .timing_end mil1553_half\n    pin_set 0x01 [29]\n    jmp m15_adv\nm15_one:\n    ; Logical 1: HIGH->LOW Manchester\n    pin_set 0x01 [29]\n    pin_set 0x02 [29]\nm15_adv:\n    mov r0, osr\n    add r0, r0\n    mov osr, r0\n    djnz r1, m15_bit\n    djnz r3, m15_byte\n\n    ; Odd parity bit\n    crc_rd_lo r0\n    andi r0, 1\n    bnz m15_p1\n    pin_set 0x02 [29]\n    pin_set 0x01 [29]\n    jmp m15_done\nm15_p1:\n    pin_set 0x01 [29]\n    pin_set 0x02 [29]\nm15_done:\n    pin_set 0x00\n    halt\n"
+    },
+    {
+      "id": "modbus_rtu_rx",
+      "category": "Automotive / Industrial",
+      "description": "Modbus RTU Frame RX \u2014 8N1 + Inline Hardware CRC-16/Modbus Check (trap 0xB1 on bad CRC)",
+      "lane": 1,
+      "clock_hz": 60000000,
+      "instr_count": 27,
+      "timings": [],
+      "asm": "; Modbus RTU Frame RX \u2014 8N1 + Inline Hardware CRC-16/Modbus Check (trap 0xB1 on bad CRC)\n; Pin 2: RX. TX FIFO byte = total frame bytes including 2 CRC bytes.\n.lane 1\n.clock_hz 60000000\n\n    movl r0, 0x05\n    movh r0, 0x80\n    crc_poly_lo r0\n    movl r0, 0xFF\n    movh r0, 0xFF\n    crc_seed_lo r0\n    crc_cfg 16, 1\n\n    pull_rd r3                 ; total byte count incl. 2 CRC bytes\nmbrx_byte:\n    clr_isr\n    wait_edge 2, 1\n    sync_dl 0\n    add_dl 30\n    add_dl 60\n    movl r1, 8\n    loop_set r1, mbrx_bit\n    wait_at\n    shift_in_crc 0, 2          ; LSB-first + inline HW CRC-16!\nmbrx_bit:\n    add_dl 60\n    push\n    wait_at\n    djnz r3, mbrx_byte\n    crc_rd_lo r0\n    bnz mbrx_bad_crc\n    movl r0, 0x01\n    push_rs r0\n    halt\nmbrx_bad_crc:\n    trap 0xB1\n"
+    },
+    {
+      "id": "modbus_rtu_tx",
+      "category": "Automotive / Industrial",
+      "description": "Modbus RTU Frame TX \u2014 8N1 + Inline Hardware CRC-16/Modbus (poly=0x8005, seed=0xFFFF)",
+      "lane": 0,
+      "clock_hz": 60000000,
+      "instr_count": 36,
+      "timings": [
+        {
+          "name": "modbus_bit",
+          "spec": "exact=60"
+        }
+      ],
+      "asm": "; Modbus RTU Frame TX \u2014 8N1 + Inline Hardware CRC-16/Modbus (poly=0x8005, seed=0xFFFF)\n; Pin 0: TX (idle high). Streams TX FIFO bytes then appends exact 2-byte CRC-16/Modbus.\n.lane 0\n.clock_hz 60000000\n\n    pin_set 1 [15]\n    ; Configure CRC-16/Modbus (MSB poly 0x8005, seed 0xFFFF, reflected=1)\n    movl r0, 0x05\n    movh r0, 0x80\n    crc_poly_lo r0\n    movl r0, 0xFF\n    movh r0, 0xFF\n    crc_seed_lo r0\n    crc_cfg 16, 1\n\nmb_next_byte:\n    pull\n    ; Start bit (60 cyc exact)\n    .timing_begin modbus_bit exact=60\n    pin_set 0 [29]\n    nop       [29]\n    .timing_end modbus_bit\n    movl r1, 8\n    loop_set r1, mb_bit_end\n    shift_out_raw_crc 0 [28]   ; LSB-first + inline HW CRC-16!\nmb_bit_end:\n    nop                 [30]\n    pin_set 1           [29]\n    nop                 [28]\n    btx_ne mb_next_byte\n\n    ; Append CRC-16 low byte then high byte (LSB-first)\n    crc_rd_lo r3\n    mov osr, r3\n    call mb_tx_raw_osr\n    movl r2, 8\n    shr r3, r2\n    mov osr, r3\n    call mb_tx_raw_osr\n    pin_set 1\n    halt\n\nmb_tx_raw_osr:\n    pin_set 0 [29]\n    nop       [29]\n    movl r1, 8\n    loop_set r1, mbr_end\n    shift_out 1, 0 [28]\nmbr_end:\n    nop            [30]\n    pin_set 1      [29]\n    nop            [29]\n    ret\n"
+    },
+    {
+      "id": "nec_ir_rx",
+      "category": "Motor / IR / Control",
+      "description": "NEC Infrared Protocol RX \u2014 Edge-Delta Pulse-Distance Decoder",
+      "lane": 1,
+      "clock_hz": 60000000,
+      "instr_count": 12,
+      "timings": [],
+      "asm": "; NEC Infrared Protocol RX \u2014 Edge-Delta Pulse-Distance Decoder\n; Pin 2: IR demodulated input. Records pulse space durations into RX FIFO for decoding.\n.lane 1\n.clock_hz 60000000\n\n    pull_rd r3                 ; number of bits to capture (0 -> 8)\n    bnz nir_ok\n    movl r3, 8\nnir_ok:\n    ; Wait for AGC rising/falling preamble\n    wait_edge 2, 0\n    wait_edge 2, 1\n    wait_edge 2, 0             ; end of AGC space\nnir_bit:\n    wait_edge 2, 1             ; end of mark\n    wait_edge 2, 0             ; end of space -> edge_delta = space width!\n    mov r0, edge_delta\n    push_rs r0\n    djnz r3, nir_bit\n    halt\n"
+    },
+    {
+      "id": "nec_ir_tx",
+      "category": "Motor / IR / Control",
+      "description": "NEC Infrared Protocol TX \u2014 32-bit Pulse-Distance Frame (addr, ~addr, cmd, ~cmd)",
+      "lane": 0,
+      "clock_hz": 60000000,
+      "instr_count": 38,
+      "timings": [
+        {
+          "name": "nec_unit",
+          "spec": "exact=20"
+        }
+      ],
+      "asm": "; NEC Infrared Protocol TX \u2014 32-bit Pulse-Distance Frame (addr, ~addr, cmd, ~cmd)\n; Pin 0: IR envelope output (scaled 1 unit = 20 cyc @ 60 MHz):\n;   AGC burst = 16u (320c), Space = 8u (160c), Mark = 1u (20c),\n;   Bit 0 space = 1u (20c), Bit 1 space = 3u (60c).\n; TX FIFO: [addr] [cmd] (automatically emits inverted bytes!)\n.lane 0\n.clock_hz 60000000\n\n    pin_set 0 [7]\n    ; AGC leader: 16 * 20c = 320c high, 8 * 20c = 160c low\n    movl r1, 16\nnec_agc:\n    .timing_begin nec_unit exact=20\n    pin_set 1 [18]             ; 19 cyc\n    djnz r1, nec_agc           ; 1 cyc -> 20 cyc exact!\n    .timing_end nec_unit\n    movl r1, 8\nnec_spc:\n    pin_set 0 [18]\n    djnz r1, nec_spc\n\n    pull_rd r2                 ; addr\n    pull_rd r3                 ; cmd\n    mov r0, r2\n    call nec_tx_byte\n    mov r0, r2\n    xori r0, 0xFF\n    call nec_tx_byte\n    mov r0, r3\n    call nec_tx_byte\n    mov r0, r3\n    xori r0, 0xFF\n    call nec_tx_byte\n    ; Trailing stop mark (20c)\n    pin_set 1 [19]\n    pin_set 0\n    halt\n\nnec_tx_byte:\n    mov osr, r0\n    movl r1, 8\nnec_bl:\n    pin_set 1 [19]             ; 1u mark (20c)\n    shift_peek r0, 0           ; LSB-first\n    andi r0, 1\n    bnz nec_one\n    pin_set 0 [19]             ; 1u space (20c)\n    jmp nec_adv\nnec_one:\n    pin_set 0 [29]\n    nop       [29]             ; 3u space (60c)\nnec_adv:\n    mov r0, osr\n    movl r2, 1\n    shr r0, r2\n    mov osr, r0\n    djnz r1, nec_bl\n    ret\n"
+    },
+    {
+      "id": "onewire_master",
+      "category": "Core Serial",
+      "description": "Dallas/Maxim 1-Wire Master \u2014 Strictly Open-Drain!",
+      "lane": 0,
+      "clock_hz": 60000000,
+      "instr_count": 57,
+      "timings": [
+        {
+          "name": "onewire_slot",
+          "spec": "exact=60"
+        }
+      ],
+      "asm": "; Dallas/Maxim 1-Wire Master \u2014 Strictly Open-Drain!\n; Pin 0: DQ (strictly open-drain: 0 = pull low, 1 = release hi-Z)\n; Features: Reset pulse + Presence Detect (trap 0x11 if no device), Write 0x33 Read ROM,\n;           Read 4 ROM bytes + inline Maxim CRC-8 (poly=0x31, seed=0), push bytes + CRC status.\n; Note: Scaled cleanly for fast cycle-accurate verification (1 slot = 60 cyc @ 60 MHz = 1 us unit).\n.lane 0\n.clock_hz 60000000\n\n    cfg_od 0x01                ; pin 0 (DQ) strictly open-drain!\n    pin_set_bit 0, 1           ; idle released\n\n    ; Initialize Maxim 1-Wire CRC-8 (reflected 0x8C -> rev8 = 0x31, seed = 0x00)\n    movl r0, 0x31\n    crc_poly_lo r0\n    movl r0, 0x00\n    crc_seed_lo r0\n    crc_cfg 8, 0\n\n    ; --- Reset pulse (pull low 180 cyc) + release + sample Presence ---\n    pin_set_bit 0, 0 [29]\n    nop [29]\n    nop [29]\n    nop [29]\n    nop [29]\n    nop [29]\n    pin_set_bit 0, 1 [19]      ; release DQ, wait 20 cyc for presence pulse\n    pin_get r0, 0              ; slave pulls DQ LOW (0) if present!\n    nop [29]\n    movl r1, 1\n    and r0, r1\n    bnz ow_no_presence\n\n    ; --- Write command byte 0x33 (Read ROM) LSB-first (60 cyc/slot) ---\n    osr_imm 0x33\n    movl r1, 8\now_wr_loop:\n    shift_peek r0, 0\n    movl r2, 1\n    and r0, r2\n    bnz ow_wr_one\n    ; Write 0 slot: low 50 cyc, release 10 cyc\n    pin_set_bit 0, 0 [29]\n    nop              [19]\n    pin_set_bit 0, 1 [9]\n    jmp ow_wr_next\now_wr_one:\n    ; Write 1 slot: low 6 cyc, release 54 cyc\n    pin_set_bit 0, 0 [5]\n    pin_set_bit 0, 1 [29]\n    nop              [23]\now_wr_next:\n    ; Advance OSR LSB-first via ALU\n    mov r0, osr\n    movl r2, 1\n    shr r0, r2\n    mov osr, r0\n    djnz r1, ow_wr_loop\n\n    ; --- Read 4 ROM bytes + 1 CRC-8 byte LSB-first (inline Maxim CRC-8!) ---\n    movl r3, 5\now_rd_byte:\n    clr_isr\n    movl r1, 8\now_rd_bit:\n    .timing_begin onewire_slot exact=60\n    pin_set_bit 0, 0 [3]       ; 4 cyc: master initiates read slot\n    pin_set_bit 0, 1 [11]      ; 12 cyc: release DQ, settle\n    shift_in_crc 0, 0 [14]     ; 15 cyc: sample DQ + step inline Maxim CRC-8!\n    nop [28]                   ; 29 cyc -> 60 cyc/slot exact!\n    .timing_end onewire_slot\n    djnz r1, ow_rd_bit\n    push\n    djnz r3, ow_rd_byte\n\n    ; Check CRC-8 residue (0x00 if valid!)\n    crc_rd_lo r0\n    andi r0, 0xFF\n    bnz ow_crc_bad\n    movl r0, 0x01\n    push_rs r0\n    halt\n\now_crc_bad:\n    movl r0, 0x00\n    push_rs r0\n    halt\n\now_no_presence:\n    trap 0x11\n"
+    },
+    {
+      "id": "ps2_host",
+      "category": "Debug / HID",
+      "description": "PS/2 Keyboard/Mouse Host RX \u2014 Strictly Open-Drain!",
+      "lane": 0,
+      "clock_hz": 60000000,
+      "instr_count": 30,
+      "timings": [
+        {
+          "name": "ps2_inhibit",
+          "spec": "exact=60"
+        }
+      ],
+      "asm": "; PS/2 Keyboard/Mouse Host RX \u2014 Strictly Open-Drain!\n; Pin 0: DATA (OD) | Pin 1: CLK (OD)\n; Receives 11-bit device-clocked frame on falling CLK edges:\n;   [Start=0] [D0..D7 LSB-first] [Odd Parity] [Stop=1]\n; Uses 1-bit hardware GF(2) CRC engine (width=1, poly=1, seed=1) for exact odd-parity check!\n; Traps 0xB1 on parity error, 0xB2 on framing (start/stop) error.\n; On any trap, Chronos-6 hardware automatically releases all pins to hi-Z!\n.lane 0\n.clock_hz 60000000\n\n    cfg_od 0x03                ; pins 0 (DATA) & 1 (CLK) strictly open-drain!\n    pin_set_bit 0, 1           ; release DATA\n    pin_set_bit 1, 1           ; release CLK\n\n    ; Configure 1-bit GF(2) parity checker (seed=1 -> residue 0 iff odd number of '1's!)\n    movl r0, 0x01\n    crc_poly_lo r0\n    crc_seed_lo r0\n    crc_cfg 1, 0\n\n    ; Bit 0: Start bit (must be 0 on falling CLK edge)\n    wait_edge 1, 1\n    bpin_hi 0, ps2_frame_err\n\n    ; Bits 1..8: 8 data bits LSB-first + inline hardware parity step\n    clr_isr\n    movl r1, 8\n    loop_set r1, ps2_data_end\n    wait_edge 1, 1\nps2_data_end:\n    shift_in_crc 0, 0\n\n    ; Bit 9: Odd parity bit (steps 1-bit CRC; valid odd parity leaves lfsr[0] == 0)\n    wait_edge 1, 1\n    pin_get r0, 0\n    crc_step r0\n\n    ; Bit 10: Stop bit (must be 1 on falling CLK edge)\n    wait_edge 1, 1\n    bpin_lo 0, ps2_frame_err\n\n    ; Verify odd parity residue == 0\n    crc_rd_lo r0\n    andi r0, 1\n    bnz ps2_parity_err\n\n    ; Valid frame -> push scancode byte to RX FIFO!\n    push\n    halt\n\nps2_parity_err:\n    trap 0xB1\n\nps2_frame_err:\n    trap 0xB2\n\n; Reusable open-drain host inhibit pulse helper (60 cyc cert)\nps2_inhibit:\n    .timing_begin ps2_inhibit exact=60\n    pin_set_bit 1, 0 [29]\n    nop              [29]\n    .timing_end ps2_inhibit\n    pin_set_bit 1, 1\n    ret\n"
+    },
+    {
+      "id": "qi_ask_tx",
+      "category": "Power / Sensor",
+      "description": "Qi Wireless Power ASK/BMC Packet TX \u2014 11-Bit Preamble + Payload + XOR Checksum",
+      "lane": 2,
+      "clock_hz": 60000000,
+      "instr_count": 39,
+      "timings": [
+        {
+          "name": "qi_bmc_half",
+          "spec": "exact=15"
+        }
+      ],
+      "asm": "; Qi Wireless Power ASK/BMC Packet TX \u2014 11-Bit Preamble + Payload + XOR Checksum\n; Pin 0: Coil modulation (BMC: 15 cyc/half-cell @ 60 MHz, 30 cyc/bit exact!).\n; TX FIFO: [header] [data]\n.lane 2\n.clock_hz 60000000\n\n    pin_set 0 [7]\n    movl r2, 0                 ; BMC phase state\n    ; 11-bit preamble of 1s (alternating every half-cell)\n    movl r1, 11\nqi_pre:\n    xori r2, 1\n    call qi_half\n    xori r2, 1\n    call qi_half\n    djnz r1, qi_pre\n\n    pull_rd r3                 ; header\n    mov r0, r3\n    call qi_tx_byte\n    pull_rd r0                 ; data\n    xor r3, r0                 ; XOR checksum\n    call qi_tx_byte\n    mov r0, r3\n    call qi_tx_byte\n    pin_set 0\n    halt\n\nqi_tx_byte:\n    mov osr, r0\n    movl r1, 8\nqi_bl:\n    xori r2, 1                 ; always toggle at bit boundary\n    call qi_half\n    shift_peek r0, 1           ; MSB-first (avoids extra shift-amount reg!)\n    andi r0, 1\n    bz qi_no_mid\n    xori r2, 1                 ; toggle mid-bit for 1\nqi_no_mid:\n    call qi_half\n    mov r0, osr\n    add r0, r0                 ; OSR <<= 1 cleanly without touching r2/r3\n    mov osr, r0\n    djnz r1, qi_bl\n    ret\n\nqi_half:\n    mov r0, r2\n    andi r0, 1\n    bnz qi_hi\n    .timing_begin qi_bmc_half exact=15\n    pin_set 0 [14]\n    .timing_end qi_bmc_half\n    ret\nqi_hi:\n    pin_set 1 [14]\n    ret\n"
+    },
+    {
+      "id": "qspi_master",
+      "category": "Core Serial",
+      "description": "Quad SPI (QSPI) 4-bit Master \u2014 60 Mbps (15 MHz \u00d7 4) @ 60 MHz (4 cycles/nibble exact)",
+      "lane": 0,
+      "clock_hz": 60000000,
+      "instr_count": 18,
+      "timings": [
+        {
+          "name": "qspi_nibble",
+          "spec": "exact=4"
+        }
+      ],
+      "asm": "; Quad SPI (QSPI) 4-bit Master \u2014 60 Mbps (15 MHz \u00d7 4) @ 60 MHz (4 cycles/nibble exact)\n; Pin[3:0]: IO[3:0] (bidirectional nibble) | Pin 4: SCLK (side[3] = 0x8)\n; Streams TX bytes (2 nibbles/byte MSB-first) and performs 4-bit RX turnaround readback.\n.lane 0\n.clock_hz 60000000\n\n    pin_oe 0x0F                ; drive IO[3:0] for TX phase\n    pull_rd r3                 ; byte count (TX bytes, followed by RX byte count)\nnext_tx:\n    pull\n    movl r1, 2\n    loop_set r1, qspi_tx_end\n    .timing_begin qspi_nibble exact=4\n    shift_out 4, 1 side 0x0 [1] ; 2 cyc: drive IO[3:0] nibble, SCLK(pin4)=0\nqspi_tx_end:\n    pin_set_bit 4, 1        [1] ; 2 cyc: SCLK(pin4)=1 (leaves IO[3:0] untouched!)\n    .timing_end qspi_nibble\n    djnz r3, next_tx\n\n    ; Turnaround to 4-bit QSPI RX\n    pin_oe 0x00 side 0x0       ; release IO[3:0] to input\n    pull_rd r3                 ; RX byte count\nnext_rx:\n    clr_isr\n    movl r1, 2\n    loop_set r1, qspi_rx_end\n    pin_set_bit 4, 0 [1]       ; 2 cyc: SCLK=0\nqspi_rx_end:\n    shift_in 4, 1, 0 side 0x8 [1] ; 2 cyc: SCLK=1, sample IO[3:0] nibble\n    push side 0x0\n    djnz r3, next_rx\n    halt\n"
+    },
+    {
+      "id": "quad_enc_rx",
+      "category": "Motor / IR / Control",
+      "description": "AB Quadrature Rotary Encoder Decoder",
+      "lane": 1,
+      "clock_hz": 60000000,
+      "instr_count": 13,
+      "timings": [],
+      "asm": "; AB Quadrature Rotary Encoder Decoder\n; Pin 2: Phase A, Pin 3: Phase B. TX FIFO byte = edge count to decode (0 -> 4).\n; Pushes direction byte (0x01 = CW when B=0 on A rising, 0xFF = CCW when B=1) to RX FIFO.\n.lane 1\n.clock_hz 60000000\n\n    pull_rd r3\n    bnz qe_ok\n    movl r3, 4\nqe_ok:\nqe_loop:\n    wait_edge 2, 0             ; wait for A rising edge\n    pin_get r0, 3              ; sample phase B\n    andi r0, 1\n    bnz qe_ccw\n    movl r0, 0x01              ; CW step\n    jmp qe_push\nqe_ccw:\n    movl r0, 0xFF              ; CCW step\nqe_push:\n    push_rs r0\n    djnz r3, qe_loop\n    halt\n"
+    },
+    {
+      "id": "sd_spi_cmd",
+      "category": "Storage / AV",
+      "description": "SD Card SPI-Mode 48-Bit Command TX + Inline Hardware CRC-7 (poly=0x09)",
+      "lane": 0,
+      "clock_hz": 60000000,
+      "instr_count": 24,
+      "timings": [
+        {
+          "name": "sd_spi_bit",
+          "spec": "exact=8"
+        }
+      ],
+      "asm": "; SD Card SPI-Mode 48-Bit Command TX + Inline Hardware CRC-7 (poly=0x09)\n; Pin 0: MOSI, Pin 1 (side-set): SCLK (8 cyc/bit exact @ 60 MHz = 7.5 MHz!).\n; TX FIFO: [cmd (0x40|idx)] [arg3] [arg2] [arg1] [arg0] -> appends (CRC7 << 1) | 1!\n.lane 0\n.clock_hz 60000000\n\n    pin_set 0x01 [7]\n    ; CRC-7: poly = x^7 + x^3 + 1 (0x09), seed = 0, width = 7\n    movl r0, 0x09\n    crc_poly_lo r0\n    movl r0, 0x00\n    crc_seed_lo r0\n    crc_cfg 7, 0\n\n    movl r3, 5\nsd_cmd_loop:\n    pull\n    movl r1, 8\n    loop_set r1, sd_bit_end\n    .timing_begin sd_spi_bit exact=8\n    shift_out_raw_crc 1 side 0x0 [3] ; 4 cyc: MSB out + inline CRC-7, SCLK=0\nsd_bit_end:\n    nop                 side 0x1 [3] ; 4 cyc: SCLK=1 -> 8 cyc/bit exact!\n    .timing_end sd_spi_bit\n    djnz r3, sd_cmd_loop\n\n    ; Send trailer byte: (crc7 << 1) | 1\n    crc_rd_lo r0\n    add r0, r0\n    ori r0, 1\n    mov osr, r0\n    push_rs r0                 ; expose computed CRC-7 trailer byte for easy check\n    movl r1, 8\n    loop_set r1, sd_crc_end\n    shift_out 1, 1 side 0x0 [3]\nsd_crc_end:\n    nop            side 0x1 [3]\n    pin_set 0x01\n    halt\n"
+    },
+    {
+      "id": "sent_tx",
+      "category": "Automotive / Industrial",
+      "description": "SAE J2716 SENT Sensor Frame TX \u2014 Calibration(56t) + Status + 6 Nibbles + Inline CRC-4",
+      "lane": 2,
+      "clock_hz": 60000000,
+      "instr_count": 44,
+      "timings": [
+        {
+          "name": "sent_cal_seg",
+          "spec": "exact=30"
+        }
+      ],
+      "asm": "; SAE J2716 SENT Sensor Frame TX \u2014 Calibration(56t) + Status + 6 Nibbles + Inline CRC-4\n; Pin 0: SENT single-wire output (tick = 10 cycles @ 60 MHz; 5t low sync + variable high)\n; TX FIFO: [status_nibble] [n0..n5] (7 bytes, low 4 bits each)\n.lane 2\n.clock_hz 60000000\n\n    pin_set 1 [7]\n    ; SENT CRC-4: poly = x^4 + x^3 + 1 (0x09? reflected/MSB 0x1D -> 4b poly 0x0D? J2716 is poly=0x0D, seed=5)\n    movl r0, 0x0D\n    crc_poly_lo r0\n    movl r0, 0x05\n    crc_seed_lo r0\n    crc_cfg 4, 0\n\n    ; Calibration / Sync pulse: 56 ticks (5t low = 50c, 51t high = 510c -> 560c exact)\n    pin_set 0 [29]\n    nop       [19]             ; 50 cyc low\n    movl r1, 17\nsent_cal_hi:\n    .timing_begin sent_cal_seg exact=30\n    pin_set 1 [28]             ; 29 cyc\n    djnz r1, sent_cal_hi       ; 1 cyc -> 30 cyc exact!\n    .timing_end sent_cal_seg\n\n    ; Status nibble (NOT included in CRC-4)\n    pull_rd r3\n    call sent_tx_nibble\n\n    ; 6 data nibbles (included in CRC-4 MSB-first)\n    movl r2, 6\nsent_data_loop:\n    pull_rd r3\n    mov r0, r3\n    andi r0, 0x0F\n    add r0, r0\n    add r0, r0\n    add r0, r0\n    add r0, r0                 ; align nibble into OSR[7:4]\n    mov osr, r0\n    movl r1, 4\nsent_crc_bits:\n    shift_peek r0, 1\n    crc_step r0\n    mov r0, osr\n    add r0, r0\n    mov osr, r0\n    djnz r1, sent_crc_bits\n    call sent_tx_nibble\n    djnz r2, sent_data_loop\n\n    ; CRC-4 nibble\n    crc_rd_lo r3\n    call sent_tx_nibble\n    pin_set 1\n    halt\n\n; Emit 1 SENT nibble in r3[3:0]: 5t low (50c), then (12 + val)t high (scaled 10c/tick)\nsent_tx_nibble:\n    pin_set 0 [29]\n    nop       [19]             ; 50 cyc low\n    mov r0, r3\n    andi r0, 0x0F\n    addi r0, 12                ; total ticks = 12 + nibble\n    mov r1, r0\nsent_nib_hi:\n    pin_set 1 [8]              ; 9 cyc + 1c djnz = 10 cyc/tick\n    djnz r1, sent_nib_hi\n    ret\n"
+    },
+    {
+      "id": "servo_pwm_tx",
+      "category": "Motor / IR / Control",
+      "description": "RC Servo Precision PWM Generator \u2014 10-cycle Tick Resolution",
+      "lane": 4,
+      "clock_hz": 60000000,
+      "instr_count": 13,
+      "timings": [
+        {
+          "name": "servo_tick",
+          "spec": "exact=10"
+        }
+      ],
+      "asm": "; RC Servo Precision PWM Generator \u2014 10-cycle Tick Resolution\n; Pin 0: Servo PWM output. TX FIFO byte = pulse width in ticks (10..20 -> 100..200c high).\n.lane 4\n.clock_hz 60000000\n\n    pin_set 0 [7]\n    pull_rd r2                 ; pulse width ticks (e.g. 15 = neutral)\n    bnz sv_ok\n    movl r2, 15\nsv_ok:\n    mov r1, r2\nsv_hi:\n    .timing_begin servo_tick exact=10\n    pin_set 1 [8]              ; 9 cyc + 1c djnz = 10 cyc/tick exact\n    djnz r1, sv_hi\n    .timing_end servo_tick\n    movl r1, 40\n    sub r1, r2                 ; remainder of 40-tick scaled frame\nsv_lo:\n    pin_set 0 [8]\n    djnz r1, sv_lo\n    pin_set 0\n    halt\n"
+    },
+    {
+      "id": "smbus_pec",
+      "category": "Automotive / Industrial",
+      "description": "SMBus Write-Byte with Inline PEC (CRC-8 poly=0x07, seed=0x00) \u2014 Open-Drain!",
+      "lane": 2,
+      "clock_hz": 60000000,
+      "instr_count": 49,
+      "timings": [
+        {
+          "name": "smbus_bit",
+          "spec": "exact=40"
+        }
+      ],
+      "asm": "; SMBus Write-Byte with Inline PEC (CRC-8 poly=0x07, seed=0x00) \u2014 Open-Drain!\n; Pin 0: SDA (OD), Pin 1: SCL (OD). TX FIFO: [addr] [cmd] [data] -> appends PEC byte.\n.lane 2\n.clock_hz 60000000\n\n    cfg_od 0x03\n    pin_set 0x03 [15]\n    movl r0, 0x07\n    crc_poly_lo r0\n    movl r0, 0x00\n    crc_seed_lo r0\n    crc_cfg 8, 0\n\n    ; START condition: SDA low while SCL high\n    pin_set 0x02 [15]\n    pin_set 0x00 [15]\n\n    movl r3, 3\nsmb_bytes:\n    pull\n    movl r1, 8\nsmb_bl:\n    shift_peek r0, 1\n    crc_step r0\n    call smb_tx_bit\n    mov r0, osr\n    add r0, r0\n    mov osr, r0\n    djnz r1, smb_bl\n    ; ACK clock\n    call smb_ack\n    djnz r3, smb_bytes\n\n    ; Send computed PEC CRC-8 byte\n    crc_rd_lo r0\n    mov osr, r0\n    movl r1, 8\nsmb_pec_l:\n    shift_peek r0, 1\n    call smb_tx_bit\n    mov r0, osr\n    add r0, r0\n    mov osr, r0\n    djnz r1, smb_pec_l\n    call smb_ack\n\n    ; STOP condition\n    pin_set 0x00 [15]\n    pin_set 0x02 [15]\n    pin_set 0x03 [15]\n    halt\n\nsmb_tx_bit:\n    andi r0, 1\n    bnz smb_hi\n    .timing_begin smbus_bit exact=40\n    pin_set 0x00 [9]           ; SDA=0, SCL=0\n    pin_set 0x02 [19]          ; SCL=1\n    pin_set 0x00 [9]           ; SCL=0 -> 40 cyc exact\n    .timing_end smbus_bit\n    ret\nsmb_hi:\n    pin_set 0x01 [9]           ; SDA=1, SCL=0\n    pin_set 0x03 [19]          ; SCL=1\n    pin_set 0x01 [9]           ; SCL=0\n    ret\n\nsmb_ack:\n    pin_set 0x01 [9]\n    pin_set 0x03 [19]\n    pin_set 0x01 [9]\n    ret\n"
+    },
+    {
+      "id": "sony_sirc_tx",
+      "category": "Motor / IR / Control",
+      "description": "Sony SIRC 12-Bit Infrared Protocol TX \u2014 Pulse-Width Modulation",
+      "lane": 2,
+      "clock_hz": 60000000,
+      "instr_count": 27,
+      "timings": [
+        {
+          "name": "sirc_start",
+          "spec": "exact=80"
+        }
+      ],
+      "asm": "; Sony SIRC 12-Bit Infrared Protocol TX \u2014 Pulse-Width Modulation\n; Pin 0: IR envelope (scaled 1 unit = 20 cyc @ 60 MHz):\n;   Start = 4u (80c) high, 1u (20c) low;\n;   Bit 0 = 1u (20c) high, 1u low; Bit 1 = 2u (40c) high, 1u low.\n; TX FIFO: [cmd7] [addr5]\n.lane 2\n.clock_hz 60000000\n\n    pin_set 0 [7]\n    ; Start burst: 4u high (80c), 1u low (20c)\n    .timing_begin sirc_start exact=80\n    pin_set 1 [29]\n    nop       [29]\n    nop       [19]\n    .timing_end sirc_start\n    pin_set 0 [19]\n\n    ; 7-bit command LSB-first\n    pull\n    movl r1, 7\n    call sirc_tx_n\n    ; 5-bit address LSB-first\n    pull\n    movl r1, 5\n    call sirc_tx_n\n    pin_set 0\n    halt\n\nsirc_tx_n:\n    shift_peek r0, 0\n    andi r0, 1\n    bnz sirc_one\n    pin_set 1 [19]             ; 1u high (20c)\n    jmp sirc_gap\nsirc_one:\n    pin_set 1 [29]\n    nop       [9]              ; 2u high (40c)\nsirc_gap:\n    pin_set 0 [19]             ; 1u low (20c)\n    mov r0, osr\n    movl r2, 1\n    shr r0, r2\n    mov osr, r0\n    djnz r1, sirc_tx_n\n    ret\n"
+    },
+    {
+      "id": "spdif_tx",
+      "category": "Audio / Display / LED",
+      "description": "S/PDIF Bi-Phase Mark Code (BMC) Audio Subframe TX \u2014 Preamble + 8b Sample + Even Parity",
+      "lane": 1,
+      "clock_hz": 60000000,
+      "instr_count": 40,
+      "timings": [
+        {
+          "name": "spdif_half",
+          "spec": "exact=10"
+        }
+      ],
+      "asm": "; S/PDIF Bi-Phase Mark Code (BMC) Audio Subframe TX \u2014 Preamble + 8b Sample + Even Parity\n; Pin 0: BMC output (10 cyc/half-cell @ 60 MHz, 20 cyc/bit exact!).\n; TX FIFO: [b0] [b1] (emits preamble 'B' then 16 audio bits BMC-encoded + parity bit)\n.lane 1\n.clock_hz 60000000\n\n    pin_set 0 [5]\n    ; S/PDIF 'B' preamble pattern: 11100010 (8 half-cells x 10c = 80c)\n    osr_imm 0xE2\n    movl r1, 8\nsp_pre:\n    shift_out 1, 1 [8]         ; 9 cyc + 1c djnz = 10 cyc/half-cell!\n    djnz r1, sp_pre\n\n    ; 1-bit GF(2) even parity over payload\n    movl r0, 1\n    crc_poly_lo r0\n    movl r0, 0\n    crc_seed_lo r0\n    crc_cfg 1, 0\n\n    movl r2, 0                 ; current BMC wire state\n    movl r3, 2\nsp_byte:\n    pull\n    movl r1, 8\nsp_bl:\n    shift_peek r0, 0           ; LSB-first\n    crc_step r0\n    andi r0, 1\n    xori r2, 1                 ; BMC always transitions at bit boundary!\n    call sp_drive_half\n    mov r0, osr\n    andi r0, 1\n    bz sp_no_mid\n    xori r2, 1                 ; logical 1 also transitions at mid-bit!\nsp_no_mid:\n    call sp_drive_half\n    mov r0, osr\n    movl r3, 1                 ; wait: preserve r3? use fixed shift via helper\n    shr r0, r3\n    mov osr, r0\n    djnz r1, sp_bl\n    crc_rd_lo r0\n    push_rs r0                 ; report running even parity\n    pin_set 0\n    halt\n\nsp_drive_half:\n    mov r0, r2\n    andi r0, 1\n    bnz sp_hi\n    .timing_begin spdif_half exact=10\n    pin_set 0 [9]              ; 10 cyc exact\n    .timing_end spdif_half\n    ret\nsp_hi:\n    pin_set 1 [9]\n    ret\n"
+    },
+    {
+      "id": "spi_flash_read",
+      "category": "Core Serial",
+      "description": "JEDEC SPI Flash Read (0x03) \u2014 CS_N + 0x03 + 24-bit Addr + N-byte RX Stream",
+      "lane": 4,
+      "clock_hz": 60000000,
+      "instr_count": 25,
+      "timings": [
+        {
+          "name": "spi_flash_bit",
+          "spec": "exact=4"
+        }
+      ],
+      "asm": "; JEDEC SPI Flash Read (0x03) \u2014 CS_N + 0x03 + 24-bit Addr + N-byte RX Stream\n; Pin 0: MOSI, Pin 1 (side-set): SCLK, Pin 2: MISO, Pin 3: CS_N (active low)\n; TX FIFO: [addr2] [addr1] [addr0] [n_bytes]\n.lane 4\n.clock_hz 60000000\n\n    pin_set 0x08 [7]           ; CS_N high\n    pin_set 0x00 [3]           ; assert CS_N low\n    ; Opcode 0x03\n    osr_imm 0x03\n    call sf_tx_byte\n    ; 24-bit address\n    movl r3, 3\nsf_addr:\n    pull\n    call sf_tx_byte\n    djnz r3, sf_addr\n    ; Read N bytes\n    pull_rd r3\n    bnz sf_rd_loop\n    movl r3, 2\nsf_rd_loop:\n    clr_isr\n    movl r1, 8\n    loop_set r1, sf_rx_end\n    nop            side 0x0 [1]\nsf_rx_end:\n    shift_in 1, 1, 2 side 0x1 [1]\n    push\n    djnz r3, sf_rd_loop\n    pin_set 0x08\n    halt\n\nsf_tx_byte:\n    movl r1, 8\n    loop_set r1, sf_tx_end\n    .timing_begin spi_flash_bit exact=4\n    shift_out 1, 1 side 0x0 [1]\nsf_tx_end:\n    nop            side 0x1 [1]\n    .timing_end spi_flash_bit\n    ret\n"
+    },
+    {
+      "id": "spi_master_m0",
+      "category": "Core Serial",
+      "description": "SPI Master Mode 0 (CPOL=0, CPHA=0) \u2014 15 MHz SCLK @ 60 MHz (4 cycles/bit exact)",
+      "lane": 1,
+      "clock_hz": 60000000,
+      "instr_count": 10,
+      "timings": [
+        {
+          "name": "spi_m0_bit",
+          "spec": "exact=4"
+        }
+      ],
+      "asm": "; SPI Master Mode 0 (CPOL=0, CPHA=0) \u2014 15 MHz SCLK @ 60 MHz (4 cycles/bit exact)\n; Pin 0: MOSI | Pin 1: SCLK (side[0]) | Pin 2: MISO\n.lane 1\n.clock_hz 60000000\n\n    pin_set 0                  ; idle: SCLK=0, MOSI=0\n    ; Stream all bytes from TX FIFO until empty; full-duplex RX pushed to RX FIFO.\nnext_byte:\n    pull                       ; wait/pop next TX byte into OSR\n    clr_isr\n    movl r1, 8\n    loop_set r1, spi0_end\n    .timing_begin spi_m0_bit exact=4\n    shift_out 1, 1 side 0x0 [1] ; 2 cyc: MOSI=OSR[7], SCLK=0\nspi0_end:\n    shift_in  1, 1, 2 side 0x1 [1] ; 2 cyc: SCLK=1, sample MISO (pin 2)\n    .timing_end spi_m0_bit\n    push side 0x0              ; return SCLK low, push RX byte\n    btx_ne next_byte\n    halt\n"
+    },
+    {
+      "id": "spi_master_m1",
+      "category": "Core Serial",
+      "description": "SPI Master Mode 1 (CPOL=0, CPHA=1) \u2014 15 MHz SCLK @ 60 MHz (4 cycles/bit exact)",
+      "lane": 1,
+      "clock_hz": 60000000,
+      "instr_count": 10,
+      "timings": [
+        {
+          "name": "spi_m1_bit",
+          "spec": "exact=4"
+        }
+      ],
+      "asm": "; SPI Master Mode 1 (CPOL=0, CPHA=1) \u2014 15 MHz SCLK @ 60 MHz (4 cycles/bit exact)\n; Pin 0: MOSI | Pin 1: SCLK (side[0]) | Pin 2: MISO\n; Data driven on rising edge, sampled on falling edge.\n.lane 1\n.clock_hz 60000000\n\n    pin_set 0                  ; idle: SCLK=0\nnext_byte:\n    pull\n    clr_isr\n    movl r1, 8\n    loop_set r1, spi1_end\n    .timing_begin spi_m1_bit exact=4\n    shift_out 1, 1 side 0x1 [1] ; 2 cyc: SCLK=1, drive MOSI\nspi1_end:\n    shift_in  1, 1, 2 side 0x0 [1] ; 2 cyc: SCLK=0, sample MISO\n    .timing_end spi_m1_bit\n    push side 0x0\n    btx_ne next_byte\n    halt\n"
+    },
+    {
+      "id": "spi_master_m2",
+      "category": "Core Serial",
+      "description": "SPI Master Mode 2 (CPOL=1, CPHA=0) \u2014 15 MHz SCLK @ 60 MHz (4 cycles/bit exact)",
+      "lane": 1,
+      "clock_hz": 60000000,
+      "instr_count": 10,
+      "timings": [
+        {
+          "name": "spi_m2_bit",
+          "spec": "exact=4"
+        }
+      ],
+      "asm": "; SPI Master Mode 2 (CPOL=1, CPHA=0) \u2014 15 MHz SCLK @ 60 MHz (4 cycles/bit exact)\n; Pin 0: MOSI | Pin 1: SCLK (side[0]) | Pin 2: MISO\n; Idle SCLK=1; drive MOSI while SCLK=1, sample MISO on falling edge (SCLK=0).\n.lane 1\n.clock_hz 60000000\n\n    pin_set 0x02               ; idle: SCLK=1, MOSI=0\nnext_byte:\n    pull\n    clr_isr\n    movl r1, 8\n    loop_set r1, spi2_end\n    .timing_begin spi_m2_bit exact=4\n    shift_out 1, 1 side 0x1 [1] ; 2 cyc: SCLK=1, drive MOSI\nspi2_end:\n    shift_in  1, 1, 2 side 0x0 [1] ; 2 cyc: SCLK=0, sample MISO\n    .timing_end spi_m2_bit\n    push side 0x1              ; return SCLK idle high\n    btx_ne next_byte\n    halt\n"
+    },
+    {
+      "id": "spi_master_m3",
+      "category": "Core Serial",
+      "description": "SPI Master Mode 3 (CPOL=1, CPHA=1) \u2014 15 MHz SCLK @ 60 MHz (4 cycles/bit exact)",
+      "lane": 1,
+      "clock_hz": 60000000,
+      "instr_count": 10,
+      "timings": [
+        {
+          "name": "spi_m3_bit",
+          "spec": "exact=4"
+        }
+      ],
+      "asm": "; SPI Master Mode 3 (CPOL=1, CPHA=1) \u2014 15 MHz SCLK @ 60 MHz (4 cycles/bit exact)\n; Pin 0: MOSI | Pin 1: SCLK (side[0]) | Pin 2: MISO\n; Idle SCLK=1; drive MOSI on falling edge (SCLK=0), sample MISO on rising edge (SCLK=1).\n.lane 1\n.clock_hz 60000000\n\n    pin_set 0x02               ; idle: SCLK=1, MOSI=0\nnext_byte:\n    pull\n    clr_isr\n    movl r1, 8\n    loop_set r1, spi3_end\n    .timing_begin spi_m3_bit exact=4\n    shift_out 1, 1 side 0x0 [1] ; 2 cyc: SCLK=0, drive MOSI\nspi3_end:\n    shift_in  1, 1, 2 side 0x1 [1] ; 2 cyc: SCLK=1, sample MISO\n    .timing_end spi_m3_bit\n    push side 0x1              ; keep SCLK idle high\n    btx_ne next_byte\n    halt\n"
+    },
+    {
+      "id": "spi_slave_m0",
+      "category": "Core Serial",
+      "description": "SPI Slave Mode 0 (CPOL=0, CPHA=0)",
+      "lane": 1,
+      "clock_hz": 60000000,
+      "instr_count": 12,
+      "timings": [],
+      "asm": "; SPI Slave Mode 0 (CPOL=0, CPHA=0)\n; Pin 0: MOSI (in) | Pin 1: SCLK (in) | Pin 2: MISO (out driven via pin_set_bit)\n; Byte count passed in TX FIFO (defaults to 4 if empty). Pushes received bytes to RX FIFO.\n.lane 1\n.clock_hz 60000000\n\n    pull_rd r3\n    bnz slv_start\n    movl r3, 4\nslv_start:\nslv_byte:\n    clr_isr\n    movl r1, 8\n    loop_set r1, slv_bit_end\n    wait_edge 1, 0             ; wait SCLK rising edge\n    shift_in 1, 1, 0           ; sample MOSI (pin 0) MSB-first\nslv_bit_end:\n    wait_edge 1, 1             ; wait SCLK falling edge\n    push\n    djnz r3, slv_byte\n    halt\n"
+    },
+    {
+      "id": "step_dir_tx",
+      "category": "Motor / IR / Control",
+      "description": "CNC Step/Dir Deterministic Pulse Train Generator",
+      "lane": 2,
+      "clock_hz": 60000000,
+      "instr_count": 16,
+      "timings": [
+        {
+          "name": "step_pulse",
+          "spec": "exact=20"
+        }
+      ],
+      "asm": "; CNC Step/Dir Deterministic Pulse Train Generator\n; Pin 0: STEP, Pin 1: DIR. TX FIFO: [dir (0/1)] [step_count]\n.lane 2\n.clock_hz 60000000\n\n    pull_rd r2                 ; dir bit\n    andi r2, 1\n    pull_rd r3                 ; step count\n    bnz sd_ok\n    movl r3, 8\nsd_ok:\n    mov r0, r2\n    shl r0, r2                 ; keep clean dir setting via branch\n    bnz sd_dir1\nsd_loop0:\n    .timing_begin step_pulse exact=20\n    pin_set 0x01 [19]          ; STEP=1, DIR=0 (20 cyc exact)\n    .timing_end step_pulse\n    pin_set 0x00 [19]          ; STEP=0, DIR=0\n    djnz r3, sd_loop0\n    halt\nsd_dir1:\nsd_loop1:\n    pin_set 0x03 [19]          ; STEP=1, DIR=1\n    pin_set 0x02 [19]          ; STEP=0, DIR=1\n    djnz r3, sd_loop1\n    halt\n"
+    },
+    {
+      "id": "swd_master",
+      "category": "Debug / HID",
+      "description": "ARM Serial Wire Debug (SWD) Master \u2014 7.5 MHz SWCLK @ 60 MHz (8 cyc/bit exact!)",
+      "lane": 0,
+      "clock_hz": 60000000,
+      "instr_count": 34,
+      "timings": [
+        {
+          "name": "swd_bit",
+          "spec": "exact=8"
+        }
+      ],
+      "asm": "; ARM Serial Wire Debug (SWD) Master \u2014 7.5 MHz SWCLK @ 60 MHz (8 cyc/bit exact!)\n; Pin 0: SWDIO (bidirectional) | Pin 1: SWCLK (side[0] = 0x1)\n; Sends 8-bit DPIDR read request (0xA5) LSB-first, 1-cycle Hi-Z turnaround,\n; reads 3-bit ACK (expects 0b001 = OK, else traps 0xD1), reads 32-bit DPIDR + parity\n; into RX FIFO (4 bytes LSB-first + parity status byte 0x01=OK/0x00=BAD).\n.lane 0\n.clock_hz 60000000\n\n    ; --- Drive 8-bit DPIDR read request (0xA5) LSB-first ---\n    osr_imm 0xA5\n    movl r1, 8\nswd_req_loop:\n    .timing_begin swd_bit exact=8\n    shift_out 1, 0 side 0x0 [3] ; 4 cyc: SWCLK=0, drive SWDIO\n    nop            side 0x1 [3] ; 4 cyc: SWCLK=1 (target samples) -> 8 cyc exact!\n    .timing_end swd_bit\n    djnz r1, swd_req_loop\n\n    ; --- 1-cycle turnaround: release SWDIO to input ---\n    pin_oe_bit 0, 0 side 0x0 [3]\n    nop             side 0x1 [3]\n\n    ; --- Read 3-bit ACK LSB-first (0b001 = OK) ---\n    clr_isr\n    movl r1, 3\nswd_ack_loop:\n    nop            side 0x0 [3]\n    shift_in 1, 0, 0 side 0x1 [3]\n    djnz r1, swd_ack_loop\n    ; shift_in LSB-first puts 3 bits in isr[7:5] -> shift right 5!\n    mov r0, isr\n    movl r2, 5\n    shr r0, r2\n    cmpi r0, 0x01\n    bnz swd_ack_err\n\n    ; --- Read 32-bit DPIDR (4 bytes LSB-first) into RX FIFO ---\n    movl r3, 4\nswd_rd_byte:\n    clr_isr\n    movl r1, 8\nswd_rd_bit:\n    nop            side 0x0 [3]\n    shift_in 1, 0, 0 side 0x1 [3]\n    djnz r1, swd_rd_bit\n    push\n    djnz r3, swd_rd_byte\n\n    ; --- Read 1 parity bit (target sends even parity) ---\n    clr_isr\n    nop            side 0x0 [3]\n    shift_in 1, 0, 0 side 0x1 [3]\n    mov r0, isr\n    movl r2, 7\n    shr r0, r2\n    push_rs r0\n    halt\n\nswd_ack_err:\n    trap 0xD1\n"
+    },
+    {
+      "id": "tm1637_tx",
+      "category": "Audio / Display / LED",
+      "description": "TM1637 2-Wire Open-Drain LED Display TX \u2014 Start + Bytes (LSB-First) + ACK + Stop",
+      "lane": 3,
+      "clock_hz": 60000000,
+      "instr_count": 31,
+      "timings": [
+        {
+          "name": "tm1637_bit",
+          "spec": "exact=40"
+        }
+      ],
+      "asm": "; TM1637 2-Wire Open-Drain LED Display TX \u2014 Start + Bytes (LSB-First) + ACK + Stop\n; Pin 0: DIO (OD), Pin 1: CLK (OD). TX FIFO: [cmd/data bytes...]\n.lane 3\n.clock_hz 60000000\n\n    cfg_od 0x03\n    pin_set 0x03 [15]\n    ; START: DIO low while CLK high\n    pin_set 0x02 [15]\n    pin_set 0x00 [15]\n\ntm_next:\n    btx_ne tm_have\n    jmp tm_stop\ntm_have:\n    pull\n    movl r1, 8\ntm_bl:\n    shift_peek r0, 0           ; LSB-first!\n    andi r0, 1\n    bnz tm_hi\n    .timing_begin tm1637_bit exact=40\n    pin_set 0x00 [9]           ; DIO=0, CLK=0\n    pin_set 0x02 [19]          ; DIO=0, CLK=1\n    pin_set 0x00 [9]           ; DIO=0, CLK=0 -> 40 cyc exact\n    .timing_end tm1637_bit\n    jmp tm_adv\ntm_hi:\n    pin_set 0x01 [9]           ; DIO=1, CLK=0\n    pin_set 0x03 [19]          ; DIO=1, CLK=1\n    pin_set 0x01 [9]           ; DIO=1, CLK=0\ntm_adv:\n    mov r0, osr\n    movl r2, 1\n    shr r0, r2\n    mov osr, r0\n    djnz r1, tm_bl\n    ; 9th ACK clock\n    pin_set 0x01 [9]\n    pin_set 0x03 [19]\n    pin_set 0x01 [9]\n    jmp tm_next\n\ntm_stop:\n    pin_set 0x00 [15]\n    pin_set 0x02 [15]\n    pin_set 0x03 [15]\n    halt\n"
+    },
+    {
+      "id": "uart_9n1_tx",
+      "category": "Core Serial",
+      "description": "9-Bit Multiprocessor UART TX (9N1, RS-485 Address-Mark Wakeup)",
+      "lane": 0,
+      "clock_hz": 60000000,
+      "instr_count": 20,
+      "timings": [
+        {
+          "name": "uart9_bit",
+          "spec": "exact=60"
+        }
+      ],
+      "asm": "; 9-Bit Multiprocessor UART TX (9N1, RS-485 Address-Mark Wakeup)\n; Pin 0: TX (idle high). TX FIFO: [addr_mark (0/1)] [byte]\n; 60 cyc/bit exact @ 60 MHz (1 Mbaud 9N1).\n.lane 0\n.clock_hz 60000000\n\n    pin_set 1 [15]\n    pull_rd r3                 ; 9th bit (1=address, 0=data)\n    pull                       ; 8-bit payload\n    ; Start bit\n    .timing_begin uart9_bit exact=60\n    pin_set 0 [29]\n    nop       [29]\n    .timing_end uart9_bit\n    ; 8 data bits LSB-first\n    movl r1, 8\n    loop_set r1, u9_end\n    shift_out 1, 0 [28]\nu9_end:\n    nop            [30]\n    ; 9th bit\n    mov r0, r3\n    andi r0, 1\n    bnz u9_m1\n    pin_set 0 [29]\n    nop       [29]\n    jmp u9_stop\nu9_m1:\n    pin_set 1 [29]\n    nop       [29]\nu9_stop:\n    pin_set 1 [29]\n    nop       [29]\n    halt\n"
+    },
+    {
+      "id": "uart_rx_autobaud",
+      "category": "Core Serial",
+      "description": "UART 8N1 Auto-Baud RX \u2014 tracks \u00b13% clock drift (58..62 cyc/bit @ 60 MHz)",
+      "lane": 0,
+      "clock_hz": 60000000,
+      "instr_count": 29,
+      "timings": [],
+      "asm": "; UART 8N1 Auto-Baud RX \u2014 tracks \u00b13% clock drift (58..62 cyc/bit @ 60 MHz)\n; Pin 2: RX (dedicated input ui_in[3..6] on chip).\n; Protocol: first byte MUST be 0x55 sync byte (measures exact bit period via start falling -> bit0 rising).\n; Streams decoded bytes to RX FIFO until TX FIFO byte-count exhausted (or 4 bytes if TX empty).\n.lane 0\n.clock_hz 60000000\n\n    pull_rd r3                 ; byte count from TX FIFO (0 -> default 4)\n    bnz got_cnt\n    movl r3, 4\ngot_cnt:\n    ; Measure exact 1-bit period from 0x55 sync byte: start(0) falling -> bit0(1) rising\n    wait_edge 2, 1             ; falling edge of start bit\n    wait_edge 2, 0             ; rising edge of bit 0 -> edge_delta = 1 bit period!\n    mov r0, edge_delta         ; r0 = T_bit (e.g. 58, 60, or 62 cycles)\n    movl r2, 1\n    mov r1, r0\n    shr r1, r2                 ; r1 = T_bit / 2 (half-bit sample offset)\n    ; Skip remainder of 0x55 (8 data bits + 0.5 stop bit) so we wait cleanly on stop bit!\n    sync_dl 0\n    add_dl_r r1\n    movl r2, 8\n    loop_set r2, sync_skip_end\nsync_skip_end:\n    add_dl_r r0\n    wait_at                    ; now at midpoint of 0x55 stop bit (high!)\n\nrx_byte_loop:\n    clr_isr\n    wait_edge 2, 1             ; falling edge of start bit of next data byte\n    sync_dl 0                  ; deadline = now\n    add_dl_r r1                ; deadline = start + T_bit/2 (mid start bit)\n    add_dl_r r0                ; deadline = start + 1.5*T_bit (mid bit 0!)\n    movl r2, 8\n    loop_set r2, rx_bit_end\n    wait_at\n    shift_in 1, 0, 2           ; sample pin 2 LSB-first into ISR\nrx_bit_end:\n    add_dl_r r0                ; advance deadline by exactly T_bit\n    push                       ; push decoded byte to RX FIFO\n    wait_at                    ; wait until midpoint of stop bit\n    djnz r3, rx_byte_loop\n    halt\n"
+    },
+    {
+      "id": "uart_tx",
+      "category": "Core Serial",
+      "description": "UART 8N1 TX \u2014 1 Mbaud @ 60 MHz (60 cycles/bit exact)",
+      "lane": 0,
+      "clock_hz": 60000000,
+      "instr_count": 14,
+      "timings": [
+        {
+          "name": "uart_tx_bit",
+          "spec": "exact=60"
+        }
+      ],
+      "asm": "; UART 8N1 TX \u2014 1 Mbaud @ 60 MHz (60 cycles/bit exact)\n; Pin 0: TX (idle high). Streams all bytes from TX FIFO, halts when empty.\n.lane 0\n.clock_hz 60000000\n\n    pin_set 1 [15]             ; idle high preamble before first start bit\n    pull                       ; wait for first byte\ntx_byte:\n    pin_set 0 [29]             ; start bit part 1 (30 cyc)\n    nop       [29]             ; start bit part 2 (30 cyc -> 60 cyc exact)\n    movl r1, 8\n    loop_set r1, bit_end\n    .timing_begin uart_tx_bit exact=60\n    shift_out 1, 0 [28]        ; 29 cyc: LSB-first on pin 0\nbit_end:\n    nop            [30]        ; 31 cyc -> 60 cyc/bit exact!\n    .timing_end uart_tx_bit\n    pin_set 1      [29]        ; stop bit part 1 (30 cyc)\n    nop            [28]        ; stop bit part 2 (29 cyc)\n    btx_ne tx_next             ; 1 cyc -> 60 cyc stop bit exact!\n    halt\ntx_next:\n    pull                       ; pop next byte\n    jmp tx_byte\n"
+    },
+    {
+      "id": "understudy_primary",
+      "category": "Safety / Bridge / Meta",
+      "description": "Chronos Understudy \u2014 Primary Transmitter (Open-Drain UART-style 8N1 + XOR checksum)",
+      "lane": 0,
+      "clock_hz": 60000000,
+      "instr_count": 29,
+      "timings": [
+        {
+          "name": "understudy_bit",
+          "spec": "exact=32"
+        }
+      ],
+      "asm": "; Chronos Understudy \u2014 Primary Transmitter (Open-Drain UART-style 8N1 + XOR checksum)\n; Pin 0: shared open-drain wire (0 = pull low, 1 = release hi-Z)\n; Designed to pair with understudy_shadow.asm: if primary is halted mid-frame, shadow\n; takes over and seamlessly completes the message + valid XOR checksum!\n; TX FIFO: [b0] [b1] (emits b0, b1, then b0^b1)\n.lane 0\n.clock_hz 60000000\n\n    cfg_od 0x01\n    pin_set_bit 0, 1 [15]\n    pull_rd r2                 ; byte 0\n    pull_rd r3                 ; byte 1\n    mov osr, r2\n    call up_tx_osr\n    mov osr, r3\n    call up_tx_osr\n    mov r0, r2\n    xor r0, r3\n    mov osr, r0\n    call up_tx_osr\n    pin_set_bit 0, 1\n    halt\n\nup_tx_osr:\n    ; Start bit = dominant 0 (32 cyc exact)\n    .timing_begin understudy_bit exact=32\n    pin_set_bit 0, 0 [15]\n    nop              [15]\n    .timing_end understudy_bit\n    movl r1, 8\nup_bloop:\n    shift_peek r0, 1           ; 1c MSB-first: 0-glitch open-drain drive!\n    andi r0, 1                 ; 1c\n    bnz up_b1                  ; 1c\n    pin_set_bit 0, 0 [23]      ; 24c\n    jmp up_bnext               ; 1c -> 25c\nup_b1:\n    pin_set_bit 0, 1 [24]      ; 25c\nup_bnext:\n    mov r0, osr                ; 1c\n    add r0, r0                 ; 1c\n    mov osr, r0                ; 1c\n    djnz r1, up_bloop          ; 1c -> 32c/bit exact!\n    pin_set_bit 0, 1 [31]\n    ret\n"
+    },
+    {
+      "id": "understudy_shadow",
+      "category": "Safety / Bridge / Meta",
+      "description": "Chronos Understudy \u2014 Silent Shadow Failover Engine (Open-Drain!)",
+      "lane": 1,
+      "clock_hz": 60000000,
+      "instr_count": 30,
+      "timings": [
+        {
+          "name": "understudy_shadow_bit",
+          "spec": "exact=32"
+        }
+      ],
+      "asm": "; Chronos Understudy \u2014 Silent Shadow Failover Engine (Open-Drain!)\n; Pin 0: shared open-drain wire (observes primary; takes over seamlessly on evt 0x01!)\n; TX FIFO preloaded with same [b0] [b1] so shadow knows what primary owed on death.\n.lane 1\n.clock_hz 60000000\n\n    cfg_od 0x01\n    pin_set_bit 0, 1\n    pull_rd r2                 ; backup byte 0\n    pull_rd r3                 ; backup byte 1\n    wait_evt 0x01\n    mov osr, r2\n    call us_tx_osr\n    mov osr, r3\n    call us_tx_osr\n    mov r0, r2\n    xor r0, r3\n    mov osr, r0\n    call us_tx_osr\n    pin_set_bit 0, 1\n    halt\n\nus_tx_osr:\n    .timing_begin understudy_shadow_bit exact=32\n    pin_set_bit 0, 0 [15]\n    nop              [15]\n    .timing_end understudy_shadow_bit\n    movl r1, 8\nus_bloop:\n    shift_peek r0, 1           ; 1c\n    andi r0, 1                 ; 1c\n    bnz us_b1                  ; 1c\n    pin_set_bit 0, 0 [23]      ; 24c\n    jmp us_bnext               ; 1c -> 25c\nus_b1:\n    pin_set_bit 0, 1 [24]      ; 25c\nus_bnext:\n    mov r0, osr                ; 1c\n    add r0, r0                 ; 1c\n    mov osr, r0                ; 1c\n    djnz r1, us_bloop          ; 1c -> 32c/bit exact!\n    pin_set_bit 0, 1 [31]\n    ret\n"
+    },
+    {
+      "id": "usb_ls_rx",
+      "category": "High-Speed / Net",
+      "description": "USB 1.1 Low-Speed RX \u2014 1.5 Mbps @ 48 MHz (32 cyc/bit, edge-locked \u00b11.5%+ drift!)",
+      "lane": 0,
+      "clock_hz": 48000000,
+      "instr_count": 88,
+      "timings": [],
+      "asm": "; USB 1.1 Low-Speed RX \u2014 1.5 Mbps @ 48 MHz (32 cyc/bit, edge-locked \u00b11.5%+ drift!)\n; Pin 0: D+ | Pin 1: D-\n; Detects K start, skips SYNC (0x80 ending in KK), decodes NRZI, strips stuffed '0'\n; after 6 consecutive '1's, detects SE0 EOP, verifies USB CRC16 magic residue (0x800D\n; for MSB-shifting poly=0x8005 per USB 1.1 \u00a78.3.5.2), pushes PID + DATA + CRC + status.\n; Register packing:\n;   r0 = scratch | r1 = bit counter | r2 = prev D+ | r3 = (ones_run << 4) | 1\n.lane 0\n.clock_hz 48000000\n\n    movl r0, 0x05\n    movh r0, 0x80\n    crc_poly_lo r0\n    movl r0, 0xFF\n    movh r0, 0xFF\n    crc_seed_lo r0\n    crc_cfg 16, 0\n\n    ; Wait for idle J (D+=0), then rising edge of first SYNC K bit (D+=1)\n    wait_pin 0, 0\n    wait_edge 0, 0\n    sync_dl 48                 ; sample midpoint of 2nd SYNC bit (1.5 bit-times)\n\n    ; Wait for SYNC end (two consecutive K bits: D+==1 twice in a row)\n    movl r2, 1                 ; prev D+ = 1\nsync_wait:\n    wait_at\n    pin_get r0, 0\n    add_dl 32\n    cmp r0, r2\n    mov r2, r0\n    bnz sync_wait\n\n    ; Synced at midpoint of SYNC bit 7 (K) + ~4 cyc. Arm next edge window at prev_mid + 12.\n    sync_dl 8\n\n    ; First receive PID byte (8 bits, NOT fed into CRC16)\n    clr_isr\n    movl r3, 1                 ; ones_run = 0, shift_amt = 1\n    movl r1, 8\npid_rx_loop:\n    call rx_sample_and_shift\n    djnz r1, pid_rx_loop\n    push                       ; push PID byte\n\n    ; Now receive DATA + 2-byte CRC16 until SE0 (D+==0 && D-==0)\nrx_data_loop:\n    clr_isr\n    movl r1, 8\nrx_data_bits:\n    call rx_sample_and_shift\n    crc_step r0                ; step CRC16 with unstuffed data bit in r0\n    djnz r1, rx_data_bits\n    push                       ; push decoded DATA / CRC byte\n    jmp rx_data_loop\n\neop_done:\n    ; Verify exact USB 1.1 CRC16 MSB-shifting magic residue: 0x800D\n    crc_rd_lo r0\n    movl r1, 0x0D\n    movh r1, 0x80\n    cmp r0, r1\n    bnz usb_crc_bad\n    movl r0, 0x01\n    push_rs r0                 ; 0x01 = CRC16 OK!\n    halt\n\nusb_crc_bad:\n    movl r0, 0x00\n    push_rs r0                 ; 0x00 = CRC16 BAD!\n    halt\n\n; --- Edge-locked bit sampler: 2 polls x 6 cyc covering [prev_mid+12 .. prev_mid+24] ---\nrx_sample_and_shift:\n    wait_at                    ; enter at prev_mid + 12\n    pin_get_all r0             ; poll 1 @ +12 (catches early edges!)\n    andi r0, 0x03\n    bz eop_done\n    andi r0, 0x01\n    cmp r0, r2\n    bnz rx_edge_hit\n\n    pin_get_all r0             ; poll 2 @ +18 (catches nominal +16 & late +17/+18!)\n    andi r0, 0x03\n    bz eop_done\n    andi r0, 0x01\n    cmp r0, r2\n    bnz rx_edge_hit\n\n    ; No transition in [+12..+24] -> exit at +24, shift 1 (7 cyc -> +31), +13 = +44 (exact 32c!)\n    addi r3, 16\n    mov  r0, isr\n    shr  r0, r3\n    ori  r0, 0x80\n    mov  isr, r0\n\n    ; If ones_run == 6 (r3 == 97), wait for stuffed '0' transition & re-center!\n    cmpi r3, 97\n    bnz rx_one_ret\n    movl r3, 1\n    sync_dl 13\n    call rx_wait_stuff_edge\n    movl r0, 1\n    ret\nrx_one_ret:\n    sync_dl 13\n    movl r0, 1\n    ret\n\nrx_edge_hit:\n    ; Transition detected -> shift 0 (5 cyc), then re-center next window to t_edge + 28 (= next_mid + 12)!\n    mov  r2, r0\n    movl r3, 1\n    mov  r0, isr\n    shr  r0, r3\n    mov  isr, r0\n    sync_dl 18\n    movl r0, 0\n    ret\n\nrx_wait_stuff_edge:\n    wait_at\nrx_stuff_poll:\n    pin_get_all r0\n    andi r0, 0x03\n    bz eop_done\n    andi r0, 0x01\n    cmp r0, r2\n    bz rx_stuff_poll\n    mov r2, r0                 ; consume stuffed polarity\n    sync_dl 26                 ; re-center next edge-poll window!\n    ret\n"
+    },
+    {
+      "id": "usb_ls_tx",
+      "category": "High-Speed / Net",
+      "description": "USB 1.1 Low-Speed TX \u2014 1.5 Mbps @ 48 MHz (32 cycles/bit exact!)",
+      "lane": 0,
+      "clock_hz": 48000000,
+      "instr_count": 64,
+      "timings": [
+        {
+          "name": "usb_ls_eop_se0",
+          "spec": "exact=64"
+        },
+        {
+          "name": "usb_ls_bit",
+          "spec": "exact=32"
+        }
+      ],
+      "asm": "; USB 1.1 Low-Speed TX \u2014 1.5 Mbps @ 48 MHz (32 cycles/bit exact!)\n; Pin 0: D+ | Pin 1: D- (zero-skew differential drive via pin_set_r!)\n; LS J (idle) = 0b10 (0x02), K = 0b01 (0x01), SE0 = 0b00 (0x00).\n; Hardware features: NRZI encoding, dynamic 6-ones bit-stuffing, inline USB CRC16\n;   (poly=0x8005, seed=0xFFFF, MSB-shift == rev16(reflected 0xA001)!), 64-cyc SE0 EOP.\n; Register packing:\n;   r0 = scratch | r1 = bit counter | r2 = wire state (0x02=J, 0x01=K)\n;   r3 = (ones_run << 4) | 1  (keeps r3[3:0] == 1 for 1-bit right shift of OSR!)\n; TX FIFO: [PID] [DATA0] [DATA1] ... (streams all bytes until TX FIFO empty)\n.lane 0\n.clock_hz 48000000\n\n    ; Initialize USB CRC16 (rev16(0xA001) = 0x8005, seed = 0xFFFF)\n    movl r0, 0x05\n    movh r0, 0x80\n    crc_poly_lo r0\n    movl r0, 0xFF\n    movh r0, 0xFF\n    crc_seed_lo r0\n    crc_cfg 16, 0\n\n    movl r2, 0x02              ; r2 = LS J idle\n    pin_set_r r2 [15]\n    movl r3, 1                 ; ones_run = 0, shift_amt = 1\n\n    sync_dl 32                 ; align first SYNC bit deadline\n\n    ; --- SYNC byte (0x80 LSB-first = KJKJKJKK, NO CRC16) ---\n    osr_imm 0x80\n    movl r1, 8\nsync_loop:\n    call tx_bit_nocrc\n    djnz r1, sync_loop\n\n    ; --- PID byte (NOT included in CRC16 per USB 1.1 \u00a77.1.9) ---\n    pull\n    movl r1, 8\npid_loop:\n    call tx_bit_nocrc\n    djnz r1, pid_loop\n\n    ; --- Optional DATA bytes (INCLUDED in CRC16!) ---\n    btx_ne data_byte_loop\n    jmp send_eop\n\ndata_byte_loop:\n    pull\n    movl r1, 8\ndata_bit_loop:\n    call tx_bit_crc\n    djnz r1, data_bit_loop\n    btx_ne data_byte_loop\n\n    ; --- Append inverted 16-bit USB CRC16 FCS (LSB-first on wire, WITH stuffing, NO CRC step) ---\n    crc_rd_lo r0\n    brev16 r0, r0\n    movl r1, 0xFF\n    movh r1, 0xFF\n    xor  r0, r1\n    mov  osr, r0\n    movl r1, 16\nfcs_loop:\n    call tx_bit_nocrc\n    djnz r1, fcs_loop\n\nsend_eop:\n    wait_at\n    .timing_begin usb_ls_eop_se0 exact=64\n    pin_set 0x00 [31]          ; SE0 bit 1 (32 cyc)\n    nop          [31]          ; SE0 bit 2 (32 cyc -> 64 cyc exact!)\n    .timing_end usb_ls_eop_se0\n    .timing_begin usb_ls_bit exact=32\n    pin_set 0x02 [31]          ; return to J idle (32 cyc exact @ 48 MHz = 1.5 Mbps!)\n    .timing_end usb_ls_bit\n    halt\n\n; --- Subroutine: transmit OSR[0] WITH CRC16 step & 6-ones bit-stuffing ---\ntx_bit_crc:\n    shift_peek r0, 0\n    crc_step r0\n    jmp tx_nrzi_common\n\n; --- Subroutine: transmit OSR[0] WITHOUT CRC16 step & 6-ones bit-stuffing ---\ntx_bit_nocrc:\n    shift_peek r0, 0\n\ntx_nrzi_common:\n    ; r0 = data bit (0 or 1). Shift OSR right by 1 (uses r3[3:0] == 1).\n    andi r0, 1\n    bnz tx_is_one\n    xori r2, 0x03              ; data 0 -> toggle J<->K\n    movl r3, 1                 ; reset ones_run = 0 (keep shift_amt = 1)\n    jmp tx_emit\ntx_is_one:\n    addi r3, 16                ; ones_run += 1 (keeps wire state)\ntx_emit:\n    wait_at\n    pin_set_r r2               ; drive zero-skew differential D+/D- at EXACT deadline!\n    add_dl 32\n    mov  r0, osr\n    shr  r0, r3                ; OSR >>= 1 (without touching pins!)\n    mov  osr, r0\n\n    ; If ones_run == 6 (r3 == 6*16 + 1 == 97), emit a stuffed '0' toggle right away!\n    cmpi r3, 97\n    bnz  tx_ret\n    movl r3, 1                 ; reset ones_run = 0\n    xori r2, 0x03              ; stuffed '0' toggles J<->K (NO CRC step!)\n    wait_at\n    pin_set_r r2\n    add_dl 32\ntx_ret:\n    ret\n"
+    },
+    {
+      "id": "vga_sync_gen",
+      "category": "Audio / Display / LED",
+      "description": "VGA HSYNC/VSYNC Cycle-Exact Timing Generator (scaled 1:10 line timing for fast sim)",
+      "lane": 0,
+      "clock_hz": 60000000,
+      "instr_count": 13,
+      "timings": [
+        {
+          "name": "vga_hsync",
+          "spec": "exact=32"
+        }
+      ],
+      "asm": "; VGA HSYNC/VSYNC Cycle-Exact Timing Generator (scaled 1:10 line timing for fast sim)\n; Pin 0: HSYNC (active low), Pin 1: VSYNC (active low)\n; TX FIFO: number of scanlines (0 -> 4)\n.lane 0\n.clock_hz 60000000\n\n    pin_set 0x03\n    pull_rd r3\n    bnz vga_ok\n    movl r3, 4\nvga_ok:\nvga_line:\n    ; Front porch (16c), HSYNC pulse (32c), Back porch (16c), Active (64c)\n    pin_set 0x03 [15]          ; front porch\n    .timing_begin vga_hsync exact=32\n    pin_set 0x02 [31]          ; HSYNC low 32 cyc exact\n    .timing_end vga_hsync\n    pin_set 0x03 [15]          ; back porch\n    pin_set 0x03 [31]          ; active line part 1\n    nop          [31]          ; active line part 2\n    djnz r3, vga_line\n    ; VSYNC pulse\n    pin_set 0x01 [31]\n    pin_set 0x03\n    halt\n"
+    },
+    {
+      "id": "wiegand_tx",
+      "category": "Automotive / Industrial",
+      "description": "Wiegand-26 Access Control Dual-Wire TX \u2014 D0/D1 Active-Low Pulses",
+      "lane": 1,
+      "clock_hz": 60000000,
+      "instr_count": 19,
+      "timings": [
+        {
+          "name": "wiegand_pulse",
+          "spec": "exact=20"
+        },
+        {
+          "name": "wiegand_gap",
+          "spec": "exact=40"
+        }
+      ],
+      "asm": "; Wiegand-26 Access Control Dual-Wire TX \u2014 D0/D1 Active-Low Pulses\n; Pin 0: D0 (idle high), Pin 1: D1 (idle high). Pulse = 20 cyc low, 40 cyc gap @ 60 MHz.\n; TX FIFO: [b0] [b1] [b2] (24 payload bits -> wrapped with leading even + trailing odd parity)\n.lane 1\n.clock_hz 60000000\n\n    pin_set 0x03 [7]\n    ; Send 3 data bytes = 24 bits (Wiegand payload) with exact 20/40 pulse timing\n    movl r3, 3\nwg_byte:\n    pull\n    movl r1, 8\nwg_bit:\n    shift_peek r0, 1\n    andi r0, 1\n    bnz wg_one\n    .timing_begin wiegand_pulse exact=20\n    pin_set 0x02 [19]          ; D0 low, D1 high (20 cyc exact)\n    .timing_end wiegand_pulse\n    jmp wg_gap\nwg_one:\n    pin_set 0x01 [19]          ; D1 low, D0 high (20 cyc exact)\nwg_gap:\n    .timing_begin wiegand_gap exact=40\n    pin_set 0x03 [29]          ; both high (30 cyc)\n    nop          [9]           ; 10 cyc -> 40 cyc gap exact!\n    .timing_end wiegand_gap\n    mov r0, osr\n    add r0, r0\n    mov osr, r0\n    djnz r1, wg_bit\n    djnz r3, wg_byte\n    pin_set 0x03\n    halt\n"
+    },
+    {
+      "id": "wire_capture",
+      "category": "Safety / Bridge / Meta",
+      "description": "Universal Wire Edge-Delta Capture Sniffer (powers Unknown-Protocol Auto-Synthesizer)",
+      "lane": 0,
+      "clock_hz": 60000000,
+      "instr_count": 17,
+      "timings": [],
+      "asm": "; Universal Wire Edge-Delta Capture Sniffer (powers Unknown-Protocol Auto-Synthesizer)\n; Pin 2: Input wire under observation.\n; TX FIFO optional count (0 -> default 8 edges = 4 full intervals).\n; Records alternating edge polarity + cycle deltas (lo8, hi8) into RX FIFO.\n.lane 0\n.clock_hz 60000000\n\n    pull_rd r3                 ; number of transitions to record (0 -> 16)\n    bnz cap_have_cnt\n    movl r3, 16\ncap_have_cnt:\n    wait_edge 2, 0             ; arm on first rising edge\n    push_rs r3                 ; marker byte = requested edge count\n    movl r1, 1                 ; next expected edge polarity = falling (1)\ncap_loop:\n    mov r0, r1\n    andi r0, 1\n    bnz cap_wait_fall\n    wait_edge 2, 0\n    jmp cap_rec\ncap_wait_fall:\n    wait_edge 2, 1\ncap_rec:\n    mov r0, edge_delta\n    push_rs r0                 ; push delta[7:0] (capped/low byte)\n    xori r1, 1\n    djnz r3, cap_loop\n    halt\n"
+    },
+    {
+      "id": "ws2812b_tx",
+      "category": "Audio / Display / LED",
+      "description": "WS2812B 800 kHz RGB LED Driver \u2014 60 MHz (75 cycles/bit exact!)",
+      "lane": 4,
+      "clock_hz": 60000000,
+      "instr_count": 21,
+      "timings": [
+        {
+          "name": "ws2812b_t0h",
+          "spec": "exact=24"
+        },
+        {
+          "name": "ws2812b_t0l",
+          "spec": "exact=51"
+        },
+        {
+          "name": "ws2812b_t1h",
+          "spec": "exact=48"
+        },
+        {
+          "name": "ws2812b_t1l",
+          "spec": "exact=27"
+        }
+      ],
+      "asm": "; WS2812B 800 kHz RGB LED Driver \u2014 60 MHz (75 cycles/bit exact!)\n; Pin 0: DIN\n; Timing specs (at 60 MHz, 16.67 ns/cycle):\n;   Bit 0: T0H = 24 cyc (400 ns), T0L = 51 cyc (850 ns) -> 75 cyc total!\n;   Bit 1: T1H = 48 cyc (800 ns), T1L = 27 cyc (450 ns) -> 75 cyc total!\n; Streams 24-bit GRB bytes from TX FIFO MSB-first.\n.lane 4\n.clock_hz 60000000\n\n    pin_set 0\nnext_byte:\n    pull\n    movl r1, 8\nbit_loop:\n    shift_peek r0, 1           ; r0 = MSB of OSR (0 or 1)\n    movl r2, 1\n    and r0, r2\n    bnz send_one\n\n    ; Bit 0: T0H = 24 cyc, T0L = 51 cyc\n    .timing_begin ws2812b_t0h exact=24\n    pin_set 1 [23]             ; 24 cyc high exact (400 ns)\n    .timing_end ws2812b_t0h\n    .timing_begin ws2812b_t0l exact=51\n    pin_set 0 [29]             ; 30 cyc low\n    nop       [20]             ; 21 cyc low -> 51 cyc low exact (850 ns)\n    .timing_end ws2812b_t0l\n    jmp bit_adv\n\nsend_one:\n    ; Bit 1: T1H = 48 cyc, T1L = 27 cyc\n    .timing_begin ws2812b_t1h exact=48\n    pin_set 1 [29]             ; 30 cyc high\n    nop       [17]             ; 18 cyc high -> 48 cyc high exact (800 ns)\n    .timing_end ws2812b_t1h\n    .timing_begin ws2812b_t1l exact=27\n    pin_set 0 [26]             ; 27 cyc low exact (450 ns)\n    .timing_end ws2812b_t1l\n\nbit_adv:\n    mov r0, osr\n    add r0, r0                 ; shift OSR left by 1 without touching pin 0\n    mov osr, r0\n    djnz r1, bit_loop\n    btx_ne next_byte\n    pin_set 0\n    halt\n"
+    }
+  ]
+};

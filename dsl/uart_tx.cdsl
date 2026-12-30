@@ -1,0 +1,18 @@
+// Declarative UART 8N1 TX (1 Mbps @ 60 MHz, 60 cycles/bit exact)
+protocol uart_tx lane 0 clock 60000000 {
+    idle 0x01 for 16;
+    pull;
+    timing exact 60 uart_start_bit {
+        drive 0x00 for 60;
+    }
+    loop 8 {
+        timing exact 60 uart_data_bit {
+            shift_out 1 lsb for 29;
+            nop for 31;
+        }
+    }
+    timing exact 60 uart_stop_bit {
+        drive 0x01 for 60;
+    }
+    halt;
+}

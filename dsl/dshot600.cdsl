@@ -1,0 +1,13 @@
+// Declarative DShot600 Motor ESC Bit Shapes @ 60 MHz (100 cycles/bit exact)
+protocol dshot600 lane 4 clock 60000000 {
+    idle 0x00 for 8;
+    timing exact 100 dshot_bit1_dsl {
+        drive 0x01 for 75;
+        drive 0x00 for 25;
+    }
+    timing exact 100 dshot_bit0_dsl {
+        drive 0x01 for 38;
+        drive 0x00 for 62;
+    }
+    halt;
+}

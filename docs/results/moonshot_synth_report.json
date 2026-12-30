@@ -1,0 +1,16 @@
+{
+  "seeds_tested": 64,
+  "bench_wall_s": 0.452,
+  "families": {
+    "nrz_uart": { "ok": 16, "total": 16 },
+    "pwm": { "ok": 16, "total": 16 },
+    "manchester": { "ok": 16, "total": 16 },
+    "clocked_2wire": { "ok": 16, "total": 16 }
+  },
+  "period_within_1c": 64,
+  "valid_reply_ok": 64,
+  "glitch_reject_ok": 64,
+  "zero_jitter_hotswap_ok": 64,
+  "total_background_edges_monitored": 294861,
+  "seed0_dual_kernel_lean": {"verified":true,"lean_compile_ms":137.85,"leanexport_ms":6358.92,"pluplu_clang_ms":211.18,"aitp_ms":454.83,"total_ms":7162.77}
+}

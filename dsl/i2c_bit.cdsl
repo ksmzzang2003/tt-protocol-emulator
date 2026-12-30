@@ -1,0 +1,17 @@
+// Declarative Open-Drain I2C Bit Timing @ 60 MHz (strictly OD-clamped)
+protocol i2c_bit lane 3 clock 60000000 {
+    od 0x03;
+    idle 0x03 for 16;
+    drive 0x02 for 16;
+    drive 0x00 for 16;
+    timing bounds 78..100 i2c_scl_low_dsl {
+        drive 0x00 for 80;
+    }
+    timing bounds 36..100 i2c_scl_high_dsl {
+        drive 0x02 for 68;
+    }
+    drive 0x00 for 16;
+    drive 0x02 for 16;
+    drive 0x03 for 16;
+    halt;
+}
