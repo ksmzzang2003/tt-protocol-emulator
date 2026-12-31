@@ -54,5 +54,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "chronos_wasm"
+version = "0.1.0"
+dependencies = [
+ "chronos_asm",
+ "chronos_golden",
+ "isa_spec",
+]
+
+[[package]]
 name = "isa_spec"
 version = "0.1.0"

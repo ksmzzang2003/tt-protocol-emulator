@@ -1,0 +1,24 @@
+# ULX3S Lattice ECP5-85F Pin Constraints for Chronos-5.1
+LOCATE COMP "clk" SITE "G2";
+IOBUF PORT "clk" IO_TYPE=LVCMOS33;
+FREQUENCY PORT "clk" 25 MHZ;
+LOCATE COMP "rst_n" SITE "R1";
+IOBUF PORT "rst_n" IO_TYPE=LVCMOS33 PULLMODE=UP;
+# ui_in[0..7] on GP0..GP7
+LOCATE COMP "ui_in[0]" SITE "B11";
+LOCATE COMP "ui_in[1]" SITE "A10";
+LOCATE COMP "ui_in[2]" SITE "A9";
+LOCATE COMP "ui_in[3]" SITE "B9";
+LOCATE COMP "ui_in[4]" SITE "A7";
+LOCATE COMP "ui_in[5]" SITE "C8";
+LOCATE COMP "ui_in[6]" SITE "C6";
+LOCATE COMP "ui_in[7]" SITE "A6";
+# uo_out[0..7] on GN0..GN7
+LOCATE COMP "uo_out[0]" SITE "C11";
+LOCATE COMP "uo_out[1]" SITE "B10";
+LOCATE COMP "uo_out[2]" SITE "A11";
+LOCATE COMP "uo_out[3]" SITE "C10";
+LOCATE COMP "uo_out[4]" SITE "B8";
+LOCATE COMP "uo_out[5]" SITE "A8";
+LOCATE COMP "uo_out[6]" SITE "B6";
+LOCATE COMP "uo_out[7]" SITE "C7";

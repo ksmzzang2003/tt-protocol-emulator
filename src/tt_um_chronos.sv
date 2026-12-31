@@ -128,9 +128,9 @@ module tt_um_chronos (
         for (gi = 0; gi < N_LANES; gi = gi + 1) begin : g_lane
             chronos_lane #(
                 .SRAM_DEPTH(256),
-                .FIFO_DEPTH(8),
+                .FIFO_DEPTH(16),
                 .ADDR_W(ADDR_W),
-                .FIFO_PTR_W(3)
+                .FIFO_PTR_W(4)
             ) u_lane (
                 .clk(clk),
                 .rst_n(rst_n),

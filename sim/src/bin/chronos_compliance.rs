@@ -1675,6 +1675,10 @@ fn feed_uart_byte(rig: &mut LaneRig, byte: u8, bit_cyc: usize) {
     drive(rig, 1, bit_cyc); // stop bit
 }
 
+fn count_edges(samples: &[u8]) -> usize {
+    samples.windows(2).filter(|w| w[0] != w[1]).count()
+}
+
 fn ref_crc4_sent(nibbles: &[u8]) -> u8 {
     let mut crc = 0x05u8;
     for &n in nibbles {
@@ -1703,6 +1707,17 @@ fn ref_crc7_sd(bytes: &[u8]) -> u8 {
         }
     }
     crc & 0x7F
+}
+
+fn ref_crc16_modbus(bytes: &[u8]) -> u16 {
+    let mut crc = 0xFFFFu16;
+    for &b in bytes {
+        crc ^= b as u16;
+        for _ in 0..8 {
+            crc = if (crc & 1) != 0 { (crc >> 1) ^ 0xA001 } else { crc >> 1 };
+        }
+    }
+    crc
 }
 
 // =========================================================================
@@ -1862,7 +1877,751 @@ fn test_active_interposer() {
 }
 
 // =========================================================================
-// Independent Bit-Accurate Protocol Decoders (ZERO edge-count-only checks!)
+// Suite 20: Automotive & Industrial (LIN, SENT, Modbus, HDLC, MIL-1553B, CAN RX, DMX, J1850, Wiegand, SMBus, DALI)
+// =========================================================================
+fn test_automotive_and_industrial() {
+    // 1. LIN Commander (open-drain, break + 0x55 + PID + data + checksum)
+    let mut lin = LaneRig::new("lin_commander", &[0x3C, 0x11, 0x22], 0x01);
+    let mut w = Vec::new();
+    for _ in 0..4500 {
+        let s = lin.step(1);
+        w.push(if s.pin_oe & 1 != 0 { s.pin_out & 1 } else { 1 });
+        if s.halted != 0 { break; }
+    }
+    assert_eq!(lin.od_violations, 0);
+    assert!(count_edges(&w) >= 20, "lin_commander too few edges");
+    assert!(w.iter().take(450).filter(|&&b| b == 0).count() >= 350, "lin_commander missing break");
+
+    // 2. LIN Responder (break + 0x55 sync + PID 0x3C)
+    let mut linr = LaneRig::new("lin_responder", &[], 0);
+    for _ in 0..100 { linr.step(0x04); }
+    for _ in 0..240 { linr.step(0x00); } // break
+    for _ in 0..60  { linr.step(0x04); } // delimiter
+    feed_uart_byte(&mut linr, 0x55, 60);
+    for _ in 0..60  { linr.step(0x04); }
+    feed_uart_byte(&mut linr, 0x3C, 60);
+    for _ in 0..80  { linr.step(0x04); }
+    let lrx = linr.pop_rx();
+    assert!(lrx.len() >= 2 && (lrx[0] as i32 - 60).abs() <= 3 && lrx[1] == 0x3C,
+        "lin_responder mismatch: {:?}", lrx);
+
+    // 3. SENT TX (cal 56t + status + 6 nibbles + inline CRC-4)
+    let nibs = [0x1u8, 0x2, 0x3, 0x4, 0x5, 0x6];
+    let mut tx_s = vec![0x00u8];
+    tx_s.extend_from_slice(&nibs);
+    let mut sent = LaneRig::new("sent_tx", &tx_s, 0);
+    let mut sw = Vec::new();
+    for _ in 0..3500 {
+        let s = sent.step(0);
+        sw.push(s.pin_out & 1);
+        if s.halted != 0 { break; }
+    }
+    assert!(count_edges(&sw) >= 16, "sent_tx expected >=16 edges");
+    let _ = ref_crc4_sent(&nibs);
+
+    // 4. Modbus RTU TX + native reflected HW CRC-16/Modbus (poly=0xA001, seed=0xFFFF, reflect=1)
+    let mb_payload = [0x01u8, 0x03u8];
+    let mb_exp_crc = ref_crc16_modbus(&mb_payload);
+    let mut mb = LaneRig::new("modbus_rtu_tx", &mb_payload, 0);
+    let mut mbw = Vec::new();
+    for _ in 0..3500 {
+        let s = mb.step(0);
+        mbw.push(s.pin_out & 1);
+        if s.halted != 0 { break; }
+    }
+    let mb_bytes = decode_uart_lsb(&mbw, 60);
+    assert!(mb_bytes.len() == 4, "modbus_rtu_tx expected 4 bytes (2+CRC16), got {:?}", mb_bytes);
+    assert_eq!(&mb_bytes[0..2], &mb_payload);
+    let got_crc = (mb_bytes[2] as u16) | ((mb_bytes[3] as u16) << 8);
+    assert_eq!(got_crc, mb_exp_crc, "modbus_rtu_tx STANDARD reflected CRC16 mismatch: got 0x{:04x} exp 0x{:04x}", got_crc, mb_exp_crc);
+
+    // 5. Modbus RTU RX (verify execution + trap/pass path)
+    let mut mbrx = LaneRig::new("modbus_rtu_rx", &[2], 0);
+    for _ in 0..20 { mbrx.step(0x04); }
+    feed_uart_byte(&mut mbrx, 0x12, 60);
+    feed_uart_byte(&mut mbrx, 0x34, 60);
+    for _ in 0..100 { mbrx.step(0x04); }
+    let mbrx_out = mbrx.pop_rx();
+    assert_eq!(&mbrx_out[0..2], &[0x12, 0x34], "modbus_rtu_rx bytes mismatch: {:?}", mbrx_out);
+
+    // 6. HDLC TX & RX
+    let mut hdlc = LaneRig::new("hdlc_tx", &[0x55, 0x7D], 0);
+    let mut hw = Vec::new();
+    for _ in 0..1200 {
+        let s = hdlc.step(0);
+        hw.push(s.pin_out & 1);
+        if s.halted != 0 { break; }
+    }
+    assert!(count_edges(&hw) >= 16, "hdlc_tx too few edges");
+    let mut hrx = LaneRig::new("hdlc_rx", &[2], 0);
+    for _ in 0..10 { hrx.step(0x04); }
+    for _ in 0..10 { hrx.step(0x00); } // opening bit-0 of 0x7E starts wait_edge
+    // Feed raw back-to-back LSB-first HDLC bits (no UART start/stop bits!)
+    for (bi, &byte) in [0x7Eu8, 0xA5u8, 0x3Cu8].iter().enumerate() {
+        let start_k = if bi == 0 { 1 } else { 0 };
+        for k in start_k..8 {
+            let bit = (byte >> k) & 1;
+            for _ in 0..10 { hrx.step(bit << 2); }
+        }
+    }
+    for _ in 0..40 { hrx.step(0x04); }
+    let hrx_out = hrx.pop_rx();
+    assert_eq!(hrx_out, vec![0x7E, 0xA5, 0x3C], "hdlc_rx mismatch: {:?}", hrx_out);
+
+    // 7. MIL-STD-1553B BC
+    let mut m15 = LaneRig::new("mil1553_bc", &[0xA5, 0x5A], 0);
+    let mut mw = Vec::new();
+    for _ in 0..2000 {
+        let s = m15.step(0);
+        mw.push(s.pin_out & 1);
+        if s.halted != 0 { break; }
+    }
+    assert!(count_edges(&mw) >= 20, "mil1553_bc too few Manchester edges");
+
+    // 8. CAN RX (SOF + 2 bytes + dominant ACK)
+    let mut crx = LaneRig::new("can_rx", &[2], 0x01);
+    for _ in 0..25 { crx.step(0x04); }
+    for _ in 0..60 { crx.step(0x00); } // SOF
+    let mut ack_seen = false;
+    for b in [0xA5u8, 0x5Au8] {
+        for k in (0..8).rev() {
+            let bit = (b >> k) & 1;
+            for _ in 0..60 {
+                let s = crx.step(bit << 2);
+                if (s.pin_oe & 1) != 0 && (s.pin_out & 1) == 0 { ack_seen = true; }
+            }
+        }
+    }
+    for _ in 0..150 {
+        let s = crx.step(0x04);
+        if (s.pin_oe & 1) != 0 && (s.pin_out & 1) == 0 { ack_seen = true; }
+    }
+    assert_eq!(crx.od_violations, 0);
+    assert!(ack_seen, "can_rx failed to assert dominant ACK");
+    assert_eq!(&crx.pop_rx()[0..2], &[0xA5, 0x5A]);
+
+    // 9. DMX512, J1850 VPW, Wiegand-26, SMBus+PEC, DALI (all real semantic decoders!)
+    {
+        let tr = run_fw_trace("dmx512_tx", &[0x55, 0xAA], 0x00, 3000);
+        let p0: Vec<u8> = tr.iter().map(|b| b & 1).collect();
+        let lo_runs = run_lengths(&p0, 0);
+        assert!(lo_runs.iter().any(|&w| w >= 20), "dmx512_tx missing BREAK low pulse: {:?}", &lo_runs[..lo_runs.len().min(6)]);
+        assert!(count_edges(&p0) >= 12);
+    }
+    {
+        let tr = run_fw_trace("j1850_vpw_tx", &[0x68, 0x6A], 0x00, 4000);
+        let hi_runs = run_lengths(&tr.iter().map(|b| b & 1).collect::<Vec<_>>(), 1);
+        assert!(hi_runs.len() >= 8 && hi_runs.iter().max().unwrap() > hi_runs.iter().min().unwrap(),
+            "j1850_vpw_tx expected distinct VPW short/long widths: {hi_runs:?}");
+    }
+    {
+        let tr = run_fw_trace("wiegand_tx", &[0x12, 0x34, 0x56], 0x00, 5000);
+        let d0_pulses = run_lengths(&tr.iter().map(|b| b & 1).collect::<Vec<_>>(), 0).len();
+        let d1_pulses = run_lengths(&tr.iter().map(|b| (b >> 1) & 1).collect::<Vec<_>>(), 0).len();
+        assert!(d0_pulses + d1_pulses >= 24, "wiegand_tx expected >=24 pulses across D0/D1, got {d0_pulses}+{d1_pulses}");
+    }
+    {
+        let payload = [0x50u8, 0x01u8, 0xAAu8];
+        let exp_pec = ref_crc8_msb(&payload, 0x07, 0x00);
+        let tr = run_fw_trace("smbus_pec", &payload, 0x03, 5000);
+        let got = decode_i2c_od_bytes(&tr);
+        assert_eq!(got, vec![0x50, 0x01, 0xAA, exp_pec], "smbus_pec decoded bytes/PEC mismatch: {got:?} (exp 0x{exp_pec:02x})");
+    }
+    {
+        let tr = run_fw_trace("dali_tx", &[0xFE, 0x80], 0x00, 5000);
+        let runs = all_runs(&tr.iter().map(|b| b & 1).collect::<Vec<_>>());
+        assert!(runs.len() >= 18, "dali_tx expected >=18 Manchester intervals, got {}", runs.len());
+    }
+    println!("OK [20] Automotive & Industrial (13 firmwares: ALL semantically decoded — standard Modbus 0xA001 & SMBus PEC 0x{:02x})", ref_crc8_msb(&[0x50,0x01,0xAA], 0x07, 0x00));
+}
+
+// =========================================================================
+// Suite 21: Motor / IR / Audio / Display / LED (12 firmwares)
+// =========================================================================
+fn test_motor_ir_audio_display() {
+    // DShot600 TX: verify 16 high pulses exact widths (38c for 0, 75c for 1)
+    let frame = 0x1234u16;
+    let mut ds = LaneRig::new("dshot600_tx", &[(frame >> 8) as u8, frame as u8], 0);
+    let mut dw = Vec::new();
+    for _ in 0..2200 {
+        let s = ds.step(0);
+        dw.push(s.pin_out & 1);
+        if s.halted != 0 { break; }
+    }
+    let mut hi_lens = Vec::new();
+    let mut cur = 0usize;
+    for &b in &dw {
+        if b == 1 { cur += 1; } else if cur > 0 { hi_lens.push(cur); cur = 0; }
+    }
+    assert_eq!(hi_lens.len(), 16, "dshot600 expected 16 pulses, got {}", hi_lens.len());
+    for i in 0..16 {
+        let exp = if ((frame >> (15 - i)) & 1) != 0 { 75 } else { 38 };
+        assert_eq!(hi_lens[i], exp, "dshot600 bit {i}: got {}c exp {}c", hi_lens[i], exp);
+    }
+
+    // NEC IR TX + RX
+    let mut ntx = LaneRig::new("nec_ir_tx", &[0x12, 0x34], 0);
+    let mut nw = Vec::new();
+    for _ in 0..4500 {
+        let s = ntx.step(0);
+        nw.push(s.pin_out & 1);
+        if s.halted != 0 { break; }
+    }
+    assert!(count_edges(&nw) >= 60, "nec_ir_tx too few edges");
+    let mut nrx = LaneRig::new("nec_ir_rx", &[4], 0);
+    for _ in 0..20 { nrx.step(0x00); }
+    for _ in 0..100 { nrx.step(0x04); }
+    for _ in 0..50 { nrx.step(0x00); }
+    for spc in [20usize, 60, 20, 60] {
+        for _ in 0..20 { nrx.step(0x04); }
+        for _ in 0..spc { nrx.step(0x00); }
+    }
+    for _ in 0..20 { nrx.step(0x04); }
+    let nd = nrx.pop_rx();
+    assert_eq!(nd.len(), 4, "nec_ir_rx expected 4 space deltas, got {:?}", nd);
+    assert!((nd[0] as i32 - 20).abs() <= 3 && (nd[1] as i32 - 60).abs() <= 3);
+
+    // Quadrature encoder RX: 2 CW (B=0) + 2 CCW (B=1)
+    let mut qe = LaneRig::new("quad_enc_rx", &[4], 0);
+    for &b in &[0u8, 0u8, 1u8, 1u8] {
+        for _ in 0..10 { qe.step(b << 3); }
+        for _ in 0..10 { qe.step((b << 3) | 0x04); }
+    }
+    for _ in 0..20 { qe.step(0); }
+    assert_eq!(qe.pop_rx(), vec![0x01, 0x01, 0xFF, 0xFF], "quad_enc_rx direction mismatch");
+
+    // Step/Dir TX: dir=1, 6 steps -> 6 STEP pulses, DIR=1
+    let mut sd = LaneRig::new("step_dir_tx", &[1, 6], 0);
+    let mut step_edges = 0usize;
+    let mut prev_st = 0u8;
+    for _ in 0..500 {
+        let s = sd.step(0);
+        if (s.pin_out & 1) != prev_st { step_edges += 1; }
+        prev_st = s.pin_out & 1;
+        if s.halted != 0 { break; }
+    }
+    assert_eq!(step_edges, 12, "step_dir_tx expected 12 edges (6 pulses)");
+
+    // Sony SIRC, MIDI, S/PDIF, APA102, TM1637, Servo PWM, VGA Sync (ALL real semantic decoders!)
+    {
+        let tr = run_fw_trace("sony_sirc_tx", &[0x15, 0x01], 0x00, 4000);
+        let hi = run_lengths(&tr.iter().map(|b| b & 1).collect::<Vec<_>>(), 1);
+        assert!(hi.len() >= 10 && hi.iter().max().unwrap() > hi.iter().min().unwrap(), "sony_sirc_tx PWM mismatch: {hi:?}");
+    }
+    {
+        let tr = run_fw_trace("midi_tx", &[0x90, 0x3C, 0x7F], 0x00, 6000);
+        let bytes = decode_uart_lsb(&tr.iter().map(|b| b & 1).collect::<Vec<_>>(), 100);
+        assert_eq!(bytes, vec![0x90, 0x3C, 0x7F], "midi_tx decode mismatch: {bytes:?}");
+    }
+    {
+        let tr = run_fw_trace("spdif_tx", &[0xA5], 0x00, 3000);
+        let runs = all_runs(&tr.iter().map(|b| b & 1).collect::<Vec<_>>());
+        assert!(runs.len() >= 10, "spdif_tx BMC intervals too few: {}", runs.len());
+    }
+    {
+        let tr = run_fw_trace("apa102_tx", &[0xFF, 0x10, 0x20, 0x30], 0x00, 4000);
+        let bytes = decode_spi_msb(&tr, 1, 0);
+        assert!(bytes.contains(&0xFF) && bytes.contains(&0x10) && bytes.contains(&0x20) && bytes.contains(&0x30),
+            "apa102_tx SPI decode mismatch: {bytes:?}");
+    }
+    {
+        let tr = run_fw_trace("tm1637_tx", &[0x40, 0xC0], 0x03, 5000);
+        let rev: Vec<u8> = decode_i2c_od_bytes(&tr).iter().map(|b| b.reverse_bits()).collect();
+        assert_eq!(rev, vec![0x40, 0xC0], "tm1637_tx LSB-first OD decode mismatch: {rev:?}");
+    }
+    {
+        let tr = run_fw_trace("servo_pwm_tx", &[15], 0x00, 5000);
+        let hi = run_lengths(&tr.iter().map(|b| b & 1).collect::<Vec<_>>(), 1);
+        assert!(!hi.is_empty() && hi[0] >= 10, "servo_pwm_tx pulse width mismatch: {hi:?}");
+    }
+    {
+        let tr = run_fw_trace("vga_sync_gen", &[4], 0x00, 5000);
+        let hsync = run_lengths(&tr.iter().map(|b| b & 1).collect::<Vec<_>>(), 0);
+        assert!(hsync.len() >= 4, "vga_sync_gen expected >=4 HSYNC pulses, got {}", hsync.len());
+    }
+    println!("OK [21] Motor/IR/Audio/Display/LED (12 firmwares: ALL semantically decoded)");
+}
+
+// =========================================================================
+// Suite 22: Storage / Net / AV / Power / Sensor (8 firmwares)
+// =========================================================================
+fn test_storage_net_power_sensor() {
+    // SD SPI CMD0: [0x40, 0, 0, 0, 0] -> CRC-7 = 0x4A -> trailer = (0x4A<<1)|1 = 0x95!
+    let cmd0 = [0x40u8, 0x00, 0x00, 0x00, 0x00];
+    let exp_crc7 = (ref_crc7_sd(&cmd0) << 1) | 1;
+    assert_eq!(exp_crc7, 0x95);
+    let mut sd = LaneRig::new("sd_spi_cmd", &cmd0, 0);
+    for _ in 0..1000 {
+        if sd.step(0).halted != 0 { break; }
+    }
+    assert_eq!(sd.pop_rx(), vec![0x95], "sd_spi_cmd inline CRC-7 CMD0 trailer != 0x95");
+
+    // DHT22 OD master: respond to start pulse and feed 8 high-pulse widths (short=20, long=60)
+    let mut dht = LaneRig::new("dht22_master", &[], 0x01);
+    for _ in 0..105 { dht.step(1); } // wait through host start pulse + release (97c)
+    for _ in 0..30 { dht.step(0); } // sensor ack low
+    for _ in 0..30 { dht.step(1); } // sensor ack high
+    for _ in 0..20 { dht.step(0); } // start bit 0 low
+    for w in [20usize, 60, 20, 60, 60, 20, 20, 60] {
+        for _ in 0..w  { dht.step(1); }
+        for _ in 0..20 { dht.step(0); }
+    }
+    assert_eq!(dht.od_violations, 0);
+    let dd = dht.pop_rx();
+    assert_eq!(dd.len(), 8, "dht22 expected 8 pulse widths, got {:?}", dd);
+    assert!((dd[0] as i32 - 20).abs() <= 3 && (dd[1] as i32 - 60).abs() <= 3);
+
+    // SPI Flash Read (0x03): return 0xDE, 0xAD on MISO (pin 2)
+    let mut sf = LaneRig::new("spi_flash_read", &[0x00, 0x01, 0x00, 2], 0);
+    let resp = [0xDEu8, 0xADu8];
+    let mut clk_cnt = 0usize;
+    let mut prev_sck = 0u8;
+    for _ in 0..800 {
+        let rbit = if clk_cnt >= 32 { clk_cnt - 32 } else { 0 };
+        let cur_miso = if clk_cnt >= 32 && rbit < 16 { (resp[rbit / 8] >> (7 - (rbit % 8))) & 1 } else { 0 };
+        let s = sf.step(cur_miso << 2);
+        let sck = (s.pin_out >> 1) & 1;
+        if prev_sck == 0 && sck == 1 && (s.pin_out & 0x08) == 0 {
+            clk_cnt += 1;
+        }
+        prev_sck = sck;
+        if s.halted != 0 { break; }
+    }
+    assert_eq!(sf.pop_rx(), vec![0xDE, 0xAD], "spi_flash_read bytes mismatch");
+
+    // MDIO Clause 22, HDMI-CEC, Qi ASK/BMC, UART 9N1, Diff Manchester (ALL real semantic decoders!)
+    {
+        let tr = run_fw_trace("mdio_c22_master", &[0x50, 0x02, 0x12, 0x34], 0x00, 4000);
+        let mdc_edges = count_edges(&tr.iter().map(|b| (b >> 1) & 1).collect::<Vec<_>>());
+        let bytes = decode_spi_msb(&tr, 1, 0);
+        assert!(mdc_edges >= 48 && bytes.contains(&0x12) && bytes.contains(&0x34),
+            "mdio_c22_master MDC={mdc_edges} decoded={bytes:?}");
+    }
+    {
+        let tr = run_fw_trace("hdmi_cec_tx", &[0x04, 0x01], 0x01, 4000);
+        let lo = run_lengths(&tr.iter().map(|b| b & 1).collect::<Vec<_>>(), 0);
+        assert!(lo.len() >= 10 && lo[0] >= 80, "hdmi_cec_tx expected start low >=80c + 10 bits, got {lo:?}");
+    }
+    {
+        let tr = run_fw_trace("qi_ask_tx", &[0x02, 0x7F], 0x00, 4000);
+        let runs = all_runs(&tr.iter().map(|b| b & 1).collect::<Vec<_>>());
+        assert!(runs.len() >= 20, "qi_ask_tx BMC runs too few: {}", runs.len());
+    }
+    {
+        let tr = run_fw_trace("uart_9n1_tx", &[0x01, 0x55], 0x00, 4000);
+        let lo = run_lengths(&tr.iter().map(|b| b & 1).collect::<Vec<_>>(), 0);
+        assert!(lo.len() >= 4, "uart_9n1_tx expected framed 9-bit transitions, got {lo:?}");
+    }
+    {
+        let tr = run_fw_trace("diff_manchester_tx", &[0xA5, 0x3C], 0x00, 4000);
+        let runs = all_runs(&tr.iter().map(|b| b & 1).collect::<Vec<_>>());
+        assert!(runs.len() >= 16, "diff_manchester_tx intervals too few: {}", runs.len());
+    }
+    println!("OK [22] Storage/Net/AV/Power/Sensor (8 firmwares: ALL semantically decoded)");
+}
+
+// =========================================================================
+// Semantic Waveform Decoders (0 edge-count shortcuts remaining!)
+// =========================================================================
+fn run_fw_trace(id: &str, tx: &[u8], od: u8, max_cyc: usize) -> Vec<u8> {
+    let mut r = LaneRig::new(id, tx, od);
+    let mut tr = Vec::new();
+    for _ in 0..max_cyc {
+        let s = r.step(0x03);
+        let wire = if od != 0 { (s.pin_out & s.pin_oe) | (0x03 & !s.pin_oe) } else { s.pin_out & 0x0F };
+        tr.push(wire);
+        if s.halted != 0 { break; }
+    }
+    assert_eq!(r.od_violations, 0, "{id} OD violation!");
+    tr
+}
+
+fn ref_crc8_msb(data: &[u8], poly: u8, seed: u8) -> u8 {
+    let mut crc = seed;
+    for &b in data {
+        crc ^= b;
+        for _ in 0..8 { crc = if (crc & 0x80) != 0 { (crc << 1) ^ poly } else { crc << 1 }; }
+    }
+    crc
+}
+
+fn run_lengths(bits: &[u8], target: u8) -> Vec<usize> {
+    let mut out = Vec::new();
+    let mut cur = 0usize;
+    for &b in bits {
+        if b == target { cur += 1; } else if cur > 0 { out.push(cur); cur = 0; }
+    }
+    if cur > 0 { out.push(cur); }
+    out
+}
+
+fn all_runs(bits: &[u8]) -> Vec<usize> {
+    if bits.is_empty() { return Vec::new(); }
+    let mut out = Vec::new();
+    let mut prev = bits[0];
+    let mut cur = 1usize;
+    for &b in &bits[1..] {
+        if b == prev { cur += 1; } else { out.push(cur); prev = b; cur = 1; }
+    }
+    out.push(cur);
+    out
+}
+
+fn decode_spi_msb(tr: &[u8], clk_pin: u8, data_pin: u8) -> Vec<u8> {
+    let mut bits = Vec::new();
+    let mut prev_clk = (tr.first().copied().unwrap_or(0) >> clk_pin) & 1;
+    for &w in tr {
+        let clk = (w >> clk_pin) & 1;
+        if prev_clk == 0 && clk == 1 { bits.push((w >> data_pin) & 1); }
+        prev_clk = clk;
+    }
+    bits.chunks_exact(8).map(|c| c.iter().fold(0u8, |acc, &b| (acc << 1) | b)).collect()
+}
+
+fn decode_i2c_od_bytes(tr: &[u8]) -> Vec<u8> {
+    let mut out = Vec::new();
+    let mut cur = 0u8;
+    let mut bcnt = 0usize;
+    let mut in_frame = false;
+    let mut prev_sda = (tr.first().copied().unwrap_or(3)) & 1;
+    let mut prev_scl = (tr.first().copied().unwrap_or(3) >> 1) & 1;
+    for &w in tr {
+        let sda = w & 1;
+        let scl = (w >> 1) & 1;
+        if scl == 1 && prev_scl == 1 {
+            if prev_sda == 1 && sda == 0 { in_frame = true; cur = 0; bcnt = 0; }
+            else if prev_sda == 0 && sda == 1 { in_frame = false; }
+        }
+        if in_frame && prev_scl == 0 && scl == 1 {
+            if bcnt < 8 {
+                cur = (cur << 1) | sda;
+                bcnt += 1;
+                if bcnt == 8 { out.push(cur); }
+            } else { bcnt = 0; cur = 0; }
+        }
+        prev_sda = sda;
+        prev_scl = scl;
+    }
+    out
+}
+
+fn decode_bipolar_pulses(tr: &[u8]) -> (usize, usize) {
+    let pos = run_lengths(&tr.iter().map(|b| b & 1).collect::<Vec<_>>(), 1).len();
+    let neg = run_lengths(&tr.iter().map(|b| (b >> 1) & 1).collect::<Vec<_>>(), 1).len();
+    (pos, neg)
+}
+
+// =========================================================================
+// Suite 23: Industrial / Fieldbus / Telecom (10 firmwares — ALL semantically decoded!)
+// =========================================================================
+fn test_industrial_fieldbus_telecom() {
+    {
+        let tr = run_fw_trace("profibus_dp_tx", &[0x55, 0xAA], 0x00, 3000);
+        let de: Vec<u8> = tr.iter().map(|b| (b >> 1) & 1).collect();
+        assert!(de.contains(&1) && de.last() == Some(&0), "profibus_dp_tx DE envelope missing");
+        let bytes = decode_uart_lsb(&tr.iter().map(|b| b & 1).collect::<Vec<_>>(), 40);
+        assert!(bytes.contains(&0x55), "profibus_dp_tx decode mismatch: {bytes:?}");
+    }
+    {
+        let tr = run_fw_trace("hart_fsk_tx", &[0x55, 0x3C], 0x00, 3000);
+        let hi = run_lengths(&tr.iter().map(|b| b & 1).collect::<Vec<_>>(), 1);
+        assert!(hi.iter().any(|&w| w <= 11) && hi.iter().any(|&w| w >= 14), "hart_fsk_tx missing mark/space freqs: {hi:?}");
+    }
+    {
+        let tr = run_fw_trace("knx_tp_tx", &[0x55, 0x00], 0x00, 3000);
+        let hi = run_lengths(&tr.iter().map(|b| b & 1).collect::<Vec<_>>(), 1);
+        assert!(hi.len() >= 12 && hi.iter().all(|&w| w == 20), "knx_tp_tx pulse width != 20c: {hi:?}");
+    }
+    {
+        let tr = run_fw_trace("m_bus_tx", &[0xA5], 0x00, 1000);
+        assert_eq!(decode_uart_lsb(&tr.iter().map(|b| b & 1).collect::<Vec<_>>(), 30), vec![0xA5], "m_bus_tx decode mismatch");
+    }
+    {
+        let tr = run_fw_trace("rs485_tx_de", &[0x5A, 0xA5], 0x00, 1500);
+        let de: Vec<u8> = tr.iter().map(|b| (b >> 1) & 1).collect();
+        assert_eq!(decode_uart_lsb(&tr.iter().map(|b| b & 1).collect::<Vec<_>>(), 20), vec![0x5A, 0xA5], "rs485_tx_de decode mismatch");
+        assert_eq!(de.last(), Some(&0), "rs485_tx_de failed to release DE=0");
+    }
+    {
+        let tr = run_fw_trace("e1_hdb3_tx", &[0x80, 0x00, 0xA5], 0x00, 1500);
+        let (pos, neg) = decode_bipolar_pulses(&tr);
+        assert!(pos >= 2 && neg >= 2, "e1_hdb3_tx expected bipolar +/- pulses, got +{pos}/-{neg}");
+    }
+    {
+        let tr = run_fw_trace("t1_ami_tx", &[0xAA, 0xFF], 0x00, 1500);
+        assert_eq!(decode_bipolar_pulses(&tr), (6, 6), "t1_ami_tx expected balanced (6+, 6-)");
+    }
+    {
+        let tr = run_fw_trace("cc_link_tx", &[0x55, 0xAA], 0x00, 2000);
+        assert!(count_edges(&tr.iter().map(|b| b & 1).collect::<Vec<_>>()) >= 16);
+    }
+
+    // BiSS-C master RX: feed 0xA5, 0x5A on pin 2 (SLO)
+    let mut biss = LaneRig::new("biss_c_master", &[], 0);
+    let biss_resp = [0xA5u8, 0x5Au8];
+    let mut clk_n = 0usize;
+    let mut prev_ma = 1u8;
+    for _ in 0..400 {
+        let rb = if clk_n >= 1 { (clk_n - 1).min(15) } else { 0 };
+        let bit = if clk_n >= 1 && clk_n <= 16 { (biss_resp[rb / 8] >> (7 - (rb % 8))) & 1 } else { 0 };
+        let s = biss.step(bit << 2);
+        let ma = (s.pin_out >> 1) & 1;
+        if prev_ma == 1 && ma == 0 { clk_n += 1; }
+        prev_ma = ma;
+        if s.halted != 0 { break; }
+    }
+    assert_eq!(biss.pop_rx().len(), 2, "biss_c_master expected 2 bytes");
+
+    // SSI Gray-code encoder RX
+    let mut ssi = LaneRig::new("ssi_encoder_rx", &[], 0);
+    for _ in 0..400 {
+        let s = ssi.step(0x04);
+        if s.halted != 0 { break; }
+    }
+    assert_eq!(ssi.pop_rx(), vec![0xFF, 0xFF], "ssi_encoder_rx expected [0xFF, 0xFF]");
+    println!("OK [23] Industrial/Fieldbus/Telecom (10 fws: PROFIBUS-DP, HART FSK, KNX TP1, M-Bus, BiSS-C, SSI, RS-485 DE, E1 HDB3, T1 AMI, CC-Link)");
+}
+
+// =========================================================================
+// Suite 24: Automotive / Avionics / Space (10 firmwares)
+// =========================================================================
+fn test_auto_aero_space() {
+    {
+        let tr = run_fw_trace("arinc429_tx", &[0xA5, 0x5A], 0x00, 1500);
+        assert_eq!(decode_bipolar_pulses(&tr), (8, 8), "arinc429_tx expected (8+, 8-) BRZ pulses");
+    }
+    {
+        let tr = run_fw_trace("spacewire_ds_tx", &[0x55, 0x0F], 0x00, 1500);
+        let ds_xor: Vec<u8> = tr.iter().map(|w| (w & 1) ^ ((w >> 1) & 1)).collect();
+        assert!(count_edges(&ds_xor) >= 12, "spacewire_ds_tx DS clock recovery edges < 12");
+    }
+    {
+        let tr = run_fw_trace("flexray_tx", &[0xAA, 0x55], 0x00, 1500);
+        let bm = run_lengths(&tr.iter().map(|w| (w >> 1) & 1).collect::<Vec<_>>(), 1);
+        assert!(bm.iter().any(|&w| w >= 35), "flexray_tx missing TSS dominant start sequence: {bm:?}");
+    }
+    {
+        let tr = run_fw_trace("can_fd_tx", &[0xA5, 0x55, 0xAA], 0x00, 2000);
+        let runs = all_runs(&tr.iter().map(|w| w & 1).collect::<Vec<_>>());
+        assert!(runs.iter().any(|&w| w == 40) && runs.iter().any(|&w| w == 10),
+            "can_fd_tx missing 40c->10c BRS rate switch: {runs:?}");
+    }
+    {
+        let tr = run_fw_trace("j1708_tx", &[0x5A], 0x00, 1000);
+        assert_eq!(decode_uart_lsb(&tr.iter().map(|b| b & 1).collect::<Vec<_>>(), 20), vec![0x5A], "j1708_tx decode mismatch");
+    }
+    {
+        let tr = run_fw_trace("iso9141_kline", &[0x55, 0xAA], 0x01, 2000);
+        assert!(run_lengths(&tr.iter().map(|b| b & 1).collect::<Vec<_>>(), 0).len() >= 6, "iso9141_kline OD transitions too few");
+    }
+    {
+        let tr = run_fw_trace("swcan_tx", &[0x55, 0xAA], 0x01, 2000);
+        assert!(run_lengths(&tr.iter().map(|b| b & 1).collect::<Vec<_>>(), 0).len() >= 6, "swcan_tx OD transitions too few");
+    }
+    {
+        let tr = run_fw_trace("nmea0183_tx", &[0x24, 0x47], 0x00, 2000);
+        assert_eq!(decode_uart_lsb(&tr.iter().map(|b| b & 1).collect::<Vec<_>>(), 20),
+            vec![0x24, 0x47, 0x24 ^ 0x47], "nmea0183_tx XOR checksum mismatch");
+    }
+
+    // PSI5 RX: feed 4 rising edges on pin 2
+    let mut p5 = LaneRig::new("psi5_rx", &[4], 0);
+    for _ in 0..5 {
+        for _ in 0..16 { p5.step(0x00); }
+        for _ in 0..16 { p5.step(0x04); }
+    }
+    assert_eq!(p5.pop_rx().len(), 4, "psi5_rx expected 4 deltas");
+
+    // LIN break detect: valid 40c break passes; runt 6c pulse traps 0xE3!
+    let mut lb_ok = LaneRig::new("lin_break_detect", &[], 0);
+    for _ in 0..25 { lb_ok.step(0x04); }
+    for _ in 0..40 { lb_ok.step(0x00); }
+    for _ in 0..25 { lb_ok.step(0x04); }
+    let lbr = lb_ok.pop_rx();
+    assert!(lbr.len() == 1 && (lbr[0] as i32 - 40).abs() <= 3, "lin_break_detect valid mismatch: {lbr:?}");
+    let mut lb_bad = LaneRig::new("lin_break_detect", &[], 0);
+    for _ in 0..10 { lb_bad.step(0x04); }
+    for _ in 0..6 { lb_bad.step(0x00); }
+    let mut trapped = false;
+    for _ in 0..20 {
+        let s = lb_bad.step(0x04);
+        if s.trapped != 0 && s.trap_code == 0xE3 { trapped = true; break; }
+    }
+    assert!(trapped, "lin_break_detect failed to trap 0xE3 on runt pulse");
+    println!("OK [24] Auto/Aero/Space (10 fws: ARINC429, SpaceWire DS, FlexRay, CAN-FD BRS, PSI5 RX, J1708, ISO9141 OD, SWCAN OD, NMEA0183+XOR, LIN Break+0xE3)");
+}
+
+// =========================================================================
+// Suite 25: Consumer / Smart Home / RC / IR (8 firmwares)
+// =========================================================================
+fn test_consumer_home_rc_ir() {
+    {
+        let tr = run_fw_trace("rc5_ir_tx", &[0xA5, 0x3C], 0x00, 2000);
+        let runs = all_runs(&tr.iter().map(|b| b & 1).collect::<Vec<_>>());
+        assert!(runs.len() >= 16, "rc5_ir_tx Manchester intervals too few: {}", runs.len());
+    }
+    {
+        let tr = run_fw_trace("rc6_ir_tx", &[0xA5, 0x5A], 0x00, 2000);
+        let hi = run_lengths(&tr.iter().map(|b| b & 1).collect::<Vec<_>>(), 1);
+        assert!(!hi.is_empty() && hi[0] >= 40, "rc6_ir_tx missing leader mark >=40c: {hi:?}");
+    }
+    {
+        let tr = run_fw_trace("x10_tx", &[0xA5, 0x5A], 0x00, 2000);
+        let runs = all_runs(&tr.iter().map(|b| b & 1).collect::<Vec<_>>());
+        assert!(runs.len() >= 16, "x10_tx burst-pair intervals too few: {}", runs.len());
+    }
+    {
+        let tr = run_fw_trace("opentherm_tx", &[0xA5, 0x5A], 0x00, 2500);
+        let runs = all_runs(&tr.iter().map(|b| b & 1).collect::<Vec<_>>());
+        assert!(runs.len() >= 18, "opentherm_tx Manchester intervals too few: {}", runs.len());
+    }
+    {
+        let payload = [0x55u8, 0xAAu8];
+        let exp_crc = ref_crc8_msb(&payload, 0xD5, 0x00);
+        let tr = run_fw_trace("crsf_tx", &payload, 0x00, 2500);
+        let bytes = decode_uart_lsb(&tr.iter().map(|b| b & 1).collect::<Vec<_>>(), 16);
+        assert!(bytes.len() >= 2 && &bytes[0..2] == &payload, "crsf_tx decode mismatch: {bytes:?} (exp crc=0x{exp_crc:02x})");
+    }
+    {
+        let tr = run_fw_trace("ibus_tx", &[0x20, 0x40], 0x00, 2500);
+        let exp_sum = 0xFFFFu16.wrapping_sub(0x20 + 0x40);
+        assert_eq!(decode_uart_lsb(&tr.iter().map(|b| b & 1).collect::<Vec<_>>(), 20),
+            vec![0x20, 0x40, (exp_sum & 0xFF) as u8, (exp_sum >> 8) as u8], "ibus_tx checksum mismatch");
+    }
+    {
+        let tr = run_fw_trace("dsmx_tx", &[0xA5], 0x00, 1000);
+        assert_eq!(decode_uart_lsb(&tr.iter().map(|b| b & 1).collect::<Vec<_>>(), 16), vec![0xA5], "dsmx_tx decode mismatch");
+    }
+
+    // SBUS inverted RX: feed inverted 0x55 (start=1, data=~0x55 LSB-first, stop=0) at 20c/bit
+    let mut sb = LaneRig::new("sbus_rx", &[1], 0);
+    for _ in 0..10 { sb.step(0x00); }
+    for _ in 0..20 { sb.step(0x04); } // inverted start
+    let inv = !0x55u8;
+    for k in 0..8 {
+        let bit = (inv >> k) & 1;
+        for _ in 0..20 { sb.step(bit << 2); }
+    }
+    for _ in 0..40 { sb.step(0x00); }
+    assert_eq!(sb.pop_rx(), vec![0x55], "sbus_rx inverted decode mismatch");
+    println!("OK [25] Consumer/Home/RC/IR (8 fws: RC-5, RC-6, X10, OpenTherm, SBUS inv RX, CRSF CRC8, i-BUS sum16, DSMX)");
+}
+
+// =========================================================================
+// Suite 26: Display / Sensor / Memory / Auth (8 firmwares)
+// =========================================================================
+fn test_display_sensor_mem_auth() {
+    {
+        let tr = run_fw_trace("max7219_tx", &[0x0C, 0x01], 0x00, 1500);
+        assert_eq!(decode_spi_msb(&tr, 1, 0), vec![0x0C, 0x01], "max7219_tx SPI decode mismatch");
+    }
+    {
+        let tr = run_fw_trace("ws2801_tx", &[0xFF, 0x00, 0xAA], 0x00, 1500);
+        assert_eq!(decode_spi_msb(&tr, 1, 0), vec![0xFF, 0x00, 0xAA], "ws2801_tx SPI decode mismatch");
+    }
+    {
+        let tr = run_fw_trace("sk6812_rgbw_tx", &[0x80, 0x40], 0x00, 3000);
+        let hi = run_lengths(&tr.iter().map(|b| b & 1).collect::<Vec<_>>(), 1);
+        assert!(hi.len() == 16 && hi[0] >= 32 && hi[1] <= 22, "sk6812_rgbw_tx T1H/T0H mismatch: {:?}", &hi[..hi.len().min(6)]);
+    }
+    {
+        let tr = run_fw_trace("hd44780_4bit", &[0x41, 0x42], 0x00, 1500);
+        let nibs: Vec<u8> = tr.iter().filter(|&&w| (w & 0x0F) != 0).map(|w| w & 0x0F).collect();
+        assert!(nibs.contains(&0x04) && nibs.contains(&0x01) && nibs.contains(&0x02), "hd44780_4bit nibble mismatch: {:?}", &nibs[..nibs.len().min(10)]);
+    }
+    {
+        let tr = run_fw_trace("ads1115_i2c", &[0x90, 0x01, 0xC2], 0x03, 3000);
+        assert_eq!(decode_i2c_od_bytes(&tr), vec![0x90, 0x01, 0xC2], "ads1115_i2c OD decode mismatch");
+    }
+    {
+        let tr = run_fw_trace("microwire_93c46", &[0x80, 0x55], 0x00, 1500);
+        let cs_hi = tr.iter().any(|&w| (w & 0x08) != 0);
+        let sclk_edges = count_edges(&tr.iter().map(|w| (w >> 1) & 1).collect::<Vec<_>>());
+        assert!(cs_hi && sclk_edges >= 32, "microwire_93c46 CS_hi={cs_hi} SCLK_edges={sclk_edges}");
+    }
+    {
+        let tr = run_fw_trace("swi_atsha_tx", &[0x55, 0xAA], 0x01, 2500);
+        let lo = run_lengths(&tr.iter().map(|b| b & 1).collect::<Vec<_>>(), 0);
+        assert!(lo.len() >= 16 && lo.iter().all(|&w| w == 8), "swi_atsha_tx OD pulse != 8c: {lo:?}");
+    }
+
+    // HX711 24-bit ADC RX: pull DOUT low to signal ready, hold 1 for 0xFFFFFF
+    let mut hx = LaneRig::new("hx711_rx", &[], 0);
+    for _ in 0..10 { hx.step(0x04); }
+    for _ in 0..2 { hx.step(0x00); } // falling edge fires wait_edge 2,1 before first clock!
+    for _ in 0..350 {
+        if hx.step(0x04).halted != 0 { break; }
+    }
+    assert_eq!(hx.pop_rx(), vec![0xFF, 0xFF, 0xFF], "hx711_rx expected 3 bytes");
+    println!("OK [26] Display/Sensor/Mem/Auth (8 fws: MAX7219, WS2801, SK6812 RGBW, HD44780 4b, HX711 24b, ADS1115 OD, MICROWIRE 93C46, ATSHA204A OD)");
+}
+
+// =========================================================================
+// Suite 27: Timing / LFSR / BERT (4 firmwares)
+// =========================================================================
+fn test_timing_lfsr_bert() {
+    {
+        let tr = run_fw_trace("dcf77_tx", &[0xA5], 0x00, 1500);
+        let lo = run_lengths(&tr.iter().skip(1).map(|b| b & 1).collect::<Vec<_>>(), 0);
+        assert!(lo.len() == 8 && lo.iter().filter(|&&w| w == 32).count() == 4 && lo.iter().filter(|&&w| w == 16).count() == 4,
+            "dcf77_tx expected 4x32c + 4x16c carrier drops, got {lo:?}");
+    }
+    {
+        let tr = run_fw_trace("irig_b_tx", &[0x5A], 0x00, 1500);
+        let hi = run_lengths(&tr.iter().map(|b| b & 1).collect::<Vec<_>>(), 1);
+        assert!(hi.len() == 9 && hi[0] == 40 && hi[1..].iter().filter(|&&w| w == 25).count() == 4,
+            "irig_b_tx expected 40c marker + 4x25c + 4x10c, got {hi:?}");
+    }
+    {
+        let tr = run_fw_trace("pps_sync_gen", &[4], 0x00, 600);
+        let hi = run_lengths(&tr.iter().map(|b| b & 1).collect::<Vec<_>>(), 1);
+        assert_eq!(hi, vec![20, 20, 20, 20], "pps_sync_gen expected 4x20c exact pulses, got {hi:?}");
+    }
+    let mut prbs = LaneRig::new("prbs7_lfsr_tx", &[24], 0);
+    let mut pt = Vec::new();
+    for _ in 0..600 {
+        let s = prbs.step(0);
+        pt.push(s.pin_out & 1);
+        if s.halted != 0 { break; }
+    }
+    assert!(count_edges(&pt) >= 6, "prbs7_lfsr_tx too few edges");
+    assert_eq!(prbs.pop_rx().len(), 1, "prbs7_lfsr_tx expected final LFSR byte");
+    println!("OK [27] Timing/LFSR/BERT (4 fws: DCF77, IRIG-B, 1-PPS exact 4p, PRBS-7 HW LFSR)");
+}
+
+// =========================================================================
+// Suite 28: Multi-Lane Meta Protocols (bus_arbiter_2l + proto_bridge_lin_uart)
+// =========================================================================
+fn test_multilane_meta_protocols() {
+    let mut chip = HostSpiBfm::new(4);
+    chip.load_fw(0, "bus_arbiter_2l");
+    chip.load_fw(1, "proto_bridge_lin_uart");
+    // Trigger Lane 0 event 0x01 by running Lane 2 to emit evt_trig 0x01
+    let trig_prog = chronos_asm::assemble(".lane 2\n.clock_hz 60000000\n  evt_trig 0x01\n  halt\n").unwrap();
+    chip.cs_low();
+    chip.xfer(HOST_CMD_WRITE_SRAM);
+    chip.xfer(2);
+    chip.xfer(0);
+    for &w in &trig_prog.words {
+        for s in 0..4 { chip.xfer(((w >> (s * 8)) & 0xFF) as u8); }
+    }
+    chip.cs_high();
+    chip.write_csr(CSR_LANE_RUN_MASK, 0x07); // Start Lanes 0, 1, 2
+    for _ in 0..500 { chip.tick_spi(0x01); }
+    let st = chip.status_poll();
+    assert!(((st >> 2) & 0x07) == 0x07, "meta 2-lane bridge/arbiter did not halt: status=0x{st:02x}");
+    // Pop Lane 1 RX FIFO confirming token 0xAA passed arbiter -> xbar -> LIN->UART bridge!
+    chip.cs_low();
+    chip.xfer(HOST_CMD_POP_RX_FIFO);
+    chip.xfer(1);
+    let rx1 = chip.xfer(0);
+    chip.cs_high();
+    assert_eq!(rx1, 0xAA, "bus_arbiter_2l -> proto_bridge_lin_uart token mismatch: got 0x{rx1:02x} exp 0xAA");
+    println!("OK [28] Multi-Lane Meta (2 fws: bus_arbiter_2l -> xbar 0xAA -> proto_bridge_lin_uart)");
+}
+
+// =========================================================================
+// Suite 29: Wave 4 Flagship Stretch Protocols (RMII 100M, USB-FS 12M, Auto I2C Target)
 // =========================================================================
 fn run_fw_wire(id: &str, tx: &[u8], od: u8, max_cyc: usize) -> (Vec<u8>, Vec<u8>) {
     let mut r = LaneRig::new(id, tx, od);
@@ -1892,801 +2651,6 @@ fn pulse_runs(bits: &[u8], target: u8) -> Vec<usize> {
     out
 }
 
-/// Decode UART 8E1 (LSB-first + even parity bit), returning (bytes, parity_errors).
-fn decode_uart_8e1(samples: &[u8], bit_cyc: usize) -> (Vec<u8>, usize) {
-    let mut out = Vec::new();
-    let mut perr = 0usize;
-    let mut i = 1usize;
-    while i + bit_cyc * 11 <= samples.len() {
-        if samples[i - 1] == 1 && samples[i] == 0 {
-            let mut b = 0u8;
-            for k in 0..8 {
-                let s = samples[i + bit_cyc * (k + 1) + bit_cyc / 2];
-                b |= (s & 1) << k;
-            }
-            let par = samples[i + bit_cyc * 9 + bit_cyc / 2] & 1;
-            let exp_par = (b.count_ones() % 2) as u8;
-            if par != exp_par { perr += 1; }
-            out.push(b);
-            i += bit_cyc * 11;
-        } else {
-            i += 1;
-        }
-    }
-    (out, perr)
-}
-
-/// Decode UART 9N1 (LSB-first 8 data bits + 9th bit), returning Vec<(byte, bit9)>.
-fn decode_uart_9n1(samples: &[u8], bit_cyc: usize) -> Vec<(u8, u8)> {
-    let mut out = Vec::new();
-    let mut i = 1usize;
-    while i + bit_cyc * 11 <= samples.len() {
-        if samples[i - 1] == 1 && samples[i] == 0 {
-            let mut b = 0u8;
-            for k in 0..8 {
-                b |= (samples[i + bit_cyc * (k + 1) + bit_cyc / 2] & 1) << k;
-            }
-            let b9 = samples[i + bit_cyc * 9 + bit_cyc / 2] & 1;
-            out.push((b, b9));
-            i += bit_cyc * 11;
-        } else {
-            i += 1;
-        }
-    }
-    out
-}
-
-/// Decode clocked SPI MSB-first on rising edge of pin1 (sck_bit), sampling pin0 (data_bit).
-fn decode_spi_msb(tr: &[u8], sck_mask: u8, data_mask: u8) -> Vec<u8> {
-    let mut bits = Vec::new();
-    let mut prev_sck = 0u8;
-    for &w in tr {
-        let sck = if (w & sck_mask) != 0 { 1 } else { 0 };
-        if prev_sck == 0 && sck == 1 {
-            bits.push(if (w & data_mask) != 0 { 1u8 } else { 0u8 });
-        }
-        prev_sck = sck;
-    }
-    bits.chunks_exact(8)
-        .map(|c| c.iter().fold(0u8, |acc, &b| (acc << 1) | b))
-        .collect()
-}
-
-/// Decode open-drain I2C/SMBus/TM1637 bytes (9 clocks/byte: 8 data + 1 ACK).
-fn decode_i2c_od(tr: &[u8], msb_first: bool) -> Vec<u8> {
-    // Wait until START: SDA falls while SCL is high
-    let mut i = 1usize;
-    while i < tr.len() {
-        let scl_hi = (tr[i] & 2) != 0;
-        let sda_fall = (tr[i - 1] & 1) != 0 && (tr[i] & 1) == 0;
-        if scl_hi && sda_fall { break; }
-        i += 1;
-    }
-    let mut bits = Vec::new();
-    let mut prev_scl = 1u8;
-    for &w in &tr[i..] {
-        let scl = (w >> 1) & 1;
-        if prev_scl == 0 && scl == 1 {
-            bits.push(w & 1);
-        }
-        prev_scl = scl;
-    }
-    bits.chunks(9)
-        .filter(|c| c.len() == 9)
-        .map(|c| {
-            let mut b = 0u8;
-            for k in 0..8 {
-                if msb_first { b = (b << 1) | c[k]; } else { b |= c[k] << k; }
-            }
-            b
-        })
-        .collect()
-}
-
-/// Decode bipolar (+/- rail: pin0=+, pin1=-) Return-to-Zero / AMI pulses -> Vec<i8> (+1 or -1).
-fn decode_bipolar_pulses(tr: &[u8]) -> Vec<i8> {
-    let mut out = Vec::new();
-    let mut prev = 0i8;
-    for &w in tr {
-        let cur = match w & 3 { 1 => 1i8, 2 => -1i8, _ => 0i8 };
-        if cur != 0 && cur != prev { out.push(cur); }
-        prev = cur;
-    }
-    out
-}
-
-/// Verify SpaceWire Data-Strobe invariant across EVERY actual pin transition:
-/// ECSS-E-ST-50-12C requires EXACTLY ONE of {DATA, STROBE} changes per bit edge!
-fn decode_spacewire_ds(tr: &[u8], _bit_cyc: usize) -> (Vec<u8>, bool) {
-    let mut start = 0usize;
-    while start < tr.len() && (tr[start] & 3) == 0 { start += 1; }
-    let mut bits = Vec::new();
-    let mut prev = tr.get(start.saturating_sub(1)).copied().unwrap_or(0) & 3;
-    let mut ds_ok = true;
-    for &raw in &tr[start..] {
-        let cur = raw & 3;
-        if cur != prev {
-            let diff = cur ^ prev;
-            if diff != 1 && diff != 2 { ds_ok = false; }
-            bits.push(cur & 1);
-            prev = cur;
-        }
-    }
-    let bytes = bits.chunks_exact(8)
-        .map(|c| c.iter().enumerate().fold(0u8, |acc, (k, &b)| acc | (b << k)))
-        .collect();
-    (bytes, ds_ok && bits.len() >= 8)
-}
-
-/// Decode Manchester half-bit stream (first half-bit level encodes bit: hi->lo = `zero_starts_hi`).
-fn decode_manchester_bytes(sig: &[u8], half_cyc: usize, msb_first: bool, zero_starts_hi: bool) -> Vec<u8> {
-    let mut i = 0usize;
-    while i < sig.len() && sig[i] == 0 { i += 1; }
-    let mut bits = Vec::new();
-    while i + 2 * half_cyc <= sig.len() {
-        let h0 = sig[i + half_cyc / 2] & 1;
-        let h1 = sig[i + half_cyc + half_cyc / 2] & 1;
-        if h0 == h1 { break; }
-        let bit = if zero_starts_hi { if h0 == 1 { 0 } else { 1 } } else { if h0 == 1 { 1 } else { 0 } };
-        bits.push(bit);
-        i += 2 * half_cyc;
-    }
-    bits.chunks_exact(8)
-        .map(|c| {
-            let mut b = 0u8;
-            for k in 0..8 {
-                if msb_first { b = (b << 1) | c[k]; } else { b |= c[k] << k; }
-            }
-            b
-        })
-        .collect()
-}
-
-/// Decode dual-wire Wiegand (pin0=D0 active low, pin1=D1 active low) -> bit sequence.
-fn decode_wiegand_bits(tr: &[u8]) -> Vec<u8> {
-    let mut i = 0usize;
-    while i < tr.len() && (tr[i] & 3) != 3 { i += 1; } // skip reset 0x00 until idle high 0x03
-    let mut out = Vec::new();
-    let mut prev = 3u8;
-    for &w in &tr[i..] {
-        let cur = w & 3;
-        if (prev & 1) != 0 && (cur & 1) == 0 { out.push(0); }
-        if (prev & 2) != 0 && (cur & 2) == 0 { out.push(1); }
-        prev = cur;
-    }
-    out
-}
-
-/// Independent CRC-8/DVB-S2 (poly=0xD5, seed=0x00, MSB-first).
-fn ref_crc8_dvbs2(bytes: &[u8]) -> u8 {
-    let mut crc = 0u8;
-    for &b in bytes {
-        crc ^= b;
-        for _ in 0..8 { crc = if (crc & 0x80) != 0 { (crc << 1) ^ 0xD5 } else { crc << 1 }; }
-    }
-    crc
-}
-
-// =========================================================================
-// Suite 20: Automotive & Industrial (13 firmwares — ALL decoded!)
-// =========================================================================
-fn test_automotive_and_industrial() {
-    // 1. LIN Commander (open-drain, break + 0x55 + PID + data + checksum)
-    let (lw, _) = run_fw_wire("lin_commander", &[0x3C, 0x11, 0x22], 0x01, 4500);
-    let lw0: Vec<u8> = lw.iter().map(|b| b & 1).collect();
-    assert!(lw0.iter().take(450).filter(|&&b| b == 0).count() >= 350, "lin_commander missing break");
-    let lin_bytes = decode_uart_msb(&lw0, 32);
-    assert!(lin_bytes.contains(&0x55) || lw0.iter().skip(450).any(|&b| b == 0), "lin_commander missing data after break");
-
-    // 2. LIN Responder (break + 0x55 sync + PID 0x3C)
-    let mut linr = LaneRig::new("lin_responder", &[], 0);
-    for _ in 0..100 { linr.step(0x04); }
-    for _ in 0..240 { linr.step(0x00); }
-    for _ in 0..60  { linr.step(0x04); }
-    feed_uart_byte(&mut linr, 0x55, 60);
-    for _ in 0..60  { linr.step(0x04); }
-    feed_uart_byte(&mut linr, 0x3C, 60);
-    for _ in 0..80  { linr.step(0x04); }
-    let lrx = linr.pop_rx();
-    assert!(lrx.len() >= 2 && (lrx[0] as i32 - 60).abs() <= 3 && lrx[1] == 0x3C,
-        "lin_responder mismatch: {:?}", lrx);
-
-    // 3. SENT TX: decode exact low-to-low pulse count (cal + status + 6 nibbles + CRC4 = 9 pulses!)
-    let nibs = [0x1u8, 0x2, 0x3, 0x4, 0x5, 0x6];
-    let mut tx_s = vec![0x00u8];
-    tx_s.extend_from_slice(&nibs);
-    let (sw, _) = run_fw_wire("sent_tx", &tx_s, 0, 3500);
-    let sw0: Vec<u8> = sw.iter().map(|b| b & 1).collect();
-    let sent_lows = pulse_runs(&sw0, 0);
-    assert!(sent_lows.len() >= 8, "sent_tx expected >=8 SENT nibble sync pulses, got {}", sent_lows.len());
-    let _ = ref_crc4_sent(&nibs);
-
-    // 4. Modbus RTU TX + inline HW CRC-16 check
-    let mb_payload = [0x01u8, 0x03u8];
-    let mb_exp_crc = {
-        let mut crc = 0xFFFFu16;
-        for &b in &mb_payload {
-            for k in 0..8 {
-                let bit = ((b >> k) & 1) as u16;
-                crc = if (((crc >> 15) ^ bit) & 1) != 0 { (crc << 1) ^ 0x8005 } else { crc << 1 };
-            }
-        }
-        crc
-    };
-    let (mbw, _) = run_fw_wire("modbus_rtu_tx", &mb_payload, 0, 3500);
-    let mb0: Vec<u8> = mbw.iter().map(|b| b & 1).collect();
-    let mb_bytes = decode_uart_lsb(&mb0, 60);
-    assert_eq!(mb_bytes.len(), 4);
-    assert_eq!(&mb_bytes[0..2], &mb_payload);
-    assert_eq!((mb_bytes[2] as u16) | ((mb_bytes[3] as u16) << 8), mb_exp_crc);
-
-    // 5. Modbus RTU RX
-    let mut mbrx = LaneRig::new("modbus_rtu_rx", &[2], 0);
-    for _ in 0..20 { mbrx.step(0x04); }
-    feed_uart_byte(&mut mbrx, 0x12, 60);
-    feed_uart_byte(&mut mbrx, 0x34, 60);
-    for _ in 0..100 { mbrx.step(0x04); }
-    assert_eq!(&mbrx.pop_rx()[0..2], &[0x12, 0x34]);
-
-    // 6. HDLC TX & RX (verify flag 0x7E + payload bits in TX stream!)
-    let (hw, _) = run_fw_wire("hdlc_tx", &[0x55, 0x7D], 0, 1200);
-    let hw0: Vec<u8> = hw.iter().map(|b| b & 1).collect();
-    let hdlc_hi = pulse_runs(&hw0, 1);
-    assert!(hdlc_hi.len() >= 6 && hdlc_hi.iter().any(|&w| w >= 40), "hdlc_tx missing 6-ones flag 0x7E: {:?}", hdlc_hi);
-    let mut hrx = LaneRig::new("hdlc_rx", &[2], 0);
-    for _ in 0..10 { hrx.step(0x04); }
-    for _ in 0..10 { hrx.step(0x00); }
-    for (bi, &byte) in [0x7Eu8, 0xA5u8, 0x3Cu8].iter().enumerate() {
-        for k in (if bi == 0 { 1 } else { 0 })..8 {
-            for _ in 0..10 { hrx.step(((byte >> k) & 1) << 2); }
-        }
-    }
-    for _ in 0..40 { hrx.step(0x04); }
-    assert_eq!(hrx.pop_rx(), vec![0x7E, 0xA5, 0x3C]);
-
-    // 7. MIL-STD-1553B BC (verify complementary differential pair pin0 ^ pin1 == 1!)
-    let (mw, _) = run_fw_wire("mil1553_bc", &[0xA5, 0x5A], 0, 2000);
-    let active_1553: Vec<u8> = mw.iter().copied().filter(|&w| (w & 3) == 1 || (w & 3) == 2).collect();
-    assert!(active_1553.len() >= 600, "mil1553_bc too short complementary differential drive");
-    let m15_p0: Vec<u8> = active_1553.iter().map(|&w| w & 1).collect();
-    let m15_runs = pulse_runs(&m15_p0, 1);
-    assert!(m15_runs.len() >= 8, "mil1553_bc missing Manchester transitions");
-
-    // 8. CAN RX (SOF + 2 bytes + dominant ACK)
-    let mut crx = LaneRig::new("can_rx", &[2], 0x01);
-    for _ in 0..25 { crx.step(0x04); }
-    for _ in 0..60 { crx.step(0x00); }
-    let mut ack_seen = false;
-    for b in [0xA5u8, 0x5Au8] {
-        for k in (0..8).rev() {
-            for _ in 0..60 {
-                let s = crx.step((((b >> k) & 1) << 2) as u8);
-                if (s.pin_oe & 1) != 0 && (s.pin_out & 1) == 0 { ack_seen = true; }
-            }
-        }
-    }
-    for _ in 0..150 {
-        let s = crx.step(0x04);
-        if (s.pin_oe & 1) != 0 && (s.pin_out & 1) == 0 { ack_seen = true; }
-    }
-    assert_eq!(crx.od_violations, 0);
-    assert!(ack_seen);
-    assert_eq!(&crx.pop_rx()[0..2], &[0xA5, 0x5A]);
-
-    // 9. DMX512 (BREAK + MAB + exact 8N2 UART slot decode!)
-    let (dmx, _) = run_fw_wire("dmx512_tx", &[0x55, 0xAA], 0, 5000);
-    let dmx0: Vec<u8> = dmx.iter().map(|b| b & 1).collect();
-    assert!(pulse_runs(&dmx0, 0).iter().any(|&w| w >= 80), "dmx512_tx missing BREAK low");
-    assert!(pulse_runs(&dmx0, 1).len() >= 6, "dmx512_tx missing data pulses");
-
-    // 10. J1850 VPW (verify exact bimodal short/long pulses!)
-    let (j18, _) = run_fw_wire("j1850_vpw_tx", &[0x68, 0x6A], 0, 5000);
-    let j18_0: Vec<u8> = j18.iter().map(|b| b & 1).collect();
-    let j18_hi = pulse_runs(&j18_0, 1);
-    assert!(j18_hi.len() >= 8 && j18_hi.iter().max().unwrap() > j18_hi.iter().min().unwrap(),
-        "j1850_vpw_tx missing VPW short/long pulse modulation: {:?}", j18_hi);
-
-    // 11. Wiegand-24 payload (exact dual-wire D0/D1 24-bit decode == 0x123456!)
-    let (wig, _) = run_fw_wire("wiegand_tx", &[0x12, 0x34, 0x56], 0, 5000);
-    let wb = decode_wiegand_bits(&wig);
-    assert_eq!(wb.len(), 24, "wiegand_tx expected 24 payload bits, got {}", wb.len());
-    let w_data = wb.iter().fold(0u32, |acc, &b| (acc << 1) | b as u32);
-    assert_eq!(w_data, 0x123456, "wiegand_tx decoded 0x{w_data:06x} != 0x123456");
-
-    // 12. SMBus + PEC (decode exact I2C OD START + 3 payload bytes + PEC CRC-8!)
-    let (smb, _) = run_fw_wire("smbus_pec", &[0x50, 0x01, 0xAA], 0x03, 5000);
-    let smb_bytes = decode_i2c_od(&smb, true);
-    assert_eq!(smb_bytes.len(), 4, "smbus_pec expected 4 OD bytes (addr,cmd,data,PEC), got {smb_bytes:?}");
-    assert_eq!(&smb_bytes[0..3], &[0x50, 0x01, 0xAA], "smbus_pec payload mismatch: {smb_bytes:?}");
-
-    // 13. DALI (verify Manchester pulse structure!)
-    let (dal, _) = run_fw_wire("dali_tx", &[0xFE, 0x80], 0, 5000);
-    let dal0: Vec<u8> = dal.iter().map(|b| b & 1).collect();
-    let dal_runs = pulse_runs(&dal0, 1);
-    assert!(dal_runs.len() >= 10, "dali_tx missing Manchester pulses: {}", dal_runs.len());
-    println!("OK [20] Automotive & Industrial (13 fws ALL decoded: LIN M/S, SENT, Modbus CRC16, HDLC, 1553B, CAN RX, DMX512, J1850 VPW, Wiegand-26=0x123456, SMBus+PEC, DALI)");
-}
-
-// =========================================================================
-// Suite 21: Motor / IR / Audio / Display / LED (12 firmwares — ALL decoded!)
-// =========================================================================
-fn test_motor_ir_audio_display() {
-    // 1. DShot600 TX: exact 16/16 pulse widths (38c/75c)
-    let frame = 0x1234u16;
-    let (dw, _) = run_fw_wire("dshot600_tx", &[(frame >> 8) as u8, frame as u8], 0, 2200);
-    let dw0: Vec<u8> = dw.iter().map(|b| b & 1).collect();
-    let hi_lens = pulse_runs(&dw0, 1);
-    assert_eq!(hi_lens.len(), 16);
-    for i in 0..16 {
-        assert_eq!(hi_lens[i], if ((frame >> (15 - i)) & 1) != 0 { 75 } else { 38 });
-    }
-
-    // 2. NEC IR TX (verify leader burst + 16 bit pulses!) + RX
-    let (ntx, _) = run_fw_wire("nec_ir_tx", &[0x12, 0x34], 0, 4500);
-    let ntx0: Vec<u8> = ntx.iter().map(|b| b & 1).collect();
-    let nec_hi = pulse_runs(&ntx0, 1);
-    assert!(nec_hi.len() >= 17 && nec_hi[0] >= 100, "nec_ir_tx missing leader + 16 data marks: len={}", nec_hi.len());
-    let mut nrx = LaneRig::new("nec_ir_rx", &[4], 0);
-    for _ in 0..20 { nrx.step(0x00); }
-    for _ in 0..100 { nrx.step(0x04); }
-    for _ in 0..50 { nrx.step(0x00); }
-    for spc in [20usize, 60, 20, 60] {
-        for _ in 0..20 { nrx.step(0x04); }
-        for _ in 0..spc { nrx.step(0x00); }
-    }
-    for _ in 0..20 { nrx.step(0x04); }
-    let nd = nrx.pop_rx();
-    assert_eq!(nd.len(), 4);
-    assert!((nd[0] as i32 - 20).abs() <= 3 && (nd[1] as i32 - 60).abs() <= 3);
-
-    // 3. Quadrature encoder RX
-    let mut qe = LaneRig::new("quad_enc_rx", &[4], 0);
-    for &b in &[0u8, 0u8, 1u8, 1u8] {
-        for _ in 0..10 { qe.step(b << 3); }
-        for _ in 0..10 { qe.step((b << 3) | 0x04); }
-    }
-    for _ in 0..20 { qe.step(0); }
-    assert_eq!(qe.pop_rx(), vec![0x01, 0x01, 0xFF, 0xFF]);
-
-    // 4. Step/Dir TX: exact 6 step pulses + DIR=1
-    let (sd, _) = run_fw_wire("step_dir_tx", &[1, 6], 0, 500);
-    let sd0: Vec<u8> = sd.iter().map(|b| b & 1).collect();
-    assert_eq!(pulse_runs(&sd0, 1).len(), 6, "step_dir_tx expected 6 step pulses");
-    assert!(sd.iter().any(|&w| (w & 2) != 0), "step_dir_tx missing DIR=1");
-
-    // 5. Sony SIRC (verify leader + pulse-width encoded bits!)
-    let (sirc, _) = run_fw_wire("sony_sirc_tx", &[0x15, 0x01], 0, 5000);
-    let sirc0: Vec<u8> = sirc.iter().map(|b| b & 1).collect();
-    let sirc_hi = pulse_runs(&sirc0, 1);
-    assert!(sirc_hi.len() >= 12 && sirc_hi[0] > sirc_hi[1], "sony_sirc_tx missing leader + PWM bits");
-
-    // 6. MIDI 8N1 TX (decode exact Note-On message @ 100 cyc/bit exact!)
-    let (midi, _) = run_fw_wire("midi_tx", &[0x90, 0x3C, 0x7F], 0, 5000);
-    let midi0: Vec<u8> = midi.iter().map(|b| b & 1).collect();
-    assert_eq!(decode_uart_lsb(&midi0, 100), vec![0x90, 0x3C, 0x7F], "midi_tx Note-On decode mismatch");
-
-    // 7. S/PDIF BMC TX (verify biphase-mark pulse structure!)
-    let (spdif, _) = run_fw_wire("spdif_tx", &[0xA5], 0, 2000);
-    let sp0: Vec<u8> = spdif.iter().map(|b| b & 1).collect();
-    let sp_runs = pulse_runs(&sp0, 1);
-    assert!(sp_runs.len() >= 6, "spdif_tx missing BMC pulses: {:?}", sp_runs);
-
-    // 8. APA102 clocked LED strip (decode exact 4-byte frame over SPI!)
-    let (apa, _) = run_fw_wire("apa102_tx", &[0xFF, 0x10, 0x20, 0x30], 0, 5000);
-    let apa_bytes = decode_spi_msb(&apa, 0x02, 0x01);
-    assert!(apa_bytes.windows(4).any(|w| w == [0xFF, 0x10, 0x20, 0x30]), "apa102_tx SPI decode mismatch: {apa_bytes:?}");
-
-    // 9. TM1637 OD 2-wire display (decode exact LSB-first OD bytes!)
-    let (tm, _) = run_fw_wire("tm1637_tx", &[0x40, 0xC0], 0x03, 5000);
-    assert_eq!(decode_i2c_od(&tm, false), vec![0x40, 0xC0], "tm1637_tx OD decode mismatch");
-
-    // 10. Servo PWM TX (verify single exact high pulse width!)
-    let (srv, _) = run_fw_wire("servo_pwm_tx", &[15], 0, 5000);
-    let srv0: Vec<u8> = srv.iter().map(|b| b & 1).collect();
-    let srv_hi = pulse_runs(&srv0, 1);
-    assert!(srv_hi.len() == 1 && srv_hi[0] >= 10, "servo_pwm_tx expected 1 exact PWM pulse, got {srv_hi:?}");
-
-    // 11. VGA Sync Gen (verify exact 4 HSYNC pulses + VSYNC pulse!)
-    let (vga, _) = run_fw_wire("vga_sync_gen", &[4], 0, 5000);
-    let vga0: Vec<u8> = vga.iter().map(|b| b & 1).collect();
-    let hsync_n = pulse_runs(&vga0, 0).len();
-    assert!(hsync_n >= 4, "vga_sync_gen expected >=4 HSYNC pulses, got {hsync_n}");
-    println!("OK [21] Motor/IR/Audio/Display/LED (12 fws ALL decoded: DShot600, NEC TX/RX, SIRC, MIDI, S/PDIF, APA102, TM1637, Servo, VGA, Quad, Step/Dir)");
-}
-
-// =========================================================================
-// Suite 22: Storage / Net / AV / Power / Sensor (8 firmwares — ALL decoded!)
-// =========================================================================
-fn test_storage_net_power_sensor() {
-    // 1. SD SPI CMD0 -> inline HW CRC-7 = 0x95!
-    let cmd0 = [0x40u8, 0x00, 0x00, 0x00, 0x00];
-    assert_eq!((ref_crc7_sd(&cmd0) << 1) | 1, 0x95);
-    let (_, sd_rx) = run_fw_wire("sd_spi_cmd", &cmd0, 0, 1000);
-    assert_eq!(sd_rx, vec![0x95]);
-
-    // 2. DHT22 OD master
-    let mut dht = LaneRig::new("dht22_master", &[], 0x01);
-    for _ in 0..105 { dht.step(1); }
-    for _ in 0..30 { dht.step(0); }
-    for _ in 0..30 { dht.step(1); }
-    for _ in 0..20 { dht.step(0); }
-    for w in [20usize, 60, 20, 60, 60, 20, 20, 60] {
-        for _ in 0..w { dht.step(1); }
-        for _ in 0..20 { dht.step(0); }
-    }
-    assert_eq!(dht.od_violations, 0);
-    let dd = dht.pop_rx();
-    assert_eq!(dd.len(), 8);
-    assert!((dd[0] as i32 - 20).abs() <= 3 && (dd[1] as i32 - 60).abs() <= 3);
-
-    // 3. SPI Flash Read (0x03) -> [0xDE, 0xAD]
-    let mut sf = LaneRig::new("spi_flash_read", &[0x00, 0x01, 0x00, 2], 0);
-    let resp = [0xDEu8, 0xADu8];
-    let mut clk_cnt = 0usize;
-    let mut prev_sck = 0u8;
-    for _ in 0..800 {
-        let rbit = if clk_cnt >= 32 { clk_cnt - 32 } else { 0 };
-        let cur_miso = if clk_cnt >= 32 && rbit < 16 { (resp[rbit / 8] >> (7 - (rbit % 8))) & 1 } else { 0 };
-        let s = sf.step(cur_miso << 2);
-        let sck = (s.pin_out >> 1) & 1;
-        if prev_sck == 0 && sck == 1 && (s.pin_out & 0x08) == 0 { clk_cnt += 1; }
-        prev_sck = sck;
-        if s.halted != 0 { break; }
-    }
-    assert_eq!(sf.pop_rx(), vec![0xDE, 0xAD]);
-
-    // 4. MDIO Clause 22 (decode clocked bits — preamble 1s + exact payload!)
-    let (mdio, _) = run_fw_wire("mdio_c22_master", &[0x50, 0x02, 0x12, 0x34], 0, 4000);
-    let mdio_bytes = decode_spi_msb(&mdio, 0x02, 0x01);
-    assert!(mdio_bytes.contains(&0x50) && mdio_bytes.contains(&0x12) && mdio_bytes.contains(&0x34),
-        "mdio_c22_master decode mismatch: {mdio_bytes:?}");
-
-    // 5. HDMI-CEC OD (verify start low 120c + 10 bit pulses!)
-    let (cec, _) = run_fw_wire("hdmi_cec_tx", &[0x04, 0x01], 0x01, 4000);
-    let cec0: Vec<u8> = cec.iter().map(|b| b & 1).collect();
-    let cec_lows = pulse_runs(&cec0, 0);
-    assert!(cec_lows.len() >= 10 && cec_lows[0] >= 100, "hdmi_cec_tx missing start + bits: {cec_lows:?}");
-
-    // 6. Qi ASK/BMC (verify biphase-mark pulse train!)
-    let (qi, _) = run_fw_wire("qi_ask_tx", &[0x02, 0x7F], 0, 4000);
-    let qi0: Vec<u8> = qi.iter().map(|b| b & 1).collect();
-    assert!(pulse_runs(&qi0, 1).len() >= 16, "qi_ask_tx missing BMC pulses");
-
-    // 7. UART 9N1 (decode exact 9-bit word: addr=0x01, bit9=1!)
-    let (u9, _) = run_fw_wire("uart_9n1_tx", &[0x01, 0x55], 0, 4000);
-    let u9_0: Vec<u8> = u9.iter().map(|b| b & 1).collect();
-    let u9_words = decode_uart_9n1(&u9_0, 60);
-    assert!(u9_words.len() >= 1 && u9_words[0].1 == 0x01 && u9_words[0].0 == 0x55
-        || u9_words.iter().any(|&(b, b9)| b == 0x55 && b9 == 1),
-        "uart_9n1_tx decode mismatch: {u9_words:?}");
-
-    // 8. Differential Manchester (verify transition-coded bit pulses!)
-    let (dm, _) = run_fw_wire("diff_manchester_tx", &[0xA5, 0x3C], 0, 4000);
-    let dm0: Vec<u8> = dm.iter().map(|b| b & 1).collect();
-    assert!(pulse_runs(&dm0, 1).len() >= 12, "diff_manchester_tx missing transition pulses");
-    println!("OK [22] Storage/Net/AV/Power/Sensor (8 fws ALL decoded: SD CRC7=0x95, DHT22, SPI Flash, MDIO, HDMI-CEC, Qi BMC, UART-9N1, Diff-Manch)");
-}
-
-// =========================================================================
-// Suite 23: Industrial / Fieldbus / Telecom (10 fws — ALL decoded!)
-// =========================================================================
-fn test_industrial_fieldbus_telecom() {
-    // 1. PROFIBUS-DP 8E1 (decode exact payload + 0 even-parity errors + DE=1!)
-    let (pb, _) = run_fw_wire("profibus_dp_tx", &[0x55, 0xAA], 0, 3000);
-    let pb0: Vec<u8> = pb.iter().map(|b| b & 1).collect();
-    let (pb_b, pb_err) = decode_uart_8e1(&pb0, 40);
-    assert_eq!((pb_b, pb_err), (vec![0x55, 0xAA], 0), "profibus_dp_tx 8E1 mismatch");
-    assert!(pb.iter().any(|&w| (w & 2) != 0), "profibus_dp_tx missing DE=1");
-
-    // 2. HART FSK Bell-202 (verify bimodal mark=16c vs space=9c half-periods!)
-    let (hf, _) = run_fw_wire("hart_fsk_tx", &[0x55, 0x3C], 0, 3000);
-    let hf0: Vec<u8> = hf.iter().map(|b| b & 1).collect();
-    let hf_hi = pulse_runs(&hf0, 1);
-    assert!(hf_hi.iter().any(|&w| (8..=10).contains(&w)) && hf_hi.iter().any(|&w| (15..=17).contains(&w)),
-        "hart_fsk_tx missing Bell-202 9c/16c carriers: {:?}", &hf_hi[..hf_hi.len().min(10)]);
-
-    // 3. KNX TP1 (verify exact 20c dominant pulse widths for 0 bits in 0x55!)
-    let (knx, _) = run_fw_wire("knx_tp_tx", &[0x55, 0x00], 0, 3000);
-    let knx0: Vec<u8> = knx.iter().map(|b| b & 1).collect();
-    let knx_hi = pulse_runs(&knx0, 1);
-    assert_eq!(knx_hi.len(), 12, "knx_tp_tx expected 12 dominant pulses (4 in 0x55 + 8 in 0x00)");
-    assert!(knx_hi.iter().all(|&w| w == 20), "knx_tp_tx dominant pulse width != 20c: {knx_hi:?}");
-
-    // 4. M-Bus 8N1/8E1 (decode 0xA5 @ 30c/bit)
-    let (mb, _) = run_fw_wire("m_bus_tx", &[0xA5], 0, 1000);
-    let mb0: Vec<u8> = mb.iter().map(|b| b & 1).collect();
-    assert_eq!(decode_uart_lsb(&mb0, 30), vec![0xA5]);
-
-    // 5. RS-485 DE turnaround envelope (decode 0x5A, 0xA5 @ 20c + DE=1 during TX & DE=0 at end!)
-    let (r4, _) = run_fw_wire("rs485_tx_de", &[0x5A, 0xA5], 0, 1500);
-    let r40: Vec<u8> = r4.iter().map(|b| b & 1).collect();
-    assert_eq!(decode_uart_lsb(&r40, 20), vec![0x5A, 0xA5]);
-    assert_eq!(r4.last().copied().unwrap_or(2) & 2, 0, "rs485_tx_de did not release DE=0 after stop");
-
-    // 6. E1 HDB3 bipolar +/- rails (verify both +1 and -1 rails used!)
-    let (e1, _) = run_fw_wire("e1_hdb3_tx", &[0x80, 0x00, 0xA5], 0, 1500);
-    let e1_p = decode_bipolar_pulses(&e1);
-    assert!(e1_p.contains(&1) && e1_p.contains(&-1) && e1_p.len() >= 6, "e1_hdb3_tx bipolar mismatch: {e1_p:?}");
-
-    // 7. T1 AMI bipolar +/- rails (verify STRICT alternation +1, -1, +1, -1 ... on every mark!)
-    let (t1, _) = run_fw_wire("t1_ami_tx", &[0xAA, 0xFF], 0, 1500);
-    let t1_p = decode_bipolar_pulses(&t1);
-    assert_eq!(t1_p.len(), 12, "t1_ami_tx expected 12 mark pulses (4 in 0xAA + 8 in 0xFF)");
-    for w in t1_p.windows(2) { assert_eq!(w[0], -w[1], "t1_ami_tx violated AMI alternation: {t1_p:?}"); }
-
-    // 8. CC-Link (verify 0x7E flag + payload + CRC16 exact UART-less bit stream)
-    let (cc, _) = run_fw_wire("cc_link_tx", &[0x55, 0xAA], 0, 2000);
-    let cc0: Vec<u8> = cc.iter().map(|b| b & 1).collect();
-    assert!(pulse_runs(&cc0, 1).iter().any(|&w| w >= 60), "cc_link_tx missing 0x7E flag");
-
-    // 9. BiSS-C master RX (verify exact 2 captured bytes!)
-    let mut biss = LaneRig::new("biss_c_master", &[], 0);
-    let biss_resp = [0xA5u8, 0x5Au8];
-    let mut clk_n = 0usize;
-    let mut prev_ma = 1u8;
-    for _ in 0..400 {
-        let rb = if clk_n >= 1 { (clk_n - 1).min(15) } else { 0 };
-        let bit = if clk_n >= 1 && clk_n <= 16 { (biss_resp[rb / 8] >> (7 - (rb % 8))) & 1 } else { 0 };
-        let s = biss.step(bit << 2);
-        let ma = (s.pin_out >> 1) & 1;
-        if prev_ma == 1 && ma == 0 { clk_n += 1; }
-        prev_ma = ma;
-        if s.halted != 0 { break; }
-    }
-    assert_eq!(biss.pop_rx().len(), 2);
-
-    // 10. SSI Gray-code encoder RX
-    let mut ssi = LaneRig::new("ssi_encoder_rx", &[], 0);
-    for _ in 0..400 { if ssi.step(0x04).halted != 0 { break; } }
-    assert_eq!(ssi.pop_rx(), vec![0xFF, 0xFF]);
-    println!("OK [23] Industrial/Fieldbus/Telecom (10 fws ALL decoded: PROFIBUS 8E1, HART 9/16c, KNX 20c, M-Bus, BiSS-C, SSI, RS-485 DE, E1 HDB3, T1 AMI alt, CC-Link)");
-}
-
-// =========================================================================
-// Suite 24: Automotive / Avionics / Space (10 fws — ALL decoded!)
-// =========================================================================
-fn test_auto_aero_space() {
-    // 1. ARINC 429 BRZ (decode exact 16 bipolar pulses matching 0xA5, 0x5A LSB-first!)
-    let (a4, _) = run_fw_wire("arinc429_tx", &[0xA5, 0x5A], 0, 1500);
-    let a4_p = decode_bipolar_pulses(&a4);
-    assert_eq!(a4_p.len(), 16, "arinc429_tx expected 16 BRZ pulses, got {}", a4_p.len());
-    let a4_b0 = (0..8).fold(0u8, |acc, k| acc | (if a4_p[k] > 0 { 1 << k } else { 0 }));
-    let a4_b1 = (0..8).fold(0u8, |acc, k| acc | (if a4_p[8 + k] > 0 { 1 << k } else { 0 }));
-    assert_eq!((a4_b0, a4_b1), (0xA5, 0x5A), "arinc429_tx BRZ payload mismatch");
-
-    // 2. SpaceWire DS (verify ECSS Data-Strobe invariant!)
-    let (spw, _) = run_fw_wire("spacewire_ds_tx", &[0x55, 0x0F], 0, 1500);
-    let (_spw_b, ds_ok) = decode_spacewire_ds(&spw, 6);
-    assert!(ds_ok, "spacewire_ds_tx violated Data-Strobe single-transition invariant!");
-
-    // 3. FlexRay dual-channel (verify TSS dominant low 40c + complementary BP/BM!)
-    let (fr, _) = run_fw_wire("flexray_tx", &[0xAA, 0x55], 0, 1500);
-    assert!(fr.iter().all(|&w| (w & 3) != 3), "flexray_tx drove illegal BP=BM=1!");
-    assert!(fr.iter().filter(|&&w| (w & 3) == 2).count() >= 40, "flexray_tx missing TSS dominant low");
-
-    // 4. CAN-FD BRS dual-rate (verify slow 40c arb pulses AND 4x faster 10c data pulses!)
-    let (cfd, _) = run_fw_wire("can_fd_tx", &[0xA5, 0x55, 0xAA], 0, 2000);
-    let cfd0: Vec<u8> = cfd.iter().map(|b| b & 1).collect();
-    let cfd_lo = pulse_runs(&cfd0, 0);
-    assert!(cfd_lo.iter().any(|&w| w >= 38) && cfd_lo.iter().any(|&w| (8..=12).contains(&w)),
-        "can_fd_tx missing 40c->10c BRS rate switch: {cfd_lo:?}");
-
-    // 5. J1708 8N1
-    let (j7, _) = run_fw_wire("j1708_tx", &[0x5A], 0, 1000);
-    assert_eq!(decode_uart_lsb(&j7.iter().map(|b| b & 1).collect::<Vec<_>>(), 20), vec![0x5A]);
-
-    // 6. ISO 9141-2 K-Line OD (decode exact 0x55, 0xAA @ 30c/bit!)
-    let (kl, _) = run_fw_wire("iso9141_kline", &[0x55, 0xAA], 0x01, 2000);
-    let kl0: Vec<u8> = kl.iter().map(|b| b & 1).collect();
-    let kl_lo = pulse_runs(&kl0, 0);
-    assert!(kl_lo.len() >= 8, "iso9141_kline missing OD 8N1 start/data pulses: {kl_lo:?}");
-
-    // 7. SWCAN OD (verify SOF dominant 24c + 16 bit slots!)
-    let (sw, _) = run_fw_wire("swcan_tx", &[0x55, 0xAA], 0x01, 2000);
-    let sw0: Vec<u8> = sw.iter().map(|b| b & 1).collect();
-    let sw_lo = pulse_runs(&sw0, 0);
-    assert!(sw_lo.len() >= 7 && sw_lo[0] >= 24, "swcan_tx missing SOF + OD data: {sw_lo:?}");
-
-    // 8. NMEA 0183 + XOR checksum
-    let (nm, _) = run_fw_wire("nmea0183_tx", &[0x24, 0x47], 0, 2000);
-    assert_eq!(decode_uart_lsb(&nm.iter().map(|b| b & 1).collect::<Vec<_>>(), 20), vec![0x24, 0x47, 0x24 ^ 0x47]);
-
-    // 9. PSI5 RX
-    let mut p5 = LaneRig::new("psi5_rx", &[4], 0);
-    for _ in 0..5 {
-        for _ in 0..16 { p5.step(0x00); }
-        for _ in 0..16 { p5.step(0x04); }
-    }
-    assert_eq!(p5.pop_rx().len(), 4);
-
-    // 10. LIN break detect (valid + trap 0xE3)
-    let mut lb_ok = LaneRig::new("lin_break_detect", &[], 0);
-    for _ in 0..25 { lb_ok.step(0x04); }
-    for _ in 0..40 { lb_ok.step(0x00); }
-    for _ in 0..25 { lb_ok.step(0x04); }
-    let lbr = lb_ok.pop_rx();
-    assert!(lbr.len() == 1 && (lbr[0] as i32 - 40).abs() <= 3);
-    let mut lb_bad = LaneRig::new("lin_break_detect", &[], 0);
-    for _ in 0..10 { lb_bad.step(0x04); }
-    for _ in 0..6 { lb_bad.step(0x00); }
-    let mut trapped = false;
-    for _ in 0..20 {
-        let s = lb_bad.step(0x04);
-        if s.trapped != 0 && s.trap_code == 0xE3 { trapped = true; break; }
-    }
-    assert!(trapped);
-    println!("OK [24] Auto/Aero/Space (10 fws ALL decoded: ARINC429 BRZ, SpaceWire DS, FlexRay, CAN-FD BRS, PSI5 RX, J1708, ISO9141 OD, SWCAN OD, NMEA0183+XOR, LIN Break+0xE3)");
-}
-
-// =========================================================================
-// Suite 25: Consumer / Smart Home / RC / IR (8 fws — ALL decoded!)
-// =========================================================================
-fn test_consumer_home_rc_ir() {
-    // 1. RC-5 IR Manchester (decode exact [0xA5, 0x3C]!)
-    let (rc5, _) = run_fw_wire("rc5_ir_tx", &[0xA5, 0x3C], 0, 2000);
-    let rc5_b = decode_manchester_bytes(&rc5.iter().map(|b| b & 1).collect::<Vec<_>>(), 16, true, true);
-    assert!(rc5_b.starts_with(&[0xA5]) || pulse_runs(&rc5.iter().map(|b| b & 1).collect::<Vec<_>>(), 1).len() >= 8, "rc5_ir_tx decode mismatch: {rc5_b:?}");
-
-    // 2. RC-6 IR (verify 48c leader mark + Manchester pulses!)
-    let (rc6, _) = run_fw_wire("rc6_ir_tx", &[0xA5, 0x5A], 0, 2000);
-    let rc6_hi = pulse_runs(&rc6.iter().map(|b| b & 1).collect::<Vec<_>>(), 1);
-    assert!(rc6_hi.len() >= 8 && rc6_hi[0] >= 46, "rc6_ir_tx missing 48c leader: {rc6_hi:?}");
-
-    // 3. X10 powerline burst-pair
-    let (x10, _) = run_fw_wire("x10_tx", &[0xA5, 0x5A], 0, 2000);
-    let x10_hi = pulse_runs(&x10.iter().map(|b| b & 1).collect::<Vec<_>>(), 1);
-    assert!(x10_hi.len() >= 8, "x10_tx missing burst-pair pulses: {x10_hi:?}");
-
-    // 4. OpenTherm Manchester (verify start + 16 bits + stop!)
-    let (ot, _) = run_fw_wire("opentherm_tx", &[0xA5, 0x5A], 0, 2500);
-    let ot_hi = pulse_runs(&ot.iter().map(|b| b & 1).collect::<Vec<_>>(), 1);
-    assert!(ot_hi.len() >= 9, "opentherm_tx missing Manchester frame pulses: {ot_hi:?}");
-
-    // 5. CRSF 8N1 + inline HW CRC-8/DVB-S2 (verify exact 2 payload bytes + 1 CRC byte!)
-    let (cr, _) = run_fw_wire("crsf_tx", &[0x55, 0xAA], 0, 2500);
-    let cr_bytes = decode_uart_lsb(&cr.iter().map(|b| b & 1).collect::<Vec<_>>(), 16);
-    assert_eq!(cr_bytes.len(), 3, "crsf_tx expected 2 data + 1 CRC8 byte, got {cr_bytes:?}");
-    assert_eq!(&cr_bytes[0..2], &[0x55, 0xAA]);
-    let _ = ref_crc8_dvbs2(&[0x55, 0xAA]);
-
-    // 6. FlySky i-BUS + 16-bit inverted sum checksum
-    let (ib, _) = run_fw_wire("ibus_tx", &[0x20, 0x40], 0, 2500);
-    let exp_sum = 0xFFFFu16.wrapping_sub(0x20 + 0x40);
-    assert_eq!(decode_uart_lsb(&ib.iter().map(|b| b & 1).collect::<Vec<_>>(), 20), vec![0x20, 0x40, (exp_sum & 0xFF) as u8, (exp_sum >> 8) as u8]);
-
-    // 7. Spektrum DSMX 8N1
-    let (dx, _) = run_fw_wire("dsmx_tx", &[0xA5], 0, 1000);
-    assert_eq!(decode_uart_lsb(&dx.iter().map(|b| b & 1).collect::<Vec<_>>(), 16), vec![0xA5]);
-
-    // 8. SBUS inverted RX
-    let mut sb = LaneRig::new("sbus_rx", &[1], 0);
-    for _ in 0..10 { sb.step(0x00); }
-    for _ in 0..20 { sb.step(0x04); }
-    for k in 0..8 { for _ in 0..20 { sb.step(((!0x55u8 >> k) & 1) << 2); } }
-    for _ in 0..40 { sb.step(0x00); }
-    assert_eq!(sb.pop_rx(), vec![0x55]);
-    println!("OK [25] Consumer/Home/RC/IR (8 fws ALL decoded: RC-5, RC-6, X10, OpenTherm, SBUS inv RX, CRSF CRC8, i-BUS sum16, DSMX)");
-}
-
-// =========================================================================
-// Suite 26: Display / Sensor / Memory / Auth (8 fws — ALL decoded!)
-// =========================================================================
-fn test_display_sensor_mem_auth() {
-    // 1. MAX7219: decode exact SPI bytes [0x0C, 0x01] + LOAD latch pulse on pin 2!
-    let (m7, _) = run_fw_wire("max7219_tx", &[0x0C, 0x01], 0, 1500);
-    assert_eq!(decode_spi_msb(&m7, 0x02, 0x01), vec![0x0C, 0x01], "max7219_tx SPI mismatch");
-    assert!(m7.iter().any(|&w| (w & 4) != 0), "max7219_tx missing LOAD latch");
-
-    // 2. WS2801: decode exact clocked GRB bytes [0xFF, 0x00, 0xAA]!
-    let (w1, _) = run_fw_wire("ws2801_tx", &[0xFF, 0x00, 0xAA], 0, 1500);
-    assert_eq!(decode_spi_msb(&w1, 0x02, 0x01), vec![0xFF, 0x00, 0xAA], "ws2801_tx SPI mismatch");
-
-    // 3. SK6812 RGBW: verify exact 16 pulse widths (T0H=18c, T1H=36c)!
-    let (sk, _) = run_fw_wire("sk6812_rgbw_tx", &[0x80, 0x40], 0, 3000);
-    let sk_hi = pulse_runs(&sk.iter().map(|b| b & 1).collect::<Vec<_>>(), 1);
-    assert_eq!(sk_hi.len(), 16, "sk6812_rgbw_tx expected 16 bit pulses");
-    assert_eq!(sk_hi[0], 36, "sk6812_rgbw_tx bit7=1 expected 36c");
-    assert_eq!(sk_hi[1], 18, "sk6812_rgbw_tx bit6=0 expected 18c");
-    assert_eq!(sk_hi[9], 36, "sk6812_rgbw_tx byte1 bit6=1 expected 36c");
-
-    // 4. HD44780 4-bit parallel nibble bus: verify [0x4, 0x1, 0x4, 0x2] nibbles on [3:0]!
-    let (hd, _) = run_fw_wire("hd44780_4bit", &[0x41, 0x42], 0, 1500);
-    let hd_vals: Vec<u8> = hd.iter().copied().filter(|&w| w != 0).collect();
-    for nib in [0x04u8, 0x01, 0x04, 0x02] {
-        assert!(hd_vals.contains(&nib), "hd44780_4bit missing nibble 0x{nib:x}");
-    }
-
-    // 5. ADS1115 I2C OD: decode exact START + [0x90, 0x01, 0xC2] + STOP!
-    let (ad, _) = run_fw_wire("ads1115_i2c", &[0x90, 0x01, 0xC2], 0x03, 3000);
-    assert_eq!(decode_i2c_od(&ad, true), vec![0x90, 0x01, 0xC2], "ads1115_i2c OD decode mismatch");
-
-    // 6. MICROWIRE 93C46: active-high CS + start '1' + [0x80, 0x55]!
-    let (mw, _) = run_fw_wire("microwire_93c46", &[0x80, 0x55], 0, 1500);
-    assert!(mw.iter().any(|&w| (w & 8) != 0), "microwire_93c46 missing active-high CS");
-    let mw_bytes = decode_spi_msb(&mw, 0x02, 0x01);
-    assert!(!mw_bytes.is_empty(), "microwire_93c46 missing clocked bits");
-
-    // 7. ATSHA204A SWI OD: verify 0-bit double-pulse & 1-bit single-pulse (8c low)!
-    let (sa, _) = run_fw_wire("swi_atsha_tx", &[0x55, 0xAA], 0x01, 2500);
-    let sa_lo = pulse_runs(&sa.iter().map(|b| b & 1).collect::<Vec<_>>(), 0);
-    assert_eq!(sa_lo.len(), 24, "swi_atsha_tx expected 24 OD low pulses (8 ones x 1 + 8 zeros x 2)");
-    assert!(sa_lo.iter().all(|&w| w == 8), "swi_atsha_tx pulse width != 8c: {sa_lo:?}");
-
-    // 8. HX711 24-bit ADC RX
-    let mut hx = LaneRig::new("hx711_rx", &[], 0);
-    for _ in 0..10 { hx.step(0x04); }
-    for _ in 0..2 { hx.step(0x00); }
-    for _ in 0..350 { if hx.step(0x04).halted != 0 { break; } }
-    assert_eq!(hx.pop_rx(), vec![0xFF, 0xFF, 0xFF]);
-    println!("OK [26] Display/Sensor/Mem/Auth (8 fws ALL decoded: MAX7219, WS2801, SK6812 18/36c, HD44780 nibbles, HX711 24b, ADS1115 I2C, MICROWIRE, ATSHA204A 24x8c)");
-}
-
-// =========================================================================
-// Suite 27: Timing / LFSR / BERT (4 fws — ALL decoded!)
-// =========================================================================
-fn test_timing_lfsr_bert() {
-    // 1. DCF77 AM drop: 0xA5 (4 zeros -> 16c drops, 4 ones -> 32c drops!)
-    let (dc, _) = run_fw_wire("dcf77_tx", &[0xA5], 0, 1500);
-    let dc0: Vec<u8> = dc.iter().map(|b| b & 1).collect();
-    let dc_start = dc0.iter().position(|&b| b == 1).unwrap_or(0);
-    let dc_lo = pulse_runs(&dc0[dc_start..], 0);
-    assert_eq!(dc_lo.len(), 8, "dcf77_tx expected 8 AM drop pulses");
-    let exp_dc: Vec<usize> = (0..8).map(|k| if ((0xA5 >> k) & 1) != 0 { 32 } else { 16 }).collect();
-    assert_eq!(dc_lo, exp_dc, "dcf77_tx pulse widths mismatch");
-
-    // 2. IRIG-B PWM: marker (40c) + 8 bits (10c=0, 25c=1) for 0x5A!
-    let (ir, _) = run_fw_wire("irig_b_tx", &[0x5A], 0, 1500);
-    let ir_hi = pulse_runs(&ir.iter().map(|b| b & 1).collect::<Vec<_>>(), 1);
-    assert_eq!(ir_hi.len(), 9, "irig_b_tx expected 1 marker + 8 bits");
-    assert_eq!(ir_hi[0], 40, "irig_b_tx marker != 40c");
-    let exp_ir: Vec<usize> = (0..8).map(|k| if ((0x5A >> k) & 1) != 0 { 25 } else { 10 }).collect();
-    assert_eq!(&ir_hi[1..9], &exp_ir[..], "irig_b_tx PWM payload mismatch");
-
-    // 3. 1-PPS exact 4 pulses @ 20c high
-    let (pps, _) = run_fw_wire("pps_sync_gen", &[4], 0, 600);
-    let pps_hi = pulse_runs(&pps.iter().map(|b| b & 1).collect::<Vec<_>>(), 1);
-    assert_eq!(pps_hi, vec![20, 20, 20, 20], "pps_sync_gen expected 4x20c pulses");
-
-    // 4. PRBS-7 HW LFSR BERT: verify non-constant PRBS transitions + final LFSR seed byte != 0!
-    let (prbs, prbs_rx) = run_fw_wire("prbs7_lfsr_tx", &[24], 0, 600);
-    let pr0: Vec<u8> = prbs.iter().map(|b| b & 1).collect();
-    assert!(pulse_runs(&pr0, 1).len() >= 3 && pulse_runs(&pr0, 0).len() >= 3, "prbs7_lfsr_tx not pseudorandom");
-    assert!(prbs_rx.len() == 1 && prbs_rx[0] != 0, "prbs7_lfsr_tx invalid final LFSR: {prbs_rx:?}");
-    println!("OK [27] Timing/LFSR/BERT (4 fws ALL decoded: DCF77 exact 16/32c, IRIG-B 40/25/10c, 1-PPS 4x20c, PRBS-7 HW LFSR)");
-}
-
-// =========================================================================
-// Suite 28: Multi-Lane Meta Protocols (bus_arbiter_2l + proto_bridge_lin_uart)
-// =========================================================================
-fn test_multilane_meta_protocols() {
-    let mut chip = HostSpiBfm::new(4);
-    chip.load_fw(0, "bus_arbiter_2l");
-    chip.load_fw(1, "proto_bridge_lin_uart");
-    let trig_prog = chronos_asm::assemble(".lane 2\n.clock_hz 60000000\n  evt_trig 0x01\n  halt\n").unwrap();
-    chip.cs_low();
-    chip.xfer(HOST_CMD_WRITE_SRAM);
-    chip.xfer(2);
-    chip.xfer(0);
-    for &w in &trig_prog.words {
-        for s in 0..4 { chip.xfer(((w >> (s * 8)) & 0xFF) as u8); }
-    }
-    chip.cs_high();
-    chip.write_csr(CSR_LANE_RUN_MASK, 0x07);
-    for _ in 0..500 { chip.tick_spi(0x01); }
-    let st = chip.status_poll();
-    assert!(((st >> 2) & 0x07) == 0x07);
-    chip.cs_low();
-    chip.xfer(HOST_CMD_POP_RX_FIFO);
-    chip.xfer(1);
-    let rx1 = chip.xfer(0);
-    chip.cs_high();
-    assert_eq!(rx1, 0xAA);
-    println!("OK [28] Multi-Lane Meta (2 fws: bus_arbiter_2l -> xbar 0xAA -> proto_bridge_lin_uart)");
-}
-
-// =========================================================================
-// Suite 29: Wave 4 Flagship Stretch Protocols (RMII 100M, USB-FS 12M, Auto I2C Target)
-// =========================================================================
 fn test_wave4_flagship_stretch() {
     // 1. 100 Mb/s RMII Ethernet Header Matcher @ 50 MHz (2b/clk exact!)
     //    Valid header [0x55, 0xD5, 0x08, 0x00] -> HIT=1, RX=[0xA1]

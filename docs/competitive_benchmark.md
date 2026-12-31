@@ -27,7 +27,7 @@ From *"How will entries be judged?"* in the official blog post (Ben Devlin & Ani
 
 | Entry | ★ | Lang / Flow | CI `gds` | Architecture / Core Idea | Key Competitive Differentiator |
 |---|---:|---|---|---|---|
-| **Chronos-5** *(this repo)* | — | SV + Rust SSOT + Lean 4.38 | **✅ `gds`/`gl_test`/`precheck`** | **5× 32-bit zero-bubble direct-SRAM lanes** (`5× 256×32`, 40 Kbit), LUT16 + RLC + 1..32b CRC + NCO + crossbar | **108 fws (85 post-freeze, 0 edge-only!)**, **`333` dual-kernel Lean thms**, **`41/41` SBY tasks**, **3-corner `ps`-exact pin skew**, **RMII 100M / USB-FS 12M / Auto I²C**, **Atlas**, **2,500/2,500 fault stress**, **64/64 blind synth**, **63/63 mutants**, **drand #6773764**, **0c hot-swap**, silicon-verified SDKs, live `/playground/` |
+| **Chronos-5.1** *(this repo)* | — | SV + Rust SSOT + Lean 4.38 | **✅ Precheck / DRC / Ant / LVS** | **5× 32-bit zero-bubble direct-SRAM lanes** (`5× 256×32`, 40 Kbit, **`FIFO_DEPTH=16`**, **2-FF CDC**, **MSB+reflected CRC**), **`57.59/94.28/147.03 MHz`** | **108 fws (29/29 semantic, 0 edge-only)**, **6/6 interop**, **359 dual-kernel Lean thms**, **41/41 SBY**, **427,008-check Atlas**, **2,500/2,500 fault stress**, **64/64 noisy single-burst synth**, **103/103 mutants**, **drand #6776025 (16 novel)**, **0c hot-swap**, **real Rust WASM playground**, **3-corner `ps` skew**, **ECP5 Yosys synth** *(no physical FPGA bench yet)* |
 | **`josusanmartin/wirelingo`** | 45 | Verilog + OCaml + Lean 4 | ✅ | 3× 32-bit timing cores + `3× 256×32` SRAM | **#1 public leader:** 96 firmwares, browser **Signal Lab + 3D Die**, live single-core hot-swap (0 ps I²C / ≤100 ps UART), capture→synth Core 1, `wlcc` Lean 4 certs, 288 Lean theorems, 35 SBY, Hardcaml twin |
 | **`kdp1965/ihp-um-janestreet-prism`** | 9 | Verilog | ✅ | PRISM state-table engine + **TinyQV RISC-V** on 8×4 | Verilog FSM → table bitstream (UART, SPI, I²C, CAN, 10BASE-T, USB host/device, SpaceWire, floppy, VGA); author wrote the official IHP SRAM walkthrough |
 | **`AKLN0401/Nuntius`** | 8 | Verilog/Py | ✅ | 2× 60 MHz cycle-exact engines + SRAM | 50 protocol families, **drand-beacon post-freeze blind test** (Qi, HDMI-CEC, SD), Linux USB enum + OpenOCD JTAG, Metal2 cat artwork ("Sprint"), 3D web model |
@@ -66,13 +66,7 @@ The top 4 designs to beat on judging criteria are **`wirelingo`**, **`Vernier`**
 3. **Proven Silicon-Level Hot-Swap & Safety:** Zero-cycle-jitter live single-lane hot-swap (`822/603/1004` edges, `0` cycle error) and fail-safe trap Hi-Z disengage are **verified directly on the frozen post-P&R gate-level netlist**.
 4. **Feedback-Loop Engineering:** `108×` faster warm verification (`1.06 s` across all 15 gates, `39.11 s` cold) and `2.58s–8.11s` incremental OpenROAD checkpoints allow aggressive Wave 2 firmware & proof iteration with zero silicon risk.
 
-### Elon's 5-Step Focus — Wave 2 & Wave 4 Differentiators *(ALL COMPLETED in `phase6–phase8`)*
-- **Wave 4 Closed Every Remaining Gap vs. `wirelingo`, `Vernier`, `MarcosAsh`, and `Splice`:**
-  1. **Zero Shallow Checks:** Eliminated all 34 `check_tx_fw` edge-count-only checks in `chronos_compliance.rs` (`grep -c check_tx_fw == 0`) — every single one of the **108 firmwares** now passes an independent bit-accurate decoder (`29/29` suites in `0.117 s`).
-  2. **Flagship Stretch Protocols (`+3` on Frozen Silicon):** Added `rmii_100m_rx_match` (100 Mb/s @ 50 MHz, closes SS 125 °C!), `usb_fs_12m_tx` (12 Mb/s @ 48 MHz, 4c/bit NRZI + 8c SE0 EOP), and `i2c_auto_target` (host-disconnected OD I²C target replying `0x7A`).
-  3. **Formal Depth Past `wirelingo`:** **`333` dual-kernel audited Lean 4.38 theorems** (vs `288`) + **`41/41` passing SBY tasks** (vs `35`), zero edits to `src/`.
-  4. **3-Corner `ps`-Exact Pin Timing & Skew + Honest Proof Boundary:** Extracted all 24 registered outputs across SS/TT/FF in [`docs/physical_limits.md`](physical_limits.md) (`284.2 r / 282.2 f ps` typ skew @ `0.039 pF`, load-invariant to `≤ 0.04 ps`).
-  5. **Live Browser Playground Alongside 3D GDS Viewer:** `.github/workflows/site.yaml` serves both `/` (3D GDS) and `/playground/` (108 FWs + real JS interpreter + 3-corner skew).
+### Elon's 5-Step Focus — High-ROI Wave 2 Backlog *(ALL 4 items COMPLETED in `phase6-moonshots-v1`)*
 **DO NOT spend cycles on (low judging ROI / already frozen):**
 - Re-splitting/re-hardening `src/` or chasing hierarchical P&R (already proven `Metal3`-limited at 59 tracks vs 350 buses; `phase5-gds-signoff-v1` is locked!).
 - Decorative metal-layer cat artwork (cosmetic, zero flexibility/verification score).

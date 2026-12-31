@@ -14,7 +14,7 @@ use isa_spec::*;
 use std::collections::VecDeque;
 
 pub const SRAM_DEPTH: usize = 256;
-pub const FIFO_DEPTH: usize = 8;
+pub const FIFO_DEPTH: usize = 16;
 
 /// Bit-exact cycle observation struct for Verilator Rust-FFI lockstep comparison.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -225,14 +225,17 @@ impl Lane {
     pub fn crc_step_bit(&mut self, in_bit: u8) {
         let w = (self.crc_width_m1 & 31) as u32 + 1;
         let mask = if w == 32 { u32::MAX } else { (1u32 << w) - 1 };
-        let msb = ((self.lfsr >> (w - 1)) & 1) as u8;
-        let fb = msb ^ (in_bit & 1);
-        let shifted = (self.lfsr << 1) & mask;
-        self.lfsr = if fb != 0 {
-            shifted ^ (self.crc_poly & mask)
+        let poly_m = self.crc_poly & mask;
+        if self.crc_reflect {
+            let fb = ((self.lfsr & 1) as u8) ^ (in_bit & 1);
+            let shifted = (self.lfsr & mask) >> 1;
+            self.lfsr = if fb != 0 { shifted ^ poly_m } else { shifted };
         } else {
-            shifted
-        };
+            let msb = ((self.lfsr >> (w - 1)) & 1) as u8;
+            let fb = msb ^ (in_bit & 1);
+            let shifted = (self.lfsr << 1) & mask;
+            self.lfsr = if fb != 0 { shifted ^ poly_m } else { shifted };
+        }
     }
 
     #[inline]

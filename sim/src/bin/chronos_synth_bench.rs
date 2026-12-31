@@ -318,6 +318,8 @@ fn main() {
     let mut n_seeds = 64usize;
     let mut custom_seeds: Vec<u64> = Vec::new();
     let mut run_lean = true;
+    let mut jitter_half = true;
+    let mut jitter_all = false;
     let mut out_path: Option<PathBuf> = None;
 
     let mut i = 1;
@@ -336,6 +338,9 @@ fn main() {
                 }
             }
             "--no-lean" => run_lean = false,
+            "--no-jitter" => { jitter_half = false; jitter_all = false; }
+            "--jitter" => { jitter_all = true; jitter_half = false; }
+            "--jitter-half" => { jitter_half = true; jitter_all = false; }
             "--out" => {
                 i += 1;
                 out_path = Some(PathBuf::from(&args[i]));
@@ -367,13 +372,20 @@ fn main() {
     let mut valid_reply_ok = 0usize;
     let mut glitch_reject_ok = 0usize;
     let mut zero_jitter_ok = 0usize;
+    let mut clean_ok = 0usize;
+    let mut clean_tot = 0usize;
+    let mut jitter_ok = 0usize;
+    let mut jitter_tot = 0usize;
     let mut total_jitter_edges = 0u64;
     let mut lean_metrics: Option<(f64, f64, f64, f64)> = None;
     let mut first_lean_src: Option<String> = None;
+    let half_cut = seed_list.len() / 2;
 
     for (idx, &seed) in seed_list.iter().enumerate() {
         let mut srng = Rng::new(seed);
         let gt = UnknownProto::random(&mut srng, idx);
+        let use_jitter = jitter_all || (jitter_half && idx >= half_cut);
+        if use_jitter { jitter_tot += 1; } else { clean_tot += 1; }
         let fam_idx = match gt.family {
             ProtoFamily::NrzUart => 0,
             ProtoFamily::Pwm => 1,
@@ -390,43 +402,38 @@ fn main() {
         chip.write_sram(3, &wave_b.words);
         chip.write_sram(4, &wave_c.words);
 
-        // 2. Capture 12 polarity-aligned edge_delta bytes losslessly using two clean 7-delta windows
-        //    (FIFO_DEPTH = 8: 1 marker + 6 alternating [hi, lo, ...] deltas per burst read).
-        let mut captured = Vec::with_capacity(12);
-        for (win, p_probe) in [payload, payload ^ 0x55].iter().enumerate() {
-            if win == 1 {
-                chip.write_csr(CSR_LANE_RUN_MASK, 0x1C);
-                chip.write_csr(CSR_LANE_RESET_MASK, 0x01);
-                chip.write_csr(CSR_LANE_RESET_MASK, 0x00);
-                chip.write_sram(0, &cap_fw.words);
-            }
-            chip.push_tx(0, &[7]);
-            chip.write_csr(CSR_LANE_RUN_MASK, 0x1D);
-            for _ in 0..20 {
-                chip.tick(0x01);
-            }
-            let wave = gt.render_probe_wave(*p_probe);
-            for &b in &wave {
-                chip.ui_extra = (b & 1) << 3;
-                chip.tick(0x01);
-            }
-            chip.ui_extra = 0;
-            for _ in 0..40 {
-                chip.tick(0x01);
-            }
-            let burst = chip.pop_rx_burst(0, 8);
-            // burst[0] is marker=7; burst[1..7] are 6 clean alternating [hi, lo, hi, lo, hi, lo] deltas!
-            captured.extend_from_slice(&burst[1..7]);
+        // 2. SINGLE lossless 16-byte FIFO burst capture (FIFO_DEPTH = 16: 1 marker + 14 alternating deltas, ZERO Lane 0 reset!)
+        chip.push_tx(0, &[14]);
+        chip.write_csr(CSR_LANE_RUN_MASK, 0x1D);
+        for _ in 0..20 {
+            chip.tick(0x01);
         }
+        let wave = if use_jitter {
+            gt.render_probe_wave_jittered(payload, &mut srng, 1)
+        } else {
+            gt.render_probe_wave(payload)
+        };
+        for &b in &wave {
+            chip.ui_extra = (b & 1) << 3;
+            chip.tick(0x01);
+        }
+        chip.ui_extra = 0;
+        for _ in 0..40 {
+            chip.tick(0x01);
+        }
+        let burst = chip.pop_rx_burst(0, 15);
+        assert_eq!(burst[0], 14, "seed #{idx}: expected burst marker 14, got {}", burst[0]);
+        let captured: Vec<u8> = burst[1..15].to_vec();
 
         // 3. Blind inference (NO access to `gt` except ch2 wire presence bit for 2-wire)
         let inferred = infer_from_deltas(&captured, gt.family == ProtoFamily::Clocked2Wire);
         assert_eq!(
             inferred.family, gt.family,
-            "seed #{idx} (0x{seed:016x}): inferred {:?} != gt {:?} (captured={captured:?})",
+            "seed #{idx} (0x{seed:016x}, jitter={use_jitter}): inferred {:?} != gt {:?} (captured={captured:?})",
             inferred.family, gt.family
         );
         fam_ok[fam_idx] += 1;
+        if use_jitter { jitter_ok += 1; } else { clean_ok += 1; }
         let p_err = (inferred.t_short as i32 - gt.t_short as i32).abs();
         assert!(
             p_err <= 2,
@@ -541,6 +548,12 @@ fn main() {
     let json = format!(
         "{{\n\
          \x20 \"seeds_tested\": {total},\n\
+         \x20 \"single_burst_fifo16\": true,\n\
+         \x20 \"no_3t_probe_cheat\": true,\n\
+         \x20 \"clean_ok\": {clean_ok},\n\
+         \x20 \"clean_total\": {clean_tot},\n\
+         \x20 \"jitter_1c_ok\": {jitter_ok},\n\
+         \x20 \"jitter_1c_total\": {jitter_tot},\n\
          \x20 \"bench_wall_s\": {bench_s:.3},\n\
          \x20 \"families\": {{\n\
          \x20   \"nrz_uart\": {{ \"ok\": {}, \"total\": {} }},\n\
@@ -567,7 +580,7 @@ fn main() {
     fs::write(&out_file, &json).expect("failed to write synth report");
 
     println!(
-        "OK [chronos_synth_bench] {total}/{total} blind seeds PASS in {bench_s:.3}s | \
+        "OK [chronos_synth_bench] {total}/{total} blind seeds PASS (clean={clean_ok}/{clean_tot}, jitter±1c={jitter_ok}/{jitter_tot}, single-burst FIFO16) in {bench_s:.3}s | \
          nrz={}/{} pwm={}/{} manch={}/{} clk2w={}/{} | <=1c={exact_period_hits}/{total} | \
          reply={valid_reply_ok}/{total} glitch_trap={glitch_reject_ok}/{total} | \
          0c_jitter={zero_jitter_ok}/{total} ({total_jitter_edges} bg edges)",

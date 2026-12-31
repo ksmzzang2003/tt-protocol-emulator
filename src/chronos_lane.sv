@@ -12,9 +12,9 @@
 //   - Fail-safe hardware trap pin disengage (guaranteed hi-Z on any protocol/HW trap!)
 module chronos_lane #(
     parameter int SRAM_DEPTH = 256,
-    parameter int FIFO_DEPTH = 8,
+    parameter int FIFO_DEPTH = 16,
     parameter int ADDR_W     = 8,
-    parameter int FIFO_PTR_W = 3
+    parameter int FIFO_PTR_W = 4
 ) (
     input  wire        clk,
     input  wire        rst_n,
@@ -93,6 +93,7 @@ module chronos_lane #(
     reg [31:0]       lfsr_q;
     reg [31:0]       crc_poly_q;
     reg [4:0]        crc_width_m1_q;
+    reg              crc_reflect_q;
     reg [15:0]       deadline_q;
     reg [15:0]       edge_delta_q;
     reg [7:0]        prev_pin_in_q;
@@ -351,6 +352,7 @@ module chronos_lane #(
         .lfsr_in(lfsr_q),
         .poly(crc_poly_q),
         .width_m1(crc_width_m1_q),
+        .reflect(crc_reflect_q),
         .in_bit(crc_in_bit),
         .lfsr_out(crc_next)
     );
@@ -753,6 +755,7 @@ module chronos_lane #(
             lfsr_q          <= 32'hFFFF_FFFF;
             crc_poly_q      <= 32'h04C1_1DB7;
             crc_width_m1_q  <= 5'd31;
+            crc_reflect_q   <= 1'b0;
             deadline_q      <= 16'd0;
             edge_delta_q    <= 16'd0;
             prev_pin_in_q   <= 8'd0;
@@ -964,6 +967,7 @@ module chronos_lane #(
                                 SUB_CRC_STEP:    lfsr_q            <= crc_next;
                                 SUB_CRC_CFG: begin
                                     crc_width_m1_q <= imm9[4:0];
+                                    crc_reflect_q  <= imm9[5];
                                 end
                                 default: begin end
                             endcase

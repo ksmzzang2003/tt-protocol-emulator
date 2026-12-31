@@ -1,37 +1,59 @@
 window.CHRONOS_DATA = {
   "chip": {
-    "name": "Chronos-5",
+    "name": "Chronos-5.1",
     "top_module": "tt_um_chronos",
-    "config": "5L_256x32_F8",
+    "config": "5L_256x32_F16_2FF_REFL",
     "process": "ihp-sg13cmos5l (130nm 5-metal)",
     "tiles": "8x4 (1,724.16 x 710.64 um)",
     "area_mm2": 1.225,
     "sram": "5 x RM_IHPSG13_1P_256x32_c2_bm_bist (40 Kbit / 1,280 words)",
-    "stdcells": 31507,
-    "dffs": 3221,
-    "core_util_pct": 56.37,
+    "stdcells": 36939,
+    "dffs": 3912,
+    "core_util_pct": 64.6,
     "fmax_mhz": {
-      "slow": 54.57,
-      "typ": 88.3,
-      "fast": 135.99
+      "slow": 57.59,
+      "typ": 94.28,
+      "fast": 147.03
     },
-    "power_mw_typ": 13.8,
-    "wirelength_m": 2.344,
-    "vias": 256351,
+    "power_mw_typ": 18.97,
+    "wirelength_m": 2.715,
+    "vias": 317463,
     "drc": 0,
     "antenna": 0,
-    "lvs_devices": 31516,
-    "lvs_nets": 31300,
-    "gl_tests": "8/8 PASS (109,728 cycles in 0.739s)",
-    "sta_report_excerpt": "\u250f\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2513\n\u2503 Corner/Clock Name    \u2503 clk      \u2503\n\u2521\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2529\n\u2502 nom_fast_1p32V_m40C  \u2502 135.9944 \u2502\n\u2502 nom_slow_1p08V_125C  \u2502 54.5670  \u2502\n\u2502 nom_typ_1p20V_25C    \u2502 88.3029  \u2502\n\u2502 Worst Corner         \u2502 54.5670  \u2502\n\u2502 Best Corner          \u2502 135.9944 \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518"
+    "lvs_devices": 36948,
+    "lvs_nets": 36774,
+    "gl_tests": "8/8 PASS (109,728 cycles in 1.002s)",
+    "sta_report_excerpt": "\u250f\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2513\n\u2503 Corner/Clock Name    \u2503 clk      \u2503\n\u2521\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2529\n\u2502 nom_fast_1p32V_m40C  \u2502 147.0333 \u2502\n\u2502 nom_slow_1p08V_125C  \u2502 57.5908  \u2502\n\u2502 nom_typ_1p20V_25C    \u2502 94.2805  \u2502\n\u2502 Worst Corner         \u2502 57.5908  \u2502\n\u2502 Best Corner          \u2502 147.0333 \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518"
   },
   "benchmarks": {
-    "lean_theorems": 333,
+    "lean_theorems": 359,
     "sby_tasks": 41,
     "compliance_suites": "29/29 (108 FWs, 0 edge-only)",
+    "interop": {
+      "passed": 6,
+      "total": 6,
+      "wall_s": 0.007
+    },
+    "fpga_synth": {
+      "target": "Lattice ECP5 (Yosys synth_ecp5 -abc9)",
+      "lut4": 14403,
+      "ff": 2874,
+      "dp16kd": 5,
+      "ccu2c": 397,
+      "dpr16x4": 20,
+      "time_s": 14.26,
+      "problems": 0,
+      "bench_tested": false
+    },
     "synth_64": {
       "seeds_tested": 64,
-      "bench_wall_s": 0.444,
+      "single_burst_fifo16": true,
+      "no_3t_probe_cheat": true,
+      "clean_ok": 32,
+      "clean_total": 32,
+      "jitter_1c_ok": 32,
+      "jitter_1c_total": 32,
+      "bench_wall_s": 0.383,
       "families": {
         "nrz_uart": {
           "ok": 16,
@@ -54,20 +76,20 @@ window.CHRONOS_DATA = {
       "valid_reply_ok": 64,
       "glitch_reject_ok": 64,
       "zero_jitter_hotswap_ok": 64,
-      "total_background_edges_monitored": 294861,
+      "total_background_edges_monitored": 294832,
       "seed0_dual_kernel_lean": {
         "verified": true,
-        "lean_compile_ms": 1104.99,
-        "leanexport_ms": 7255.5,
-        "pluplu_clang_ms": 238.55,
-        "aitp_ms": 490.36,
-        "total_ms": 9089.41
+        "lean_compile_ms": 158.88,
+        "leanexport_ms": 6091.31,
+        "pluplu_clang_ms": 201.65,
+        "aitp_ms": 416.01,
+        "total_ms": 6867.84
       }
     },
     "mutation": {
-      "wall_s": 20.46,
-      "total_mutants": 63,
-      "total_killed": 63,
+      "wall_s": 38.86,
+      "total_mutants": 103,
+      "total_killed": 103,
       "kill_rate_pct": 100.0,
       "classes": {
         "A_formal_sby": {
@@ -84,11 +106,16 @@ window.CHRONOS_DATA = {
           "killed": 18,
           "total": 18,
           "kill_rate_pct": 100.0
+        },
+        "D_full_lane_rtl": {
+          "killed": 40,
+          "total": 40,
+          "kill_rate_pct": 100.0
         }
       },
       "lean4_bad_cert_mutant": {
         "killed": true,
-        "ms": 224.1
+        "ms": 147.7
       }
     },
     "atlas_proof": {
@@ -96,17 +123,18 @@ window.CHRONOS_DATA = {
         "lut_states": 262144,
         "rlc_states": 131072,
         "mismatches": 0,
-        "ms": 8.52
+        "ms": 21.43
       },
       "crc32_atlas": {
-        "canonical_stds": 13,
+        "canonical_stds": 16,
         "random_polys": 1024,
         "widths_covered": 32,
-        "total_bit_steps": 33600,
+        "reflect_modes": 2,
+        "total_bit_steps": 33792,
         "mismatches": 0,
-        "ms": 0.86
+        "ms": 2.25
       },
-      "total_checks": 426816,
+      "total_checks": 427008,
       "total_mismatches": 0,
       "all_passed": true
     },
@@ -114,7 +142,7 @@ window.CHRONOS_DATA = {
       "total_cases": 2500,
       "total_passed": 2500,
       "pass_rate_pct": 100.0,
-      "wall_s": 0.828,
+      "wall_s": 0.843,
       "categories": {
         "od_contention_stuck_low": {
           "passed": 400,
@@ -150,250 +178,250 @@ window.CHRONOS_DATA = {
     "pin_timing_3corner": {
       "slow": {
         "pvt": "1.08 V, 125 \u00b0C (SS)",
-        "fmax_mhz": 54.567,
-        "power_mw_total": 10.952,
-        "setup_clk_skew_ps": 580.4,
-        "hold_clk_skew_ps": -543.22,
+        "fmax_mhz": 57.5908,
+        "power_mw_total": 15.055,
+        "setup_clk_skew_ps": 946.65,
+        "hold_clk_skew_ps": -744.33,
         "bus_skew_0p039pf": {
           "uo_out": {
             "count": 8,
-            "rise_min_ps": 2184.12,
-            "rise_max_ps": 2400.03,
-            "rise_skew_ps": 215.91,
-            "fall_min_ps": 2157.64,
-            "fall_max_ps": 2342.14,
-            "fall_skew_ps": 184.5
+            "rise_min_ps": 2414.57,
+            "rise_max_ps": 3178.39,
+            "rise_skew_ps": 763.82,
+            "fall_min_ps": 2387.67,
+            "fall_max_ps": 3118.66,
+            "fall_skew_ps": 730.99
           },
           "uio_out": {
             "count": 8,
-            "rise_min_ps": 2185.82,
-            "rise_max_ps": 2476.71,
-            "rise_skew_ps": 290.89,
-            "fall_min_ps": 2158.5,
-            "fall_max_ps": 2423.13,
-            "fall_skew_ps": 264.63
+            "rise_min_ps": 2414.66,
+            "rise_max_ps": 2697.49,
+            "rise_skew_ps": 282.83,
+            "fall_min_ps": 2387.8,
+            "fall_max_ps": 2637.67,
+            "fall_skew_ps": 249.87
           },
           "uio_oe": {
             "count": 8,
-            "rise_min_ps": 2178.52,
-            "rise_max_ps": 2484.97,
-            "rise_skew_ps": 306.45,
-            "fall_min_ps": 2150.51,
-            "fall_max_ps": 2428.41,
-            "fall_skew_ps": 277.9
+            "rise_min_ps": 2426.88,
+            "rise_max_ps": 3418.03,
+            "rise_skew_ps": 991.15,
+            "fall_min_ps": 2399.81,
+            "fall_max_ps": 3332.89,
+            "fall_skew_ps": 933.08
           },
           "all_24_outputs": {
             "count": 24,
-            "rise_min_ps": 2178.52,
-            "rise_max_ps": 2484.97,
-            "rise_skew_ps": 306.45,
-            "fall_min_ps": 2150.51,
-            "fall_max_ps": 2428.41,
-            "fall_skew_ps": 277.9
+            "rise_min_ps": 2414.57,
+            "rise_max_ps": 3418.03,
+            "rise_skew_ps": 1003.46,
+            "fall_min_ps": 2387.67,
+            "fall_max_ps": 3332.89,
+            "fall_skew_ps": 945.22
           }
         },
         "bus_skew_0p108pf": {
           "uo_out": {
             "count": 8,
-            "rise_min_ps": 2483.25,
-            "rise_max_ps": 2699.18,
-            "rise_skew_ps": 215.93,
-            "fall_min_ps": 2412.13,
-            "fall_max_ps": 2596.63,
-            "fall_skew_ps": 184.5
+            "rise_min_ps": 2713.71,
+            "rise_max_ps": 3479.08,
+            "rise_skew_ps": 765.37,
+            "fall_min_ps": 2642.16,
+            "fall_max_ps": 3375.64,
+            "fall_skew_ps": 733.48
           },
           "uio_out": {
             "count": 8,
-            "rise_min_ps": 2484.98,
-            "rise_max_ps": 2775.9,
-            "rise_skew_ps": 290.92,
-            "fall_min_ps": 2412.98,
-            "fall_max_ps": 2677.62,
-            "fall_skew_ps": 264.64
+            "rise_min_ps": 2713.8,
+            "rise_max_ps": 2996.66,
+            "rise_skew_ps": 282.86,
+            "fall_min_ps": 2642.29,
+            "fall_max_ps": 2892.16,
+            "fall_skew_ps": 249.87
           },
           "uio_oe": {
             "count": 8,
-            "rise_min_ps": 2477.65,
-            "rise_max_ps": 2784.14,
-            "rise_skew_ps": 306.49,
-            "fall_min_ps": 2404.99,
-            "fall_max_ps": 2682.9,
-            "fall_skew_ps": 277.91
+            "rise_min_ps": 2726.05,
+            "rise_max_ps": 3717.99,
+            "rise_skew_ps": 991.94,
+            "fall_min_ps": 2654.3,
+            "fall_max_ps": 3589.67,
+            "fall_skew_ps": 935.37
           },
           "all_24_outputs": {
             "count": 24,
-            "rise_min_ps": 2477.65,
-            "rise_max_ps": 2784.14,
-            "rise_skew_ps": 306.49,
-            "fall_min_ps": 2404.99,
-            "fall_max_ps": 2682.9,
-            "fall_skew_ps": 277.91
+            "rise_min_ps": 2713.71,
+            "rise_max_ps": 3717.99,
+            "rise_skew_ps": 1004.28,
+            "fall_min_ps": 2642.16,
+            "fall_max_ps": 3589.67,
+            "fall_skew_ps": 947.51
           }
         }
       },
       "typ": {
         "pvt": "1.20 V, 25 \u00b0C (TT)",
-        "fmax_mhz": 88.3029,
-        "power_mw_total": 13.8,
-        "setup_clk_skew_ps": 537.67,
-        "hold_clk_skew_ps": -404.65,
+        "fmax_mhz": 94.2805,
+        "power_mw_total": 18.967,
+        "setup_clk_skew_ps": 888.66,
+        "hold_clk_skew_ps": -686.0,
         "bus_skew_0p039pf": {
           "uo_out": {
             "count": 8,
-            "rise_min_ps": 1451.75,
-            "rise_max_ps": 1658.47,
-            "rise_skew_ps": 206.72,
-            "fall_min_ps": 1427.8,
-            "fall_max_ps": 1623.77,
-            "fall_skew_ps": 195.97
+            "rise_min_ps": 1672.58,
+            "rise_max_ps": 2292.0,
+            "rise_skew_ps": 619.42,
+            "fall_min_ps": 1648.29,
+            "fall_max_ps": 2242.89,
+            "fall_skew_ps": 594.6
           },
           "uio_out": {
             "count": 8,
-            "rise_min_ps": 1457.29,
-            "rise_max_ps": 1724.09,
-            "rise_skew_ps": 266.8,
-            "fall_min_ps": 1432.56,
-            "fall_max_ps": 1688.3,
-            "fall_skew_ps": 255.74
+            "rise_min_ps": 1671.78,
+            "rise_max_ps": 1917.42,
+            "rise_skew_ps": 245.64,
+            "fall_min_ps": 1647.59,
+            "fall_max_ps": 1880.74,
+            "fall_skew_ps": 233.15
           },
           "uio_oe": {
             "count": 8,
-            "rise_min_ps": 1453.61,
-            "rise_max_ps": 1735.97,
-            "rise_skew_ps": 282.36,
-            "fall_min_ps": 1428.07,
-            "fall_max_ps": 1709.99,
-            "fall_skew_ps": 281.92
+            "rise_min_ps": 1680.07,
+            "rise_max_ps": 2449.84,
+            "rise_skew_ps": 769.77,
+            "fall_min_ps": 1655.64,
+            "fall_max_ps": 2375.8,
+            "fall_skew_ps": 720.16
           },
           "all_24_outputs": {
             "count": 24,
-            "rise_min_ps": 1451.75,
-            "rise_max_ps": 1735.97,
-            "rise_skew_ps": 284.22,
-            "fall_min_ps": 1427.8,
-            "fall_max_ps": 1709.99,
-            "fall_skew_ps": 282.19
+            "rise_min_ps": 1671.78,
+            "rise_max_ps": 2449.84,
+            "rise_skew_ps": 778.06,
+            "fall_min_ps": 1647.59,
+            "fall_max_ps": 2375.8,
+            "fall_skew_ps": 728.21
           }
         },
         "bus_skew_0p108pf": {
           "uo_out": {
             "count": 8,
-            "rise_min_ps": 1643.0,
-            "rise_max_ps": 1849.7,
-            "rise_skew_ps": 206.7,
-            "fall_min_ps": 1580.27,
-            "fall_max_ps": 1776.23,
-            "fall_skew_ps": 195.96
+            "rise_min_ps": 1863.82,
+            "rise_max_ps": 2484.48,
+            "rise_skew_ps": 620.66,
+            "fall_min_ps": 1800.76,
+            "fall_max_ps": 2397.7,
+            "fall_skew_ps": 596.94
           },
           "uio_out": {
             "count": 8,
-            "rise_min_ps": 1648.52,
-            "rise_max_ps": 1915.3,
-            "rise_skew_ps": 266.78,
-            "fall_min_ps": 1585.03,
-            "fall_max_ps": 1840.77,
-            "fall_skew_ps": 255.74
+            "rise_min_ps": 1863.02,
+            "rise_max_ps": 2108.64,
+            "rise_skew_ps": 245.62,
+            "fall_min_ps": 1800.06,
+            "fall_max_ps": 2033.21,
+            "fall_skew_ps": 233.15
           },
           "uio_oe": {
             "count": 8,
-            "rise_min_ps": 1644.85,
-            "rise_max_ps": 1927.2,
-            "rise_skew_ps": 282.35,
-            "fall_min_ps": 1580.54,
-            "fall_max_ps": 1862.46,
-            "fall_skew_ps": 281.92
+            "rise_min_ps": 1871.3,
+            "rise_max_ps": 2641.55,
+            "rise_skew_ps": 770.25,
+            "fall_min_ps": 1808.11,
+            "fall_max_ps": 2530.58,
+            "fall_skew_ps": 722.47
           },
           "all_24_outputs": {
             "count": 24,
-            "rise_min_ps": 1643.0,
-            "rise_max_ps": 1927.2,
-            "rise_skew_ps": 284.2,
-            "fall_min_ps": 1580.27,
-            "fall_max_ps": 1862.46,
-            "fall_skew_ps": 282.19
+            "rise_min_ps": 1863.02,
+            "rise_max_ps": 2641.55,
+            "rise_skew_ps": 778.53,
+            "fall_min_ps": 1800.06,
+            "fall_max_ps": 2530.58,
+            "fall_skew_ps": 730.52
           }
         }
       },
       "fast": {
         "pvt": "1.32 V, -40 \u00b0C (FF)",
-        "fmax_mhz": 135.9944,
-        "power_mw_total": 17.214,
-        "setup_clk_skew_ps": 519.72,
-        "hold_clk_skew_ps": -330.31,
+        "fmax_mhz": 147.0333,
+        "power_mw_total": 23.615,
+        "setup_clk_skew_ps": 839.4,
+        "hold_clk_skew_ps": -639.4,
         "bus_skew_0p039pf": {
           "uo_out": {
             "count": 8,
-            "rise_min_ps": 1025.53,
-            "rise_max_ps": 1236.69,
-            "rise_skew_ps": 211.16,
-            "fall_min_ps": 1014.57,
-            "fall_max_ps": 1228.06,
-            "fall_skew_ps": 213.49
+            "rise_min_ps": 1234.66,
+            "rise_max_ps": 1764.73,
+            "rise_skew_ps": 530.07,
+            "fall_min_ps": 1223.46,
+            "fall_max_ps": 1741.01,
+            "fall_skew_ps": 517.55
           },
           "uio_out": {
             "count": 8,
-            "rise_min_ps": 1033.05,
-            "rise_max_ps": 1302.18,
-            "rise_skew_ps": 269.13,
-            "fall_min_ps": 1021.65,
-            "fall_max_ps": 1294.04,
-            "fall_skew_ps": 272.39
+            "rise_min_ps": 1233.12,
+            "rise_max_ps": 1478.89,
+            "rise_skew_ps": 245.77,
+            "fall_min_ps": 1221.97,
+            "fall_max_ps": 1469.89,
+            "fall_skew_ps": 247.92
           },
           "uio_oe": {
             "count": 8,
-            "rise_min_ps": 1031.68,
-            "rise_max_ps": 1323.55,
-            "rise_skew_ps": 291.87,
-            "fall_min_ps": 1019.64,
-            "fall_max_ps": 1322.27,
-            "fall_skew_ps": 302.63
+            "rise_min_ps": 1238.94,
+            "rise_max_ps": 1873.78,
+            "rise_skew_ps": 634.84,
+            "fall_min_ps": 1227.65,
+            "fall_max_ps": 1841.34,
+            "fall_skew_ps": 613.69
           },
           "all_24_outputs": {
             "count": 24,
-            "rise_min_ps": 1025.53,
-            "rise_max_ps": 1323.55,
-            "rise_skew_ps": 298.02,
-            "fall_min_ps": 1014.57,
-            "fall_max_ps": 1322.27,
-            "fall_skew_ps": 307.7
+            "rise_min_ps": 1233.12,
+            "rise_max_ps": 1873.78,
+            "rise_skew_ps": 640.66,
+            "fall_min_ps": 1221.97,
+            "fall_max_ps": 1841.34,
+            "fall_skew_ps": 619.37
           }
         },
         "bus_skew_0p108pf": {
           "uo_out": {
             "count": 8,
-            "rise_min_ps": 1147.02,
-            "rise_max_ps": 1358.18,
-            "rise_skew_ps": 211.16,
-            "fall_min_ps": 1116.65,
-            "fall_max_ps": 1330.13,
-            "fall_skew_ps": 213.48
+            "rise_min_ps": 1356.15,
+            "rise_max_ps": 1887.78,
+            "rise_skew_ps": 531.63,
+            "fall_min_ps": 1325.54,
+            "fall_max_ps": 1845.19,
+            "fall_skew_ps": 519.65
           },
           "uio_out": {
             "count": 8,
-            "rise_min_ps": 1154.54,
-            "rise_max_ps": 1423.67,
-            "rise_skew_ps": 269.13,
-            "fall_min_ps": 1123.73,
-            "fall_max_ps": 1396.12,
-            "fall_skew_ps": 272.39
+            "rise_min_ps": 1354.61,
+            "rise_max_ps": 1600.38,
+            "rise_skew_ps": 245.77,
+            "fall_min_ps": 1324.05,
+            "fall_max_ps": 1571.97,
+            "fall_skew_ps": 247.92
           },
           "uio_oe": {
             "count": 8,
-            "rise_min_ps": 1153.17,
-            "rise_max_ps": 1445.04,
-            "rise_skew_ps": 291.87,
-            "fall_min_ps": 1121.72,
-            "fall_max_ps": 1424.35,
-            "fall_skew_ps": 302.63
+            "rise_min_ps": 1360.43,
+            "rise_max_ps": 1996.72,
+            "rise_skew_ps": 636.29,
+            "fall_min_ps": 1329.73,
+            "fall_max_ps": 1945.56,
+            "fall_skew_ps": 615.83
           },
           "all_24_outputs": {
             "count": 24,
-            "rise_min_ps": 1147.02,
-            "rise_max_ps": 1445.04,
-            "rise_skew_ps": 298.02,
-            "fall_min_ps": 1116.65,
-            "fall_max_ps": 1424.35,
-            "fall_skew_ps": 307.7
+            "rise_min_ps": 1354.61,
+            "rise_max_ps": 1996.72,
+            "rise_skew_ps": 642.11,
+            "fall_min_ps": 1324.05,
+            "fall_max_ps": 1945.56,
+            "fall_skew_ps": 621.51
           }
         }
       }
@@ -409,69 +437,116 @@ window.CHRONOS_DATA = {
       "viewer": "PASS (https://ksmzzang2003.github.io/tt-protocol-emulator/)"
     },
     "drand_challenge": {
-      "round": 6773764,
-      "timestamp_utc": "2026-12-30T15:19:00+00:00",
-      "randomness": "fe118fc2900def90b28aecc1368c5d1fec97a97c7e0150bbd50e898e31e07d37",
+      "round": 6776025,
+      "timestamp_utc": "2026-12-31T10:09:30+00:00",
+      "randomness": "12c8cace6491e5b1c985b52a1cad0955fa0f6cb73abe08fd0d816fddc8e7bbdd",
       "drawn_protocols": [
         {
-          "firmware": "modbus_rtu_rx",
+          "firmware": "lin_responder",
           "compliance_suite": 20,
           "passed": true
         },
         {
-          "firmware": "hdlc_rx",
+          "firmware": "j1850_vpw_tx",
           "compliance_suite": 20,
           "passed": true
         },
         {
-          "firmware": "sent_tx",
+          "firmware": "dmx512_tx",
           "compliance_suite": 20,
           "passed": true
         },
         {
-          "firmware": "dht22_master",
+          "firmware": "spi_flash_read",
           "compliance_suite": 22,
           "passed": true
         },
         {
-          "firmware": "can_rx",
+          "firmware": "mil1553_bc",
           "compliance_suite": 20,
           "passed": true
         }
       ],
-      "synth_results": {
-        "seeds_tested": 12,
-        "bench_wall_s": 0.088,
+      "novel_synth_results": {
+        "seeds_tested": 16,
+        "single_burst_fifo16": true,
+        "no_3t_probe_cheat": true,
+        "clean_ok": 8,
+        "clean_total": 8,
+        "jitter_1c_ok": 8,
+        "jitter_1c_total": 8,
+        "bench_wall_s": 0.111,
         "families": {
           "nrz_uart": {
-            "ok": 3,
-            "total": 3
+            "ok": 4,
+            "total": 4
           },
           "pwm": {
-            "ok": 3,
-            "total": 3
+            "ok": 4,
+            "total": 4
           },
           "manchester": {
-            "ok": 3,
-            "total": 3
+            "ok": 4,
+            "total": 4
           },
           "clocked_2wire": {
-            "ok": 3,
-            "total": 3
+            "ok": 4,
+            "total": 4
           }
         },
-        "period_within_1c": 12,
-        "valid_reply_ok": 12,
-        "glitch_reject_ok": 12,
-        "zero_jitter_hotswap_ok": 12,
-        "total_background_edges_monitored": 55823,
+        "period_within_1c": 16,
+        "valid_reply_ok": 16,
+        "glitch_reject_ok": 16,
+        "zero_jitter_hotswap_ok": 16,
+        "total_background_edges_monitored": 73489,
         "seed0_dual_kernel_lean": {
           "verified": true,
-          "lean_compile_ms": 141.2,
-          "leanexport_ms": 6068.27,
-          "pluplu_clang_ms": 205.27,
-          "aitp_ms": 420.35,
-          "total_ms": 6835.08
+          "lean_compile_ms": 988.03,
+          "leanexport_ms": 6504.8,
+          "pluplu_clang_ms": 207.59,
+          "aitp_ms": 427.5,
+          "total_ms": 8127.92
+        }
+      },
+      "synth_results": {
+        "seeds_tested": 16,
+        "single_burst_fifo16": true,
+        "no_3t_probe_cheat": true,
+        "clean_ok": 8,
+        "clean_total": 8,
+        "jitter_1c_ok": 8,
+        "jitter_1c_total": 8,
+        "bench_wall_s": 0.111,
+        "families": {
+          "nrz_uart": {
+            "ok": 4,
+            "total": 4
+          },
+          "pwm": {
+            "ok": 4,
+            "total": 4
+          },
+          "manchester": {
+            "ok": 4,
+            "total": 4
+          },
+          "clocked_2wire": {
+            "ok": 4,
+            "total": 4
+          }
+        },
+        "period_within_1c": 16,
+        "valid_reply_ok": 16,
+        "glitch_reject_ok": 16,
+        "zero_jitter_hotswap_ok": 16,
+        "total_background_edges_monitored": 73489,
+        "seed0_dual_kernel_lean": {
+          "verified": true,
+          "lean_compile_ms": 988.03,
+          "leanexport_ms": 6504.8,
+          "pluplu_clang_ms": 207.59,
+          "aitp_ms": 427.5,
+          "total_ms": 8127.92
         }
       },
       "all_passed": true
@@ -1263,7 +1338,7 @@ window.CHRONOS_DATA = {
       "clock_hz": 60000000,
       "instr_count": 27,
       "timings": [],
-      "asm": "; Modbus RTU Frame RX \u2014 8N1 + Inline Hardware CRC-16/Modbus Check (trap 0xB1 on bad CRC)\n; Pin 2: RX. TX FIFO byte = total frame bytes including 2 CRC bytes.\n.lane 1\n.clock_hz 60000000\n\n    movl r0, 0x05\n    movh r0, 0x80\n    crc_poly_lo r0\n    movl r0, 0xFF\n    movh r0, 0xFF\n    crc_seed_lo r0\n    crc_cfg 16, 1\n\n    pull_rd r3                 ; total byte count incl. 2 CRC bytes\nmbrx_byte:\n    clr_isr\n    wait_edge 2, 1\n    sync_dl 0\n    add_dl 30\n    add_dl 60\n    movl r1, 8\n    loop_set r1, mbrx_bit\n    wait_at\n    shift_in_crc 0, 2          ; LSB-first + inline HW CRC-16!\nmbrx_bit:\n    add_dl 60\n    push\n    wait_at\n    djnz r3, mbrx_byte\n    crc_rd_lo r0\n    bnz mbrx_bad_crc\n    movl r0, 0x01\n    push_rs r0\n    halt\nmbrx_bad_crc:\n    trap 0xB1\n"
+      "asm": "; Modbus RTU Frame RX \u2014 8N1 + Inline Hardware CRC-16/Modbus Check (trap 0xB1 on bad CRC)\n; Pin 2: RX. TX FIFO byte = total frame bytes including 2 CRC bytes.\n.lane 1\n.clock_hz 60000000\n\n    movl r0, 0x01\n    movh r0, 0xA0\n    crc_poly_lo r0\n    movl r0, 0xFF\n    movh r0, 0xFF\n    crc_seed_lo r0\n    crc_cfg 16, 1\n\n    pull_rd r3                 ; total byte count incl. 2 CRC bytes\nmbrx_byte:\n    clr_isr\n    wait_edge 2, 1\n    sync_dl 0\n    add_dl 30\n    add_dl 60\n    movl r1, 8\n    loop_set r1, mbrx_bit\n    wait_at\n    shift_in_crc 0, 2          ; LSB-first + inline HW CRC-16!\nmbrx_bit:\n    add_dl 60\n    push\n    wait_at\n    djnz r3, mbrx_byte\n    crc_rd_lo r0\n    bnz mbrx_bad_crc\n    movl r0, 0x01\n    push_rs r0\n    halt\nmbrx_bad_crc:\n    trap 0xB1\n"
     },
     {
       "id": "modbus_rtu_tx",
@@ -1278,7 +1353,7 @@ window.CHRONOS_DATA = {
           "spec": "exact=60"
         }
       ],
-      "asm": "; Modbus RTU Frame TX \u2014 8N1 + Inline Hardware CRC-16/Modbus (poly=0x8005, seed=0xFFFF)\n; Pin 0: TX (idle high). Streams TX FIFO bytes then appends exact 2-byte CRC-16/Modbus.\n.lane 0\n.clock_hz 60000000\n\n    pin_set 1 [15]\n    ; Configure CRC-16/Modbus (MSB poly 0x8005, seed 0xFFFF, reflected=1)\n    movl r0, 0x05\n    movh r0, 0x80\n    crc_poly_lo r0\n    movl r0, 0xFF\n    movh r0, 0xFF\n    crc_seed_lo r0\n    crc_cfg 16, 1\n\nmb_next_byte:\n    pull\n    ; Start bit (60 cyc exact)\n    .timing_begin modbus_bit exact=60\n    pin_set 0 [29]\n    nop       [29]\n    .timing_end modbus_bit\n    movl r1, 8\n    loop_set r1, mb_bit_end\n    shift_out_raw_crc 0 [28]   ; LSB-first + inline HW CRC-16!\nmb_bit_end:\n    nop                 [30]\n    pin_set 1           [29]\n    nop                 [28]\n    btx_ne mb_next_byte\n\n    ; Append CRC-16 low byte then high byte (LSB-first)\n    crc_rd_lo r3\n    mov osr, r3\n    call mb_tx_raw_osr\n    movl r2, 8\n    shr r3, r2\n    mov osr, r3\n    call mb_tx_raw_osr\n    pin_set 1\n    halt\n\nmb_tx_raw_osr:\n    pin_set 0 [29]\n    nop       [29]\n    movl r1, 8\n    loop_set r1, mbr_end\n    shift_out 1, 0 [28]\nmbr_end:\n    nop            [30]\n    pin_set 1      [29]\n    nop            [29]\n    ret\n"
+      "asm": "; Modbus RTU Frame TX \u2014 8N1 + Inline Hardware CRC-16/Modbus (poly=0x8005, seed=0xFFFF)\n; Pin 0: TX (idle high). Streams TX FIFO bytes then appends exact 2-byte CRC-16/Modbus.\n.lane 0\n.clock_hz 60000000\n\n    pin_set 1 [15]\n    ; Configure standard reflected CRC-16/Modbus (poly=0xA001, seed=0xFFFF, reflect=1)\n    movl r0, 0x01\n    movh r0, 0xA0\n    crc_poly_lo r0\n    movl r0, 0xFF\n    movh r0, 0xFF\n    crc_seed_lo r0\n    crc_cfg 16, 1\n\nmb_next_byte:\n    pull\n    ; Start bit (60 cyc exact)\n    .timing_begin modbus_bit exact=60\n    pin_set 0 [29]\n    nop       [29]\n    .timing_end modbus_bit\n    movl r1, 8\n    loop_set r1, mb_bit_end\n    shift_out_raw_crc 0 [28]   ; LSB-first + inline HW CRC-16!\nmb_bit_end:\n    nop                 [30]\n    pin_set 1           [29]\n    nop                 [28]\n    btx_ne mb_next_byte\n\n    ; Append CRC-16 low byte then high byte (LSB-first)\n    crc_rd_lo r3\n    mov osr, r3\n    call mb_tx_raw_osr\n    movl r2, 8\n    shr r3, r2\n    mov osr, r3\n    call mb_tx_raw_osr\n    pin_set 1\n    halt\n\nmb_tx_raw_osr:\n    pin_set 0 [29]\n    nop       [29]\n    movl r1, 8\n    loop_set r1, mbr_end\n    shift_out 1, 0 [28]\nmbr_end:\n    nop            [30]\n    pin_set 1      [29]\n    nop            [29]\n    ret\n"
     },
     {
       "id": "nec_ir_rx",
@@ -1512,7 +1587,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "rmii_100m_rx_match",
-      "category": "Flagship Stretch (Wave 4)",
+      "category": "Other",
       "description": "100 Mb/s RMII Ethernet Header Matcher @ 50 MHz (2 bits/clock exact!)",
       "lane": 0,
       "clock_hz": 50000000,

@@ -102,69 +102,112 @@ impl UnknownProto {
 
     /// Generate raw single-wire cycle samples (0/1) for `wire_capture.asm` (starts idle low -> rising edge arms).
     /// For `Clocked2Wire`, returns the clock wire waveform (50% duty cycle with period `2*t_short`).
+    /// For `NrzUart`, emits genuine standard 2-byte UART 8N1 frames (start=0, 8 LSB-first bits, stop=1)
+    /// with NO artificial 3*T probe preamble!
     pub fn render_probe_wave(&self, payload: u8) -> Vec<u8> {
-        let mut w = Vec::new();
+        let runs = self.probe_runs(payload);
+        let mut w = Vec::with_capacity(runs.iter().map(|&(_, n)| n).sum());
+        for (bit, len) in runs {
+            w.extend(std::iter::repeat(bit).take(len));
+        }
+        w
+    }
+
+    /// Generate a jittered probe waveform perturbing each run length by `[-max_jitter, +max_jitter]` cycles.
+    pub fn render_probe_wave_jittered(&self, payload: u8, rng: &mut Rng, max_jitter: i32) -> Vec<u8> {
+        let runs = self.probe_runs(payload);
+        let mut w = Vec::with_capacity(runs.iter().map(|&(_, n)| n).sum());
+        let span = (max_jitter * 2 + 1).max(1) as usize;
+        for (idx, (bit, len)) in runs.into_iter().enumerate() {
+            let eff_len = if idx == 0 || max_jitter <= 0 {
+                len
+            } else {
+                let j = (rng.next_u64() as usize % span) as i32 - max_jitter;
+                (len as i32 + j).max(6) as usize
+            };
+            w.extend(std::iter::repeat(bit).take(eff_len));
+        }
+        w
+    }
+
+    fn probe_runs(&self, payload: u8) -> Vec<(u8, usize)> {
+        let mut runs = Vec::new();
         // Leading idle low so wait_edge 2, 0 arms cleanly on the first rising edge
-        w.extend(std::iter::repeat(0u8).take(24));
+        runs.push((0u8, 24));
         match self.family {
             ProtoFamily::NrzUart => {
-                // Preamble high pulse = 1*T, then alternating sync + payload bits (LSB-first)
-                // Real NRZ framing produces 3*T runs (unlike Manchester, which is strictly bounded to {H, 2H})
-                let mut bits = vec![1u8, 0, 1, 0, 1, 1, 1, 0, 0, 0];
-                for i in 0..8 {
-                    bits.push((payload >> i) & 1);
+                // Genuine standard 2-byte UART 8N1 frames (payload, payload ^ 0x0D) —
+                // separated from Manchester purely by run lengths and the mid-bit phase lattice!
+                let t = self.t_short as usize;
+                let mut bits = Vec::with_capacity(22);
+                // Leading stop-idle high bit so wait_edge 2,0 arms cleanly on the frame transition
+                bits.push(1u8);
+                for byte in [payload, payload ^ 0x0D] {
+                    bits.push(0u8); // start bit
+                    for i in 0..8 {
+                        bits.push((byte >> i) & 1);
+                    }
+                    bits.push(1u8); // stop bit
                 }
-                bits.push(1);
-                bits.push(0);
+                bits.push(0u8); // trailing transition
+                bits.push(1u8); // return to standard UART idle-high so final edge closes cleanly
                 for b in bits {
-                    w.extend(std::iter::repeat(b).take(self.t_short as usize));
+                    if let Some(last) = runs.last_mut() {
+                        if last.0 == b {
+                            last.1 += t;
+                            continue;
+                        }
+                    }
+                    runs.push((b, t));
                 }
-                w.extend(std::iter::repeat(1u8).take(self.t_short as usize * 2));
             }
             ProtoFamily::Pwm => {
                 // High pulses encode payload bits (0->t_short, 1->t_long) separated by constant t_gap low.
-                // Force a balanced mix of 0 and 1 in the probe header so both widths appear unmistakably.
                 let seq = [0u8, 1, 0, 1, 0, 1, 1, 0];
                 for &b in &seq {
                     let hi = if b == 0 { self.t_short } else { self.t_long };
-                    w.extend(std::iter::repeat(1u8).take(hi as usize));
-                    w.extend(std::iter::repeat(0u8).take(self.t_gap as usize));
+                    runs.push((1u8, hi as usize));
+                    runs.push((0u8, self.t_gap as usize));
                 }
                 for i in 0..8 {
                     let b = (payload >> i) & 1;
                     let hi = if b == 0 { self.t_short } else { self.t_long };
-                    w.extend(std::iter::repeat(1u8).take(hi as usize));
-                    w.extend(std::iter::repeat(0u8).take(self.t_gap as usize));
+                    runs.push((1u8, hi as usize));
+                    runs.push((0u8, self.t_gap as usize));
                 }
             }
             ProtoFamily::Manchester => {
-                // Force alternating 0/1/0/0/1/1/0/1 header so both 1*H and 2*H pulses occur on both polarities!
+                // Standard IEEE Manchester: bit 0 = 1->0, bit 1 = 0->1
+                let h = self.t_short as usize;
                 let mut bits = vec![0u8, 1, 0, 0, 1, 1, 0, 1];
                 for i in 0..8 {
                     bits.push((payload >> i) & 1);
                 }
-                // First bit must start high so wait_edge 2,0 arms cleanly
-                if w.last() == Some(&0) && bits[0] == 0 {
-                    // IEEE: bit 0 = 1->0, bit 1 = 0->1
-                }
+                bits.push(0u8);
                 for b in bits {
                     let (a, c) = if b == 0 { (1u8, 0u8) } else { (0u8, 1u8) };
-                    w.extend(std::iter::repeat(a).take(self.t_short as usize));
-                    w.extend(std::iter::repeat(c).take(self.t_short as usize));
+                    for x in [a, c] {
+                        if let Some(last) = runs.last_mut() {
+                            if last.0 == x {
+                                last.1 += h;
+                                continue;
+                            }
+                        }
+                        runs.push((x, h));
+                    }
                 }
-                w.extend(std::iter::repeat(1u8).take(self.t_short as usize));
-                w.extend(std::iter::repeat(0u8).take(self.t_short as usize));
+                runs.push((1u8, h));
             }
             ProtoFamily::Clocked2Wire => {
-                // Emit 16 clean clock cycles (32 half-periods of t_short)
+                let h = self.t_short as usize;
                 for _ in 0..16 {
-                    w.extend(std::iter::repeat(1u8).take(self.t_short as usize));
-                    w.extend(std::iter::repeat(0u8).take(self.t_short as usize));
+                    runs.push((1u8, h));
+                    runs.push((0u8, h));
                 }
-                w.extend(std::iter::repeat(1u8).take(self.t_short as usize));
+                runs.push((1u8, h));
             }
         }
-        w
+        runs
     }
 
     /// Expected primary period metric for accuracy comparison.
@@ -245,11 +288,25 @@ pub fn infer_from_deltas(deltas: &[u8], ch2_present: bool) -> InferredSpec {
     let hi_spread = if h_lo > 0 { h_hi as f64 / h_lo as f64 } else { 1.0 };
     let lo_spread = if l_lo > 0 { l_hi as f64 / l_lo as f64 } else { 1.0 };
 
-    // PWM: one polarity is strictly unimodal (spread < 1.35) while the other is strongly bimodal (>= 1.65)
+fn tight_cluster(vals: &[u32], lo: u32, hi: u32) -> bool {
+    // True iff both sub-clusters around the midpoint are tightly concentrated (<= 1.32x spread),
+    // rejecting trimodal NRZ integer multiples like {1T, 2T, 3T} that masquerade as PWM.
+    let mid = (lo + hi) / 2;
+    let lo_g: Vec<u32> = vals.iter().copied().filter(|&x| x <= mid).collect();
+    let hi_g: Vec<u32> = vals.iter().copied().filter(|&x| x > mid).collect();
+    if lo_g.len() < 2 || hi_g.len() < 2 {
+        return false;
+    }
+    let lo_ratio = *lo_g.iter().max().unwrap() as f64 / (*lo_g.iter().min().unwrap()).max(1) as f64;
+    let hi_ratio = *hi_g.iter().max().unwrap() as f64 / (*hi_g.iter().min().unwrap()).max(1) as f64;
+    lo_ratio <= 1.32 && hi_ratio <= 1.32
+}
+
+    // PWM: one polarity is strictly unimodal (spread < 1.35) while the other is tightly bimodal (>= 1.65)
     let hi_bimodal = h_lo_n >= 2 && h_hi_n >= 2 && hi_spread >= 1.65;
     let lo_bimodal = l_lo_n >= 2 && l_hi_n >= 2 && lo_spread >= 1.65;
 
-    if hi_bimodal && lo_spread < 1.35 {
+    if hi_bimodal && lo_spread < 1.35 && tight_cluster(&highs, h_lo, h_hi) {
         return InferredSpec {
             family: ProtoFamily::Pwm,
             t_short: h_lo.max(10),
@@ -258,7 +315,7 @@ pub fn infer_from_deltas(deltas: &[u8], ch2_present: bool) -> InferredSpec {
             samples_used: n,
         };
     }
-    if lo_bimodal && hi_spread < 1.35 {
+    if lo_bimodal && hi_spread < 1.35 && tight_cluster(&lows, l_lo, l_hi) {
         return InferredSpec {
             family: ProtoFamily::Pwm,
             t_short: l_lo.max(10),
@@ -269,29 +326,54 @@ pub fn infer_from_deltas(deltas: &[u8], ch2_present: bool) -> InferredSpec {
     }
 
     // Manchester vs NRZ:
-    // Both have bimodal highs AND lows with ~1:2 ratio, BUT in NRZ the probe/data stream produces
-    // runs >= 3*T or lacks balanced 1:2 polarity symmetry; whereas Manchester NEVER produces a pulse
-    // > 2.35 * short (run-length strictly bounded to {H, 2H}!).
+    // Manchester satisfies TWO strict physical invariants even under ±1c jitter:
+    //   1. Run lengths are strictly bounded to {H, 2H} (max_ratio <= 2.45).
+    //   2. Mid-bit phase-lattice invariant: quantizing each delta to {1, 2} half-bits,
+    //      there exists a single phase offset p in {0, 1} such that NO transition is ever
+    //      skipped at an odd mid-bit boundary (every 2H pulse starts on an even half-bit!).
     let (all_lo, all_hi, all_lo_n, all_hi_n) = cluster_two(&clean);
     let max_all = clean.iter().copied().max().unwrap_or(all_hi);
     let min_all = clean.iter().copied().min().unwrap_or(all_lo);
     let max_ratio = if min_all > 0 { max_all as f64 / min_all as f64 } else { 1.0 };
 
-    if hi_bimodal && lo_bimodal && hi_spread <= 2.35 && lo_spread <= 2.35 && max_ratio <= 2.45 {
-        // Count how many deltas are cleanly in {H, 2H}
+    if hi_bimodal && lo_bimodal && hi_spread <= 2.45 && lo_spread <= 2.45 && max_ratio <= 2.55 {
         let h_est = all_lo.max(10);
-        let in_manch = clean.iter().filter(|&&d| {
+        let mut q_halves = Vec::with_capacity(n);
+        let mut in_manch = 0usize;
+        for &d in &clean {
             let r = d as f64 / h_est as f64;
-            (0.75..=1.25).contains(&r) || (1.75..=2.25).contains(&r)
-        }).count();
-        if in_manch * 10 >= n * 9 && all_lo_n >= 3 && all_hi_n >= 3 {
+            if (0.72..=1.28).contains(&r) {
+                in_manch += 1;
+                q_halves.push(1u32);
+            } else if (1.72..=2.28).contains(&r) {
+                in_manch += 1;
+                q_halves.push(2u32);
+            } else {
+                q_halves.push(0u32);
+            }
+        }
+        // Check mid-bit phase lattice: a 2H pulse bridges two halves around a bit boundary,
+        // so it must start at an odd half-bit index (i.e. (pos + phase) % 2 == 1) for ONE fixed phase.
+        let phase_ok = [0u32, 1u32].iter().any(|&phase| {
+            let mut pos = phase;
+            for &qh in &q_halves {
+                if qh == 0 {
+                    return false;
+                }
+                if qh == 2 && (pos % 2) != 1 {
+                    return false;
+                }
+                pos += qh;
+            }
+            true
+        });
+        if in_manch == n && phase_ok && all_lo_n >= 3 && all_hi_n >= 3 {
             // Refine H from both short pulses and half of long pulses
             let mut h_samples = Vec::new();
-            for &d in &clean {
-                let r = d as f64 / h_est as f64;
-                if (0.75..=1.25).contains(&r) {
+            for (&d, &qh) in clean.iter().zip(q_halves.iter()) {
+                if qh == 1 {
                     h_samples.push(d);
-                } else if (1.75..=2.25).contains(&r) {
+                } else if qh == 2 {
                     h_samples.push((d + 1) / 2);
                 }
             }
@@ -306,12 +388,24 @@ pub fn infer_from_deltas(deltas: &[u8], ch2_present: bool) -> InferredSpec {
         }
     }
 
-    // Default: NRZ / UART — estimate base period T from minimum cluster (1*T)
+    // Default: NRZ / UART — estimate base period T from the smallest dense cluster
+    // (robust against wrapped 8-bit long runs >255c and single-sample glitch outliers!).
     let mut s = clean.clone();
     s.sort_unstable();
-    let t_seed = s[0].max(12);
-    let unit_grp: Vec<u32> = s.iter().copied().filter(|&x| (x as f64) <= t_seed as f64 * 1.45).collect();
-    let t_est = median(unit_grp).max(12);
+    let min_support = (n / 4).max(2);
+    let mut t_est = s[0].max(12);
+    for &cand in &s {
+        let c = cand.max(12);
+        let grp: Vec<u32> = s
+            .iter()
+            .copied()
+            .filter(|&x| (x as f64) >= c as f64 * 0.72 && (x as f64) <= c as f64 * 1.32)
+            .collect();
+        if grp.len() >= min_support {
+            t_est = median(grp).max(12);
+            break;
+        }
+    }
     InferredSpec {
         family: ProtoFamily::NrzUart,
         t_short: t_est,
@@ -589,18 +683,23 @@ mod tests {
         for i in 0..64 {
             let gt = UnknownProto::random(&mut rng, i);
             let payload = (0x24 + (i * 7) % 0xB0) as u8;
-            let wave = gt.render_probe_wave(payload);
+            let jittered = i >= 32;
+            let wave = if jittered {
+                gt.render_probe_wave_jittered(payload, &mut rng, 1)
+            } else {
+                gt.render_probe_wave(payload)
+            };
             let deltas = extract_deltas(&wave);
-            let inferred = infer_from_deltas(&deltas, gt.family == ProtoFamily::Clocked2Wire);
+            let inferred = infer_from_deltas(&deltas[..deltas.len().min(14)], gt.family == ProtoFamily::Clocked2Wire);
             assert_eq!(
                 inferred.family, gt.family,
-                "seed {i}: inferred {:?} != gt {:?} (deltas={:?})",
+                "seed {i} (jittered={jittered}): inferred {:?} != gt {:?} (deltas={:?})",
                 inferred.family, gt.family, deltas
             );
             let err = (inferred.t_short as i32 - gt.t_short as i32).abs();
             assert!(
                 err <= 2,
-                "seed {i} ({:?}): inferred t={} vs gt t={} (deltas={:?})",
+                "seed {i} ({:?}, jittered={jittered}): inferred t={} vs gt t={} (deltas={:?})",
                 gt.family, inferred.t_short, gt.t_short, deltas
             );
             let art = synthesize_responder(&format!("synth_{i}"), &inferred)

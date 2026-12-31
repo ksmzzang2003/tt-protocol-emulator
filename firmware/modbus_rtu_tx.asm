@@ -4,9 +4,9 @@
 .clock_hz 60000000
 
     pin_set 1 [15]
-    ; Configure CRC-16/Modbus (MSB poly 0x8005, seed 0xFFFF, reflected=1)
-    movl r0, 0x05
-    movh r0, 0x80
+    ; Configure standard reflected CRC-16/Modbus (poly=0xA001, seed=0xFFFF, reflect=1)
+    movl r0, 0x01
+    movh r0, 0xA0
     crc_poly_lo r0
     movl r0, 0xFF
     movh r0, 0xFF

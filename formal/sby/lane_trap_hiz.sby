@@ -9,7 +9,7 @@ bmc: depth 14
 prove: mode prove
 prove: depth 10
 cover: mode cover
-cover: depth 16
+cover: depth 22
 
 [engines]
 bmc: smtbmc bitwuzla

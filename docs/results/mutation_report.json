@@ -1,7 +1,7 @@
 {
-  "wall_s": 20.46,
-  "total_mutants": 63,
-  "total_killed": 63,
+  "wall_s": 38.86,
+  "total_mutants": 103,
+  "total_killed": 103,
   "kill_rate_pct": 100.0,
   "classes": {
     "A_formal_sby": {
@@ -18,11 +18,16 @@
       "killed": 18,
       "total": 18,
       "kill_rate_pct": 100.0
+    },
+    "D_full_lane_rtl": {
+      "killed": 40,
+      "total": 40,
+      "kill_rate_pct": 100.0
     }
   },
   "lean4_bad_cert_mutant": {
     "killed": true,
-    "ms": 224.1
+    "ms": 147.7
   },
   "mutants": [
     {
@@ -31,7 +36,7 @@
       "name": "pin_matrix_drop_od_clamp",
       "module": "chronos_pin_matrix",
       "killed": true,
-      "ms": 489.4
+      "ms": 476.6
     },
     {
       "id": "A02",
@@ -39,7 +44,7 @@
       "name": "pin_matrix_leak_spi_cs_reclaim",
       "module": "chronos_pin_matrix",
       "killed": true,
-      "ms": 452.1
+      "ms": 465.1
     },
     {
       "id": "A03",
@@ -47,7 +52,7 @@
       "name": "pin_matrix_invert_uio_oe_rst",
       "module": "chronos_pin_matrix",
       "killed": true,
-      "ms": 464.3
+      "ms": 448.9
     },
     {
       "id": "A04",
@@ -55,7 +60,7 @@
       "name": "pin_matrix_break_lane0_fb",
       "module": "chronos_pin_matrix",
       "killed": true,
-      "ms": 517.6
+      "ms": 489.3
     },
     {
       "id": "A05",
@@ -63,7 +68,7 @@
       "name": "fifo_allow_push_when_full",
       "module": "chronos_fifo",
       "killed": true,
-      "ms": 654.8
+      "ms": 573.3
     },
     {
       "id": "A06",
@@ -71,7 +76,7 @@
       "name": "fifo_allow_pop_when_empty",
       "module": "chronos_fifo",
       "killed": true,
-      "ms": 454.2
+      "ms": 475.8
     },
     {
       "id": "A07",
@@ -79,7 +84,7 @@
       "name": "fifo_leak_dout_when_empty",
       "module": "chronos_fifo",
       "killed": true,
-      "ms": 507.7
+      "ms": 488.0
     },
     {
       "id": "A08",
@@ -87,7 +92,7 @@
       "name": "fifo_corrupt_cnt_clr",
       "module": "chronos_fifo",
       "killed": true,
-      "ms": 476.1
+      "ms": 494.9
     },
     {
       "id": "A09",
@@ -95,7 +100,7 @@
       "name": "xbar_drop_evt0_set",
       "module": "chronos_xbar",
       "killed": true,
-      "ms": 553.0
+      "ms": 493.9
     },
     {
       "id": "A10",
@@ -103,7 +108,7 @@
       "name": "xbar_wrong_rst_valid",
       "module": "chronos_xbar",
       "killed": true,
-      "ms": 540.1
+      "ms": 487.5
     },
     {
       "id": "A11",
@@ -111,7 +116,7 @@
       "name": "crc32_drop_width_mask",
       "module": "chronos_crc32",
       "killed": true,
-      "ms": 565.1
+      "ms": 554.7
     },
     {
       "id": "A12",
@@ -119,7 +124,7 @@
       "name": "crc32_flip_fb_branch",
       "module": "chronos_crc32",
       "killed": true,
-      "ms": 555.6
+      "ms": 561.9
     },
     {
       "id": "A13",
@@ -127,7 +132,7 @@
       "name": "line_unit_rlc_wrap_at_7",
       "module": "chronos_line_unit",
       "killed": true,
-      "ms": 496.6
+      "ms": 544.9
     },
     {
       "id": "A14",
@@ -135,7 +140,7 @@
       "name": "line_unit_clear_sticky_hit",
       "module": "chronos_line_unit",
       "killed": true,
-      "ms": 520.2
+      "ms": 511.3
     },
     {
       "id": "A15",
@@ -143,7 +148,7 @@
       "name": "lane_trap_keep_pin_oe",
       "module": "chronos_lane",
       "killed": true,
-      "ms": 3159.4
+      "ms": 3161.1
     },
     {
       "id": "B01",
@@ -151,7 +156,7 @@
       "name": "crc32_skip_poly_xor",
       "module": "chronos_crc32",
       "killed": true,
-      "ms": 6348.0
+      "ms": 5624.7
     },
     {
       "id": "B02",
@@ -159,7 +164,7 @@
       "name": "crc32_invert_msb_fb",
       "module": "chronos_crc32",
       "killed": true,
-      "ms": 6755.9
+      "ms": 5401.1
     },
     {
       "id": "B03",
@@ -167,7 +172,7 @@
       "name": "crc32_drop_shift",
       "module": "chronos_crc32",
       "killed": true,
-      "ms": 5884.5
+      "ms": 5184.5
     },
     {
       "id": "B04",
@@ -175,7 +180,7 @@
       "name": "crc32_offby1_mask",
       "module": "chronos_crc32",
       "killed": true,
-      "ms": 6510.8
+      "ms": 4969.8
     },
     {
       "id": "B05",
@@ -183,7 +188,7 @@
       "name": "crc32_ignore_in_bit",
       "module": "chronos_crc32",
       "killed": true,
-      "ms": 5978.2
+      "ms": 5753.1
     },
     {
       "id": "B06",
@@ -191,7 +196,7 @@
       "name": "line_invert_out_bit",
       "module": "chronos_line_unit",
       "killed": true,
-      "ms": 7149.7
+      "ms": 6195.0
     },
     {
       "id": "B07",
@@ -199,7 +204,7 @@
       "name": "line_swap_lut_idx",
       "module": "chronos_line_unit",
       "killed": true,
-      "ms": 6904.5
+      "ms": 5972.6
     },
     {
       "id": "B08",
@@ -207,7 +212,7 @@
       "name": "line_rlc_no_reset_miss",
       "module": "chronos_line_unit",
       "killed": true,
-      "ms": 6496.8
+      "ms": 5528.0
     },
     {
       "id": "B09",
@@ -215,7 +220,7 @@
       "name": "line_rlc_gt_vs_ge_thresh",
       "module": "chronos_line_unit",
       "killed": true,
-      "ms": 6673.5
+      "ms": 5732.1
     },
     {
       "id": "B10",
@@ -223,7 +228,7 @@
       "name": "line_rlc_ignore_en",
       "module": "chronos_line_unit",
       "killed": true,
-      "ms": 4666.8
+      "ms": 3747.6
     },
     {
       "id": "B11",
@@ -231,7 +236,7 @@
       "name": "fifo_no_cnt_inc",
       "module": "chronos_fifo",
       "killed": true,
-      "ms": 5394.0
+      "ms": 4319.4
     },
     {
       "id": "B12",
@@ -239,7 +244,7 @@
       "name": "fifo_no_cnt_dec",
       "module": "chronos_fifo",
       "killed": true,
-      "ms": 5504.7
+      "ms": 4694.2
     },
     {
       "id": "B13",
@@ -247,7 +252,7 @@
       "name": "fifo_bad_wr_ptr_step",
       "module": "chronos_fifo",
       "killed": true,
-      "ms": 5744.3
+      "ms": 4808.0
     },
     {
       "id": "B14",
@@ -255,7 +260,7 @@
       "name": "fifo_block_sim_push_pop",
       "module": "chronos_fifo",
       "killed": true,
-      "ms": 5815.6
+      "ms": 5061.9
     },
     {
       "id": "B15",
@@ -263,7 +268,7 @@
       "name": "fifo_invert_empty_flag",
       "module": "chronos_fifo",
       "killed": true,
-      "ms": 5852.7
+      "ms": 5115.7
     },
     {
       "id": "B16",
@@ -271,7 +276,7 @@
       "name": "xbar_invert_dst_match",
       "module": "chronos_xbar",
       "killed": true,
-      "ms": 5823.1
+      "ms": 5107.5
     },
     {
       "id": "B17",
@@ -279,7 +284,7 @@
       "name": "xbar_drop_lane4_priority",
       "module": "chronos_xbar",
       "killed": true,
-      "ms": 5857.5
+      "ms": 5115.3
     },
     {
       "id": "B18",
@@ -287,7 +292,7 @@
       "name": "xbar_ignore_in_ack",
       "module": "chronos_xbar",
       "killed": true,
-      "ms": 5856.2
+      "ms": 5108.5
     },
     {
       "id": "B19",
@@ -295,7 +300,7 @@
       "name": "xbar_drop_evt_clr",
       "module": "chronos_xbar",
       "killed": true,
-      "ms": 5855.0
+      "ms": 5323.7
     },
     {
       "id": "B20",
@@ -303,7 +308,7 @@
       "name": "xbar_drop_evt_set",
       "module": "chronos_xbar",
       "killed": true,
-      "ms": 5905.4
+      "ms": 4894.9
     },
     {
       "id": "B21",
@@ -311,7 +316,7 @@
       "name": "pin_drop_od_clamp",
       "module": "chronos_pin_matrix",
       "killed": true,
-      "ms": 6318.4
+      "ms": 5232.9
     },
     {
       "id": "B22",
@@ -319,7 +324,7 @@
       "name": "pin_swap_miso_irq",
       "module": "chronos_pin_matrix",
       "killed": true,
-      "ms": 6350.0
+      "ms": 5399.7
     },
     {
       "id": "B23",
@@ -327,7 +332,7 @@
       "name": "pin_leak_sck_reclaim",
       "module": "chronos_pin_matrix",
       "killed": true,
-      "ms": 6100.8
+      "ms": 5293.9
     },
     {
       "id": "B24",
@@ -335,7 +340,7 @@
       "name": "pin_break_reclaim_in",
       "module": "chronos_pin_matrix",
       "killed": true,
-      "ms": 6250.9
+      "ms": 5044.5
     },
     {
       "id": "B25",
@@ -343,7 +348,7 @@
       "name": "pin_gate_uio_oe_zero",
       "module": "chronos_pin_matrix",
       "killed": true,
-      "ms": 5781.5
+      "ms": 5000.5
     },
     {
       "id": "B26",
@@ -351,7 +356,7 @@
       "name": "spi_freeze_global_cyc",
       "module": "chronos_host_spi",
       "killed": true,
-      "ms": 6417.5
+      "ms": 4985.5
     },
     {
       "id": "B27",
@@ -359,7 +364,7 @@
       "name": "spi_drop_run_mask_wr",
       "module": "chronos_host_spi",
       "killed": true,
-      "ms": 5784.8
+      "ms": 4981.7
     },
     {
       "id": "B28",
@@ -367,7 +372,7 @@
       "name": "spi_drop_reclaim_wr",
       "module": "chronos_host_spi",
       "killed": true,
-      "ms": 5783.1
+      "ms": 4987.4
     },
     {
       "id": "B29",
@@ -375,7 +380,7 @@
       "name": "spi_invert_trap_any",
       "module": "chronos_host_spi",
       "killed": true,
-      "ms": 5997.6
+      "ms": 4991.1
     },
     {
       "id": "B30",
@@ -383,7 +388,7 @@
       "name": "spi_shift_rx_byte_wrong",
       "module": "chronos_host_spi",
       "killed": true,
-      "ms": 5948.0
+      "ms": 4996.7
     },
     {
       "id": "C01",
@@ -528,6 +533,326 @@
       "module": "dht22_master.asm",
       "killed": true,
       "ms": 0.2
+    },
+    {
+      "id": "D01",
+      "class": "D_full_lane_rtl",
+      "name": "lane_drop_crc_reflect_latch",
+      "module": "chronos_lane",
+      "killed": true,
+      "ms": 5253.3
+    },
+    {
+      "id": "D02",
+      "class": "D_full_lane_rtl",
+      "name": "lane_break_crc_refl_shift",
+      "module": "chronos_lane",
+      "killed": true,
+      "ms": 5445.8
+    },
+    {
+      "id": "D03",
+      "class": "D_full_lane_rtl",
+      "name": "lane_force_crc_msb_mode",
+      "module": "chronos_lane",
+      "killed": true,
+      "ms": 5428.0
+    },
+    {
+      "id": "D04",
+      "class": "D_full_lane_rtl",
+      "name": "lane_shrink_fifo_depth_to_8",
+      "module": "chronos_lane",
+      "killed": true,
+      "ms": 5634.7
+    },
+    {
+      "id": "D05",
+      "class": "D_full_lane_rtl",
+      "name": "pin_drop_ui_2ff_stage",
+      "module": "chronos_pin_matrix",
+      "killed": true,
+      "ms": 5198.1
+    },
+    {
+      "id": "D06",
+      "class": "D_full_lane_rtl",
+      "name": "pin_drop_uio_2ff_stage",
+      "module": "chronos_pin_matrix",
+      "killed": true,
+      "ms": 5430.7
+    },
+    {
+      "id": "D07",
+      "class": "D_full_lane_rtl",
+      "name": "lane_invert_movl",
+      "module": "chronos_lane",
+      "killed": true,
+      "ms": 5462.1
+    },
+    {
+      "id": "D08",
+      "class": "D_full_lane_rtl",
+      "name": "lane_drop_movh",
+      "module": "chronos_lane",
+      "killed": true,
+      "ms": 5653.3
+    },
+    {
+      "id": "D09",
+      "class": "D_full_lane_rtl",
+      "name": "lane_alur_force_add",
+      "module": "chronos_lane",
+      "killed": true,
+      "ms": 5213.6
+    },
+    {
+      "id": "D10",
+      "class": "D_full_lane_rtl",
+      "name": "lane_alui_force_add",
+      "module": "chronos_lane",
+      "killed": true,
+      "ms": 5426.7
+    },
+    {
+      "id": "D11",
+      "class": "D_full_lane_rtl",
+      "name": "lane_swap_andi_to_or",
+      "module": "chronos_lane",
+      "killed": true,
+      "ms": 4179.5
+    },
+    {
+      "id": "D12",
+      "class": "D_full_lane_rtl",
+      "name": "lane_swap_ori_to_and",
+      "module": "chronos_lane",
+      "killed": true,
+      "ms": 5211.7
+    },
+    {
+      "id": "D13",
+      "class": "D_full_lane_rtl",
+      "name": "lane_swap_xor_to_or",
+      "module": "chronos_lane",
+      "killed": true,
+      "ms": 5329.3
+    },
+    {
+      "id": "D14",
+      "class": "D_full_lane_rtl",
+      "name": "lane_drop_shl_bitrev_in",
+      "module": "chronos_lane",
+      "killed": true,
+      "ms": 5433.8
+    },
+    {
+      "id": "D15",
+      "class": "D_full_lane_rtl",
+      "name": "lane_bypass_barrel_shift",
+      "module": "chronos_lane",
+      "killed": true,
+      "ms": 5432.5
+    },
+    {
+      "id": "D16",
+      "class": "D_full_lane_rtl",
+      "name": "lane_drop_shl_bitrev_out",
+      "module": "chronos_lane",
+      "killed": true,
+      "ms": 5436.3
+    },
+    {
+      "id": "D17",
+      "class": "D_full_lane_rtl",
+      "name": "lane_disable_hw_loop_wrap",
+      "module": "chronos_lane",
+      "killed": true,
+      "ms": 5415.4
+    },
+    {
+      "id": "D18",
+      "class": "D_full_lane_rtl",
+      "name": "lane_freeze_hw_loop_cnt",
+      "module": "chronos_lane",
+      "killed": true,
+      "ms": 5524.1
+    },
+    {
+      "id": "D19",
+      "class": "D_full_lane_rtl",
+      "name": "lane_disable_hw_loop_done",
+      "module": "chronos_lane",
+      "killed": true,
+      "ms": 5522.5
+    },
+    {
+      "id": "D20",
+      "class": "D_full_lane_rtl",
+      "name": "lane_break_call_target",
+      "module": "chronos_lane",
+      "killed": true,
+      "ms": 5523.3
+    },
+    {
+      "id": "D21",
+      "class": "D_full_lane_rtl",
+      "name": "lane_break_ret_target",
+      "module": "chronos_lane",
+      "killed": true,
+      "ms": 5217.9
+    },
+    {
+      "id": "D22",
+      "class": "D_full_lane_rtl",
+      "name": "lane_disable_bz",
+      "module": "chronos_lane",
+      "killed": true,
+      "ms": 5357.4
+    },
+    {
+      "id": "D23",
+      "class": "D_full_lane_rtl",
+      "name": "lane_disable_bnz",
+      "module": "chronos_lane",
+      "killed": true,
+      "ms": 5865.6
+    },
+    {
+      "id": "D24",
+      "class": "D_full_lane_rtl",
+      "name": "lane_disable_bc",
+      "module": "chronos_lane",
+      "killed": true,
+      "ms": 5765.0
+    },
+    {
+      "id": "D25",
+      "class": "D_full_lane_rtl",
+      "name": "lane_disable_djnz",
+      "module": "chronos_lane",
+      "killed": true,
+      "ms": 5121.0
+    },
+    {
+      "id": "D26",
+      "class": "D_full_lane_rtl",
+      "name": "lane_clear_flag_z",
+      "module": "chronos_lane",
+      "killed": true,
+      "ms": 5564.3
+    },
+    {
+      "id": "D27",
+      "class": "D_full_lane_rtl",
+      "name": "lane_skip_delay_countdown",
+      "module": "chronos_lane",
+      "killed": true,
+      "ms": 5555.8
+    },
+    {
+      "id": "D28",
+      "class": "D_full_lane_rtl",
+      "name": "lane_disable_wait_pin",
+      "module": "chronos_lane",
+      "killed": true,
+      "ms": 5452.4
+    },
+    {
+      "id": "D29",
+      "class": "D_full_lane_rtl",
+      "name": "lane_disable_wait_edge",
+      "module": "chronos_lane",
+      "killed": true,
+      "ms": 5670.1
+    },
+    {
+      "id": "D30",
+      "class": "D_full_lane_rtl",
+      "name": "lane_zero_edge_delta",
+      "module": "chronos_lane",
+      "killed": true,
+      "ms": 5227.5
+    },
+    {
+      "id": "D31",
+      "class": "D_full_lane_rtl",
+      "name": "lane_invert_dl_timeout",
+      "module": "chronos_lane",
+      "killed": true,
+      "ms": 4456.0
+    },
+    {
+      "id": "D32",
+      "class": "D_full_lane_rtl",
+      "name": "lane_drop_od_output_clamp",
+      "module": "chronos_lane",
+      "killed": true,
+      "ms": 4701.5
+    },
+    {
+      "id": "D33",
+      "class": "D_full_lane_rtl",
+      "name": "lane_disable_sideset",
+      "module": "chronos_lane",
+      "killed": true,
+      "ms": 4704.6
+    },
+    {
+      "id": "D34",
+      "class": "D_full_lane_rtl",
+      "name": "lane_suppress_trap_latch",
+      "module": "chronos_lane",
+      "killed": true,
+      "ms": 4711.4
+    },
+    {
+      "id": "D35",
+      "class": "D_full_lane_rtl",
+      "name": "lane_skip_shift_in_crc",
+      "module": "chronos_lane",
+      "killed": true,
+      "ms": 4707.2
+    },
+    {
+      "id": "D36",
+      "class": "D_full_lane_rtl",
+      "name": "lane_drop_push_rs",
+      "module": "chronos_lane",
+      "killed": true,
+      "ms": 4685.0
+    },
+    {
+      "id": "D37",
+      "class": "D_full_lane_rtl",
+      "name": "lane_drop_xbar_send",
+      "module": "chronos_lane",
+      "killed": true,
+      "ms": 4685.3
+    },
+    {
+      "id": "D38",
+      "class": "D_full_lane_rtl",
+      "name": "lane_drop_xbar_ack",
+      "module": "chronos_lane",
+      "killed": true,
+      "ms": 4720.7
+    },
+    {
+      "id": "D39",
+      "class": "D_full_lane_rtl",
+      "name": "lane_drop_evt_trig",
+      "module": "chronos_lane",
+      "killed": true,
+      "ms": 4724.7
+    },
+    {
+      "id": "D40",
+      "class": "D_full_lane_rtl",
+      "name": "lane_drop_arb_detect",
+      "module": "chronos_lane",
+      "killed": true,
+      "ms": 4713.4
     }
   ]
 }

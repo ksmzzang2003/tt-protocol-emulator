@@ -1,0 +1,11 @@
+{
+  "wall_s": 0.007,
+  "suites_passed": 6,
+  "suites_total": 6,
+  "ieee8023_ipv4_icmp": { "ok": true, "bytes": 42, "fcs": "0xb1a8127e", "edges": 284 },
+  "usb_ls_hid_keyboard": { "ok": true, "key": "A (0x04)", "crc16": "0x70be", "edges": 90, "se0_cycles": 64 },
+  "modbus_rtu_read_holding": { "ok": true, "crc16_reflected": "0x0bc4", "expected": "0x0bc4" },
+  "can_20b_std_frame": { "ok": true, "edges": 28 },
+  "dshot600_esc_1000": { "ok": true, "frame": "0x7d0a", "pulses_exact": "16/16" },
+  "jtag_tap_idcode": { "ok": true, "rx_bytes": 4 }
+}

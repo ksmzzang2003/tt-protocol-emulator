@@ -5,7 +5,7 @@ project:
   discord:      ""
   description:  "5-lane zero-bubble SRAM-programmable deterministic protocol emulator with Lean 4 + rIC3 + EQY formal verification"
   language:     "SystemVerilog"
-  clock_hz:     50000000
+  clock_hz:     60000000
   tiles:        "8x4"
   top_module:   "tt_um_chronos"
 

@@ -3,8 +3,8 @@
 .lane 1
 .clock_hz 60000000
 
-    movl r0, 0x05
-    movh r0, 0x80
+    movl r0, 0x01
+    movh r0, 0xA0
     crc_poly_lo r0
     movl r0, 0xFF
     movh r0, 0xFF

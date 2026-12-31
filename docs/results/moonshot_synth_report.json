@@ -1,6 +1,12 @@
 {
   "seeds_tested": 64,
-  "bench_wall_s": 0.444,
+  "single_burst_fifo16": true,
+  "no_3t_probe_cheat": true,
+  "clean_ok": 32,
+  "clean_total": 32,
+  "jitter_1c_ok": 32,
+  "jitter_1c_total": 32,
+  "bench_wall_s": 0.383,
   "families": {
     "nrz_uart": { "ok": 16, "total": 16 },
     "pwm": { "ok": 16, "total": 16 },
@@ -11,6 +17,6 @@
   "valid_reply_ok": 64,
   "glitch_reject_ok": 64,
   "zero_jitter_hotswap_ok": 64,
-  "total_background_edges_monitored": 294861,
-  "seed0_dual_kernel_lean": {"verified":true,"lean_compile_ms":1104.99,"leanexport_ms":7255.50,"pluplu_clang_ms":238.55,"aitp_ms":490.36,"total_ms":9089.41}
+  "total_background_edges_monitored": 294832,
+  "seed0_dual_kernel_lean": {"verified":true,"lean_compile_ms":158.88,"leanexport_ms":6091.31,"pluplu_clang_ms":201.65,"aitp_ms":416.01,"total_ms":6867.84}
 }

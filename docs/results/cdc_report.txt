@@ -13,16 +13,18 @@
     - chronos_host_spi.sv: cs_sync_q (2-FF synchronizer on async SPI pad)
     - chronos_host_spi.sv: sck_sync_q (3-FF synchronizer on async SPI pad)
     - chronos_host_spi.sv: mosi_sync_q (2-FF synchronizer on async SPI pad)
-    - chronos_pin_matrix.sv: ui_sync_q (registered input stage covering all 8 bits)
-    - chronos_pin_matrix.sv: uio_sync_q (registered input stage covering all 8 bits)
+    - chronos_pin_matrix.sv: ui_sync1_q (part of 2-FF CDC-safe synchronizer on all 8 bits)
+    - chronos_pin_matrix.sv: ui_sync_q (part of 2-FF CDC-safe synchronizer on all 8 bits)
+    - chronos_pin_matrix.sv: uio_sync1_q (part of 2-FF CDC-safe synchronizer on all 8 bits)
+    - chronos_pin_matrix.sv: uio_sync_q (part of 2-FF CDC-safe synchronizer on all 8 bits)
   RTL Status           : PASS
 
 [2] Post-P&R Gate-Level Netlist Analysis (tt_submission/tt_um_chronos.v)
-  Standard-cell DFFs   : 3221
+  Standard-cell DFFs   : 3912
   Standard-cell Latches: 0
   Foundry 256x32 SRAMs : 5
-  Total .CLK/.A_CLK    : 3226
-  Unique CTS clk nets  : 406
+  Total .CLK/.A_CLK    : 3917
+  Unique CTS clk nets  : 493
   Sample CTS nets      : ['clknet_1_0__leaf_clk', 'clknet_1_1__leaf_clk', 'clknet_leaf_0_clk_regs', 'clknet_leaf_100_clk_regs', 'clknet_leaf_101_clk_regs', 'clknet_leaf_102_clk_regs', 'clknet_leaf_103_clk_regs', 'clknet_leaf_104_clk_regs']
   Non-CTS .CLK nets    : 0
   GL Netlist Status    : PASS
@@ -33,9 +35,7 @@
     using dedicated multi-FF synchronizers (`cs_sync_q` 2-FF, `sck_sync_q` 3-FF edge
     detector, `mosi_sync_q` 2-FF) with zero derived clocks.
   - Protocol bidirectional inputs `ui_in[7:0]` and `uio_in[7:0]` pass through
-    registered input stages (`ui_sync_q`, `uio_sync_q`) in `chronos_pin_matrix.sv`.
-  - NOTE: `ui_sync_q`/`uio_sync_q` are 1-FF low-latency stages by design for
-    1-cycle deterministic protocol capture (documented metastability trade-off;
-    async SPI host interface uses full 2-FF/3-FF synchronizers).
+    full 2-FF CDC-safe synchronizers (`ui_sync1_q -> ui_sync_q`,
+    `uio_sync1_q -> uio_sync_q`) in `chronos_pin_matrix.sv` (ZERO 1-FF inputs!).
 
 OVERALL CDC AUDIT: PASS

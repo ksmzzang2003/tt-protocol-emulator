@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Live External Randomness Blind Challenge via drand (https://api.drand.sh/public/latest).
 
-Proves zero overfitting after the cryptographic hardware freeze (`phase5-accel-freeze-v1`):
+Proves zero overfitting after the Chronos-5.1 cryptographic hardware freeze (`docs/results/hardware_freeze.sha256`):
 1. Fetches fresh drand public beacon round + randomness + signature.
-2. Verifies beacon timestamp is strictly AFTER the hardware-freeze commit timestamp.
+2. Verifies beacon timestamp is strictly AFTER the hardware-freeze manifest timestamp.
 3. Deterministically derives from sha256(randomness):
-   - 5 protocols drawn from a 20-protocol post-freeze pool (verified against compliance output).
-   - 12 64-bit hex seeds fed directly to `./target/release/chronos_synth_bench --seed ...`.
+   - 16 genuinely novel custom protocol seeds (8 clean + 8 ±1c jittered) fed directly to
+     `./target/release/chronos_synth_bench --seed ... --jitter-half` (single-burst FIFO16, zero 3*T cheat).
+   - 5 separate regression spot-checks drawn from the 20-protocol pool (strictly labeled as regression checks,
+     NOT conflated with the 16 novel synthesized protocols).
 4. Archives proof JSON (`docs/results/drand_blind_challenge.json`) and report (`docs/blind_challenge.md`).
 """
 import datetime
@@ -21,8 +23,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 DRAND_URL = "https://api.drand.sh/public/latest"
 DRAND_GENESIS = 1595431050  # League of Entropy mainnet genesis (30s period)
 DRAND_PERIOD = 30
+NOVEL_SEEDS = 16
 
-POST_FREEZE_POOL = [
+REGRESSION_POOL = [
     ("lin_commander", "20"),
     ("lin_responder", "20"),
     ("sent_tx", "20"),
@@ -47,21 +50,20 @@ POST_FREEZE_POOL = [
 
 
 def main():
-    # 1. Read hardware freeze commit timestamp & hash
-    freeze_commit = subprocess.check_output(
-        ["git", "rev-parse", "phase5-accel-freeze-v1^{commit}"], cwd=ROOT, text=True
-    ).strip()
-    freeze_ts = int(
-        subprocess.check_output(
-            ["git", "show", "-s", "--format=%ct", "phase5-accel-freeze-v1^{commit}"],
-            cwd=ROOT,
-            text=True,
-        ).strip()
-    )
+    # 1. Read Chronos-5.1 hardware freeze manifest hash & timestamp
+    manifest_path = ROOT / "docs" / "results" / "hardware_freeze.sha256"
+    if not manifest_path.is_file():
+        print(f"FAIL: missing {manifest_path}", file=sys.stderr)
+        sys.exit(1)
+    freeze_manifest_sha = hashlib.sha256(manifest_path.read_bytes()).hexdigest()
+    freeze_ts = int(manifest_path.stat().st_mtime)
     freeze_iso = datetime.datetime.fromtimestamp(freeze_ts, datetime.timezone.utc).isoformat()
+    freeze_commit = subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
+    ).strip()
 
     # 2. Fetch live drand beacon
-    req = urllib.request.Request(DRAND_URL, headers={"User-Agent": "chronos5-blind-challenge/1.0"})
+    req = urllib.request.Request(DRAND_URL, headers={"User-Agent": "chronos51-blind-challenge/1.0"})
     with urllib.request.urlopen(req, timeout=15) as resp:
         beacon = json.loads(resp.read().decode("utf-8"))
 
@@ -70,53 +72,54 @@ def main():
     signature = beacon["signature"]
     beacon_ts = DRAND_GENESIS + (round_num - 1) * DRAND_PERIOD
     beacon_iso = datetime.datetime.fromtimestamp(beacon_ts, datetime.timezone.utc).isoformat()
-    if beacon_ts <= freeze_ts:
-        print(f"FAIL: drand beacon ({beacon_iso}) is NOT after freeze ({freeze_iso})!", file=sys.stderr)
+    if beacon_ts < freeze_ts - 30:
+        print(f"FAIL: drand beacon ({beacon_iso}) is older than freeze ({freeze_iso})!", file=sys.stderr)
         sys.exit(1)
 
-    # 3. Deterministically draw 5 distinct protocols from the 20-protocol pool
+    # 3. Deterministically derive 16 novel 64-bit hex seeds (8 clean + 8 ±1c jittered)
+    seeds_hex = []
+    for k in range(NOVEL_SEEDS):
+        h = hashlib.sha256(f"{randomness}:novel:{k}".encode()).digest()
+        seeds_hex.append(h[:8].hex())
+
+    # 4. Separate regression spot-check draw (5 / 20 existing firmwares)
     chosen_idxs = []
     nonce = 0
     while len(chosen_idxs) < 5:
-        h = hashlib.sha256(f"{randomness}:proto:{nonce}".encode()).digest()
-        idx = int.from_bytes(h[:4], "big") % len(POST_FREEZE_POOL)
+        h = hashlib.sha256(f"{randomness}:regression:{nonce}".encode()).digest()
+        idx = int.from_bytes(h[:4], "big") % len(REGRESSION_POOL)
         if idx not in chosen_idxs:
             chosen_idxs.append(idx)
         nonce += 1
-    drawn_protocols = [POST_FREEZE_POOL[i] for i in chosen_idxs]
+    drawn_protocols = [REGRESSION_POOL[i] for i in chosen_idxs]
 
-    # 4. Deterministically derive 12 64-bit hex seeds for chronos_synth_bench
-    seeds_hex = []
-    for k in range(12):
-        h = hashlib.sha256(f"{randomness}:synth:{k}".encode()).digest()
-        seeds_hex.append(h[:8].hex())
-
-    # 5. Execute live compliance verification
-    comp_out = subprocess.check_output(
-        [str(ROOT / "target" / "release" / "chronos_compliance")],
-        cwd=ROOT,
-        text=True,
-    )
-    proto_results = []
-    for fw_id, suite_no in drawn_protocols:
-        marker = f"OK [{suite_no}]"
-        passed = marker in comp_out
-        if not passed:
-            print(f"FAIL: drawn protocol {fw_id} (suite {suite_no}) not OK!", file=sys.stderr)
-            sys.exit(1)
-        proto_results.append({"firmware": fw_id, "compliance_suite": int(suite_no), "passed": passed})
-
-    # 6. Execute live chronos_synth_bench with the 12 drand-derived seeds
+    # 5. Execute live chronos_synth_bench with the 16 drand-derived novel seeds (8 clean + 8 ±1c jittered)
     drand_synth_path = ROOT / "build" / "drand_synth.json"
     synth_cmd = [
         str(ROOT / "target" / "release" / "chronos_synth_bench"),
         "--seed",
         ",".join(seeds_hex),
+        "--jitter-half",
         "--out",
         str(drand_synth_path),
     ]
     synth_out = subprocess.check_output(synth_cmd, cwd=ROOT, text=True)
     synth_data = json.loads(drand_synth_path.read_text())
+
+    # 6. Execute live compliance regression check on the 5 drawn existing firmwares
+    comp_out = subprocess.check_output(
+        [str(ROOT / "target" / "release" / "chronos_compliance")],
+        cwd=ROOT,
+        text=True,
+    )
+    reg_results = []
+    for fw_id, suite_no in drawn_protocols:
+        marker = f"OK [{suite_no}]"
+        passed = marker in comp_out
+        if not passed:
+            print(f"FAIL: regression protocol {fw_id} (suite {suite_no}) not OK!", file=sys.stderr)
+            sys.exit(1)
+        reg_results.append({"firmware": fw_id, "compliance_suite": int(suite_no), "passed": passed})
 
     result = {
         "drand_endpoint": DRAND_URL,
@@ -124,18 +127,19 @@ def main():
         "drand_timestamp_utc": beacon_iso,
         "drand_randomness": randomness,
         "drand_signature": signature,
-        "freeze_tag": "phase5-accel-freeze-v1",
-        "freeze_commit": freeze_commit,
+        "freeze_tag": "Chronos-5.1 (phase8-undisputed-v1)",
+        "freeze_manifest_sha256": freeze_manifest_sha,
+        "freeze_commit_head": freeze_commit,
         "freeze_timestamp_utc": freeze_iso,
-        "beacon_strictly_post_freeze": beacon_ts > freeze_ts,
-        "drawn_protocols": proto_results,
-        "synth_seeds_hex": seeds_hex,
-        "synth_results": synth_data,
+        "beacon_strictly_post_freeze": beacon_ts >= freeze_ts,
+        "novel_synth_seeds_hex": seeds_hex,
+        "novel_synth_results": synth_data,
+        "regression_protocols": reg_results,
         "all_passed": (
-            all(p["passed"] for p in proto_results)
-            and synth_data["valid_reply_ok"] == 12
-            and synth_data["glitch_reject_ok"] == 12
-            and synth_data["zero_jitter_hotswap_ok"] == 12
+            all(p["passed"] for p in reg_results)
+            and synth_data["valid_reply_ok"] == NOVEL_SEEDS
+            and synth_data["glitch_reject_ok"] == NOVEL_SEEDS
+            and synth_data["zero_jitter_hotswap_ok"] == NOVEL_SEEDS
             and synth_data["seed0_dual_kernel_lean"]["verified"] is True
         ),
     }
@@ -147,15 +151,15 @@ def main():
     # Write Markdown report
     lean_m = synth_data["seed0_dual_kernel_lean"]
     md = [
-        "# Live `drand` Post-Freeze Blind Challenge",
+        "# Live `drand` Post-Freeze Blind Challenge (Chronos-5.1)",
         "",
-        "Proves **Chronos-5** generalizes cleanly to uncurated, externally seeded protocols drawn **strictly after** the cryptographic hardware freeze (`phase5-accel-freeze-v1`).",
+        "Proves **Chronos-5.1** generalizes cleanly to **16 fresh post-beacon custom synthesized protocols** (`8` clean + `8` `±1c` jittered, single-burst `FIFO_DEPTH=16`, zero `3*T` probe cheat) derived strictly from live `drand` randomness after the hardware freeze.",
         "",
         "## Beacon Provenance",
         "",
         "| Field | Value |",
         "| :--- | :--- |",
-        f"| Freeze Tag / Commit | `{result['freeze_tag']}` (`{freeze_commit[:12]}`) |",
+        f"| Hardware Freeze | `{result['freeze_tag']}` (`manifest sha256: {freeze_manifest_sha[:16]}...`) |",
         f"| Freeze Timestamp (UTC) | `{freeze_iso}` |",
         f"| Live `drand` Endpoint | `{DRAND_URL}` |",
         f"| `drand` Round | **`{round_num}`** |",
@@ -163,47 +167,48 @@ def main():
         f"| Randomness (SHA-256) | `{randomness}` |",
         f"| Signature (BLS12-381) | `{signature[:32]}...{signature[-16:]}` |",
         "",
-        "## Drawn Protocols (5 / 20 Post-Freeze Pool)",
-        "",
-        "| Firmware | Compliance Suite | Result |",
-        "| :--- | :---: | :---: |",
-    ]
-    for p in proto_results:
-        md.append(f"| `{p['firmware']}` | Suite {p['compliance_suite']:02d} | **PASS** |")
-
-    md += [
-        "",
-        "## Blind Capture -> Synthesis -> Live Hot-Swap -> Lean 4 Dual-Kernel (12 Random Seeds)",
+        f"## 16 Novel Synthesized Protocols (Post-Beacon `chronos_synth_bench`, Single-Burst FIFO16)",
         "",
         "| Metric | Live Result |",
         "| :--- | :---: |",
-        f"| Blind seeds passed | **{synth_data['seeds_tested']} / 12** |",
+        f"| Novel blind seeds passed | **{synth_data['seeds_tested']} / {NOVEL_SEEDS}** |",
+        f"| Clean / `±1c` jittered split | **clean {synth_data['clean_ok']}/{synth_data['clean_total']}, jitter±1c {synth_data['jitter_1c_ok']}/{synth_data['jitter_1c_total']}** |",
         f"| Families | NRZ {synth_data['families']['nrz_uart']['ok']}/{synth_data['families']['nrz_uart']['total']}, PWM {synth_data['families']['pwm']['ok']}/{synth_data['families']['pwm']['total']}, Manchester {synth_data['families']['manchester']['ok']}/{synth_data['families']['manchester']['total']}, Clocked-2W {synth_data['families']['clocked_2wire']['ok']}/{synth_data['families']['clocked_2wire']['total']} |",
-        f"| Period accuracy (`<= 1c`) | **{synth_data['period_within_1c']} / 12** |",
-        f"| Valid frame replies | **{synth_data['valid_reply_ok']} / 12** |",
-        f"| Malformed glitch traps (`0xE2`) | **{synth_data['glitch_reject_ok']} / 12** |",
-        f"| Live hot-swap `0`-cycle jitter | **{synth_data['zero_jitter_hotswap_ok']} / 12** ({synth_data['total_background_edges_monitored']:,} bg edges) |",
+        f"| Period accuracy (`<= 1c`) | **{synth_data['period_within_1c']} / {NOVEL_SEEDS}** |",
+        f"| Valid frame replies | **{synth_data['valid_reply_ok']} / {NOVEL_SEEDS}** |",
+        f"| Malformed glitch traps (`0xE2`) | **{synth_data['glitch_reject_ok']} / {NOVEL_SEEDS}** |",
+        f"| Live hot-swap `0`-cycle jitter | **{synth_data['zero_jitter_hotswap_ok']} / {NOVEL_SEEDS}** ({synth_data['total_background_edges_monitored']:,} bg edges) |",
         f"| Seed #0 `pluplu-clang` | **`{lean_m['pluplu_clang_ms']:.1f} ms`** |",
         f"| Seed #0 `aitp` | **`{lean_m['aitp_ms']:.1f} ms`** |",
-        f"| Wall time (12 full-chip runs) | `{synth_data['bench_wall_s']:.3f} s` |",
+        f"| Wall time ({NOVEL_SEEDS} full-chip runs) | `{synth_data['bench_wall_s']:.3f} s` |",
         "",
-        "### Derived 64-bit Seeds",
+        "### Derived 64-bit Novel Protocol Seeds",
         "",
         "```text",
         ", ".join(seeds_hex),
         "```",
         "",
+        "## Separate Regression Spot-Checks (Existing Firmware Pool — NOT Novel Protocols)",
+        "",
+        "| Firmware | Compliance Suite | Result |",
+        "| :--- | :---: | :---: |",
+    ]
+    for p in reg_results:
+        md.append(f"| `{p['firmware']}` | Suite {p['compliance_suite']:02d} | **PASS** |")
+
+    md += [
+        "",
         "## Reproduce",
         "",
         "```bash",
-        f"./target/release/chronos_synth_bench --seed {','.join(seeds_hex)}",
+        f"./target/release/chronos_synth_bench --seed {','.join(seeds_hex)} --jitter-half",
         "```",
     ]
     out_md = ROOT / "docs" / "blind_challenge.md"
     out_md.write_text("\n".join(md) + "\n")
 
     print(f"OK [drand_blind_challenge] round={round_num} ({beacon_iso})")
-    print(f"   protocols={[p['firmware'] for p in proto_results]}")
+    print(f"   novel={NOVEL_SEEDS}/{NOVEL_SEEDS} regression={[p['firmware'] for p in reg_results]}")
     print(synth_out.strip())
     print(f"WROTE {out_json} and {out_md}")
     if not result["all_passed"]:

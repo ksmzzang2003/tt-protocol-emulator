@@ -1,88 +1,99 @@
 {
   "drand_endpoint": "https://api.drand.sh/public/latest",
-  "drand_round": 6773764,
-  "drand_timestamp_utc": "2026-12-30T15:19:00+00:00",
-  "drand_randomness": "fe118fc2900def90b28aecc1368c5d1fec97a97c7e0150bbd50e898e31e07d37",
-  "drand_signature": "9314f24abe6001501f7fc4d30576916fefb407f408d93ccaf7c68982eccda47689dfd191fdbfbf3a2ef4d5e668cd1abc19b3cfc1b8ab986a30e1927e745ad887b57834e8fde00da7cff8ee9446b35ce94ea4df608bb253c0790d6fe255a7f445",
-  "freeze_tag": "phase5-accel-freeze-v1",
-  "freeze_commit": "862889215574f2900192a72b9fa2af24a3036c6c",
-  "freeze_timestamp_utc": "2026-12-30T14:52:43+00:00",
+  "drand_round": 6776025,
+  "drand_timestamp_utc": "2026-12-31T10:09:30+00:00",
+  "drand_randomness": "12c8cace6491e5b1c985b52a1cad0955fa0f6cb73abe08fd0d816fddc8e7bbdd",
+  "drand_signature": "b95831ec18eff2a686f566c2a5e9a2dda2aeb1480c5f576e0abc9cb6803ed72536a045546110123336ea9ed977f7854f067e4dc9c7fd11d87b6ab5ad05481b6325ab34838d0a92262a17237c2da4f6f337c6cfb8d124d49412f84eebf9aef93f",
+  "freeze_tag": "Chronos-5.1 (phase8-undisputed-v1)",
+  "freeze_manifest_sha256": "8f5037d87dd9a8568640000a15e325538abacf76ceff553cfd373acdf0d0ee26",
+  "freeze_commit_head": "4389af3875de70f671da406d4ef0bf3c381057f8",
+  "freeze_timestamp_utc": "2026-12-31T10:09:13+00:00",
   "beacon_strictly_post_freeze": true,
-  "drawn_protocols": [
+  "novel_synth_seeds_hex": [
+    "708be5c76f54327c",
+    "3944f02e3417a2f3",
+    "e89018424123195e",
+    "f5ecfdd51421364b",
+    "e5a5e4673c5b6d96",
+    "cd9cc64ec7cd1d81",
+    "a6757a34433f5b07",
+    "c700851bd9a201bf",
+    "ed0d0c0b6c2c3b32",
+    "6c7ff7f7cd8ce4d7",
+    "9d9390d071994e8b",
+    "0b0f7e06b53b521e",
+    "98a17c3deb0fa33d",
+    "47dbd6c24afef5df",
+    "13d23171d1a64d9c",
+    "372b29154bc4ebc3"
+  ],
+  "novel_synth_results": {
+    "seeds_tested": 16,
+    "single_burst_fifo16": true,
+    "no_3t_probe_cheat": true,
+    "clean_ok": 8,
+    "clean_total": 8,
+    "jitter_1c_ok": 8,
+    "jitter_1c_total": 8,
+    "bench_wall_s": 0.111,
+    "families": {
+      "nrz_uart": {
+        "ok": 4,
+        "total": 4
+      },
+      "pwm": {
+        "ok": 4,
+        "total": 4
+      },
+      "manchester": {
+        "ok": 4,
+        "total": 4
+      },
+      "clocked_2wire": {
+        "ok": 4,
+        "total": 4
+      }
+    },
+    "period_within_1c": 16,
+    "valid_reply_ok": 16,
+    "glitch_reject_ok": 16,
+    "zero_jitter_hotswap_ok": 16,
+    "total_background_edges_monitored": 73489,
+    "seed0_dual_kernel_lean": {
+      "verified": true,
+      "lean_compile_ms": 988.03,
+      "leanexport_ms": 6504.8,
+      "pluplu_clang_ms": 207.59,
+      "aitp_ms": 427.5,
+      "total_ms": 8127.92
+    }
+  },
+  "regression_protocols": [
     {
-      "firmware": "modbus_rtu_rx",
+      "firmware": "lin_responder",
       "compliance_suite": 20,
       "passed": true
     },
     {
-      "firmware": "hdlc_rx",
+      "firmware": "j1850_vpw_tx",
       "compliance_suite": 20,
       "passed": true
     },
     {
-      "firmware": "sent_tx",
+      "firmware": "dmx512_tx",
       "compliance_suite": 20,
       "passed": true
     },
     {
-      "firmware": "dht22_master",
+      "firmware": "spi_flash_read",
       "compliance_suite": 22,
       "passed": true
     },
     {
-      "firmware": "can_rx",
+      "firmware": "mil1553_bc",
       "compliance_suite": 20,
       "passed": true
     }
   ],
-  "synth_seeds_hex": [
-    "6bda90af8fc7c04a",
-    "3e88c31ff4f2c577",
-    "c30ce5e3607e89d7",
-    "8baaafc68e03752a",
-    "02027ae1481f69c3",
-    "df4fea46c72ebbdc",
-    "797c4e129bc84975",
-    "d6c7f07e040ac20e",
-    "2bb5b9f3f0d2c580",
-    "0f46a35957e15dff",
-    "989f24bfaa82de3f",
-    "452460fe70714acf"
-  ],
-  "synth_results": {
-    "seeds_tested": 12,
-    "bench_wall_s": 0.088,
-    "families": {
-      "nrz_uart": {
-        "ok": 3,
-        "total": 3
-      },
-      "pwm": {
-        "ok": 3,
-        "total": 3
-      },
-      "manchester": {
-        "ok": 3,
-        "total": 3
-      },
-      "clocked_2wire": {
-        "ok": 3,
-        "total": 3
-      }
-    },
-    "period_within_1c": 12,
-    "valid_reply_ok": 12,
-    "glitch_reject_ok": 12,
-    "zero_jitter_hotswap_ok": 12,
-    "total_background_edges_monitored": 55823,
-    "seed0_dual_kernel_lean": {
-      "verified": true,
-      "lean_compile_ms": 141.2,
-      "leanexport_ms": 6068.27,
-      "pluplu_clang_ms": 205.27,
-      "aitp_ms": 420.35,
-      "total_ms": 6835.08
-    }
-  },
   "all_passed": true
 }

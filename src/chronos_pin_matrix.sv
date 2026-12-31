@@ -40,16 +40,20 @@ module chronos_pin_matrix #(
     input  wire [N_LANES*8-1:0] lane_pin_oe_flat,
     input  wire [N_LANES*8-1:0] lane_od_mask_flat
 );
-    // Input synchronizer (1-FF low latency stage for deterministic capture)
-    reg [7:0] ui_sync_q;
-    reg [7:0] uio_sync_q;
+    // Input synchronizer (full 2-FF CDC-safe stages on ALL 16 protocol inputs!)
+    reg [7:0] ui_sync1_q, ui_sync_q;
+    reg [7:0] uio_sync1_q, uio_sync_q;
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
-            ui_sync_q  <= 8'd0;
-            uio_sync_q <= 8'd0;
+            ui_sync1_q  <= 8'd0;
+            ui_sync_q   <= 8'd0;
+            uio_sync1_q <= 8'd0;
+            uio_sync_q  <= 8'd0;
         end else begin
-            ui_sync_q  <= ui_in;
-            uio_sync_q <= uio_in;
+            ui_sync1_q  <= ui_in;
+            ui_sync_q   <= ui_sync1_q;
+            uio_sync1_q <= uio_in;
+            uio_sync_q  <= uio_sync1_q;
         end
     end
 
@@ -143,8 +147,10 @@ module chronos_pin_matrix #(
 
 `ifdef FORMAL
     reg f_past_valid = 1'b0;
+    reg f_past_valid2 = 1'b0;
     always @(posedge clk) begin
-        f_past_valid <= 1'b1;
+        f_past_valid  <= 1'b1;
+        f_past_valid2 <= f_past_valid;
         if (!f_past_valid) assume (!rst_n);
 
         // Host SPI is strictly isolated when pin_reclaim == 1
@@ -158,17 +164,19 @@ module chronos_pin_matrix #(
             end else begin
                 // Unbounded global open-drain non-contention across all 8 bidirectional pads!
                 assert (($past(cand_uio_od) & uio_out & uio_oe) == 8'd0);
-                // Per-lane aligned bidirectional feedback invariants
-                assert (lane_pin_in_flat[0*8 +: 2] == $past(uio_in[1:0]));
-                assert (lane_pin_in_flat[1*8 +: 2] == $past(uio_in[3:2]));
-                assert (lane_pin_in_flat[2*8 +: 2] == $past(uio_in[5:4]));
-                assert (lane_pin_in_flat[3*8 +: 2] == $past(uio_in[7:6]));
-                if (pin_reclaim) begin
-                    assert (lane_pin_in_flat[0*8 + 5 +: 3] == $past(ui_in[2:0]));
-                end
             end
             cover (rst_n && pin_reclaim);
             cover (rst_n && cand_uio_od != 8'd0 && uio_oe != 8'd0);
+        end
+        if (f_past_valid2 && rst_n && $past(rst_n) && $past(rst_n, 2)) begin
+            // Per-lane aligned 2-FF synchronized bidirectional feedback invariants
+            assert (lane_pin_in_flat[0*8 +: 2] == $past(uio_in[1:0], 2));
+            assert (lane_pin_in_flat[1*8 +: 2] == $past(uio_in[3:2], 2));
+            assert (lane_pin_in_flat[2*8 +: 2] == $past(uio_in[5:4], 2));
+            assert (lane_pin_in_flat[3*8 +: 2] == $past(uio_in[7:6], 2));
+            if (pin_reclaim) begin
+                assert (lane_pin_in_flat[0*8 + 5 +: 3] == $past(ui_in[2:0], 2));
+            end
         end
     end
 `endif

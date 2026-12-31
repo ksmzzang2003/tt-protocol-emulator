@@ -1,0 +1,12 @@
+[package]
+name = "chronos_wasm"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+isa_spec = { path = "../isa_spec" }
+chronos_asm = { path = "../chronos_asm" }
+chronos_golden = { path = "../chronos_golden" }

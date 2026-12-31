@@ -1,51 +1,52 @@
-# Live `drand` Post-Freeze Blind Challenge
+# Live `drand` Post-Freeze Blind Challenge (Chronos-5.1)
 
-Proves **Chronos-5** generalizes cleanly to uncurated, externally seeded protocols drawn **strictly after** the cryptographic hardware freeze (`phase5-accel-freeze-v1`).
+Proves **Chronos-5.1** generalizes cleanly to **16 fresh post-beacon custom synthesized protocols** (`8` clean + `8` `±1c` jittered, single-burst `FIFO_DEPTH=16`, zero `3*T` probe cheat) derived strictly from live `drand` randomness after the hardware freeze.
 
 ## Beacon Provenance
 
 | Field | Value |
 | :--- | :--- |
-| Freeze Tag / Commit | `phase5-accel-freeze-v1` (`862889215574`) |
-| Freeze Timestamp (UTC) | `2026-12-30T14:52:43+00:00` |
+| Hardware Freeze | `Chronos-5.1 (phase8-undisputed-v1)` (`manifest sha256: 8f5037d87dd9a856...`) |
+| Freeze Timestamp (UTC) | `2026-12-31T10:09:13+00:00` |
 | Live `drand` Endpoint | `https://api.drand.sh/public/latest` |
-| `drand` Round | **`6773764`** |
-| `drand` Timestamp (UTC) | `2026-12-30T15:19:00+00:00` (**post-freeze verified**) |
-| Randomness (SHA-256) | `fe118fc2900def90b28aecc1368c5d1fec97a97c7e0150bbd50e898e31e07d37` |
-| Signature (BLS12-381) | `9314f24abe6001501f7fc4d30576916f...790d6fe255a7f445` |
+| `drand` Round | **`6776025`** |
+| `drand` Timestamp (UTC) | `2026-12-31T10:09:30+00:00` (**post-freeze verified**) |
+| Randomness (SHA-256) | `12c8cace6491e5b1c985b52a1cad0955fa0f6cb73abe08fd0d816fddc8e7bbdd` |
+| Signature (BLS12-381) | `b95831ec18eff2a686f566c2a5e9a2dd...12f84eebf9aef93f` |
 
-## Drawn Protocols (5 / 20 Post-Freeze Pool)
-
-| Firmware | Compliance Suite | Result |
-| :--- | :---: | :---: |
-| `modbus_rtu_rx` | Suite 20 | **PASS** |
-| `hdlc_rx` | Suite 20 | **PASS** |
-| `sent_tx` | Suite 20 | **PASS** |
-| `dht22_master` | Suite 22 | **PASS** |
-| `can_rx` | Suite 20 | **PASS** |
-
-## Blind Capture -> Synthesis -> Live Hot-Swap -> Lean 4 Dual-Kernel (12 Random Seeds)
+## 16 Novel Synthesized Protocols (Post-Beacon `chronos_synth_bench`, Single-Burst FIFO16)
 
 | Metric | Live Result |
 | :--- | :---: |
-| Blind seeds passed | **12 / 12** |
-| Families | NRZ 3/3, PWM 3/3, Manchester 3/3, Clocked-2W 3/3 |
-| Period accuracy (`<= 1c`) | **12 / 12** |
-| Valid frame replies | **12 / 12** |
-| Malformed glitch traps (`0xE2`) | **12 / 12** |
-| Live hot-swap `0`-cycle jitter | **12 / 12** (55,823 bg edges) |
-| Seed #0 `pluplu-clang` | **`205.3 ms`** |
-| Seed #0 `aitp` | **`420.4 ms`** |
-| Wall time (12 full-chip runs) | `0.088 s` |
+| Novel blind seeds passed | **16 / 16** |
+| Clean / `±1c` jittered split | **clean 8/8, jitter±1c 8/8** |
+| Families | NRZ 4/4, PWM 4/4, Manchester 4/4, Clocked-2W 4/4 |
+| Period accuracy (`<= 1c`) | **16 / 16** |
+| Valid frame replies | **16 / 16** |
+| Malformed glitch traps (`0xE2`) | **16 / 16** |
+| Live hot-swap `0`-cycle jitter | **16 / 16** (73,489 bg edges) |
+| Seed #0 `pluplu-clang` | **`207.6 ms`** |
+| Seed #0 `aitp` | **`427.5 ms`** |
+| Wall time (16 full-chip runs) | `0.111 s` |
 
-### Derived 64-bit Seeds
+### Derived 64-bit Novel Protocol Seeds
 
 ```text
-6bda90af8fc7c04a, 3e88c31ff4f2c577, c30ce5e3607e89d7, 8baaafc68e03752a, 02027ae1481f69c3, df4fea46c72ebbdc, 797c4e129bc84975, d6c7f07e040ac20e, 2bb5b9f3f0d2c580, 0f46a35957e15dff, 989f24bfaa82de3f, 452460fe70714acf
+708be5c76f54327c, 3944f02e3417a2f3, e89018424123195e, f5ecfdd51421364b, e5a5e4673c5b6d96, cd9cc64ec7cd1d81, a6757a34433f5b07, c700851bd9a201bf, ed0d0c0b6c2c3b32, 6c7ff7f7cd8ce4d7, 9d9390d071994e8b, 0b0f7e06b53b521e, 98a17c3deb0fa33d, 47dbd6c24afef5df, 13d23171d1a64d9c, 372b29154bc4ebc3
 ```
+
+## Separate Regression Spot-Checks (Existing Firmware Pool — NOT Novel Protocols)
+
+| Firmware | Compliance Suite | Result |
+| :--- | :---: | :---: |
+| `lin_responder` | Suite 20 | **PASS** |
+| `j1850_vpw_tx` | Suite 20 | **PASS** |
+| `dmx512_tx` | Suite 20 | **PASS** |
+| `spi_flash_read` | Suite 22 | **PASS** |
+| `mil1553_bc` | Suite 20 | **PASS** |
 
 ## Reproduce
 
 ```bash
-./target/release/chronos_synth_bench --seed 6bda90af8fc7c04a,3e88c31ff4f2c577,c30ce5e3607e89d7,8baaafc68e03752a,02027ae1481f69c3,df4fea46c72ebbdc,797c4e129bc84975,d6c7f07e040ac20e,2bb5b9f3f0d2c580,0f46a35957e15dff,989f24bfaa82de3f,452460fe70714acf
+./target/release/chronos_synth_bench --seed 708be5c76f54327c,3944f02e3417a2f3,e89018424123195e,f5ecfdd51421364b,e5a5e4673c5b6d96,cd9cc64ec7cd1d81,a6757a34433f5b07,c700851bd9a201bf,ed0d0c0b6c2c3b32,6c7ff7f7cd8ce4d7,9d9390d071994e8b,0b0f7e06b53b521e,98a17c3deb0fa33d,47dbd6c24afef5df,13d23171d1a64d9c,372b29154bc4ebc3 --jitter-half
 ```

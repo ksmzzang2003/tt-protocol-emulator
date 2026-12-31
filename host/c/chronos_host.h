@@ -38,7 +38,7 @@ extern "C" {
 
 #define CHRONOS_NUM_LANES        5u
 #define CHRONOS_SRAM_DEPTH       256u
-#define CHRONOS_FIFO_DEPTH       8u
+#define CHRONOS_FIFO_DEPTH       16u
 
 typedef struct {
     void *ctx;

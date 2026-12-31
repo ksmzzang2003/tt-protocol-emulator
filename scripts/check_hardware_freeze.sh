@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Cryptographic Hardware Freeze check for signed-off Chronos-5 silicon (phase5-gds-signoff-v1).
+# Cryptographic Hardware Freeze check for signed-off Chronos-5.1 silicon (phase8-undisputed-v1).
 # Ensures RTL, SRAM blackbox, LibreLane config, SDC, PDN, and info.yaml stay bit-for-bit frozen
 # while firmware, formal proofs, benchmarks, browser demos, and host SDKs iterate rapidly.
 #
@@ -46,4 +46,4 @@ if [ ! -f "$MANIFEST" ]; then
 fi
 
 shasum -a 256 -c "$MANIFEST" >/dev/null
-echo "OK   [hw-freeze] ${#FROZEN_FILES[@]}/${#FROZEN_FILES[@]} frozen silicon files match phase5-gds-signoff-v1 SHA-256"
+echo "OK   [hw-freeze] ${#FROZEN_FILES[@]}/${#FROZEN_FILES[@]} frozen silicon files match Chronos-5.1 (phase8-undisputed-v1) SHA-256"

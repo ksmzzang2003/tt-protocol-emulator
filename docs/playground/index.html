@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chronos-5 Interactive Silicon Playground</title>
+<title>Chronos-5.1 Interactive Silicon Playground (Real Rust WASM)</title>
 <style>
   :root {
     --bg: #0b0f17;
@@ -103,15 +103,15 @@
 <body>
 <header>
   <div>
-    <h1><span>Chronos-5</span> Interactive Silicon Playground</h1>
-    <div style="font-size:12px;color:var(--muted)">Tiny Tapeout × Jane Street Protocol Emulator ASIC · <code>tt_um_chronos</code> · <code>ihp-sg13cmos5l</code> 8×4 tiles</div>
+    <h1><span>Chronos-5.1</span> Interactive Silicon Playground</h1>
+    <div style="font-size:12px;color:var(--muted)">Tiny Tapeout × Jane Street Protocol Emulator ASIC · <code>tt_um_chronos</code> · <code>ihp-sg13cmos5l</code> 8×4 tiles · Real Rust WASM</div>
   </div>
   <div class="badges">
     <span class="badge ok">HW-Frozen 17/17 SHA-256</span>
     <span class="badge ok">0 DRC / 0 Ant / 0 LVS</span>
-    <span class="badge ok">54.57–135.99 MHz</span>
+    <span class="badge ok">57.59–147.03 MHz</span>
     <span class="badge ok" id="hdr-fw-count">108 Firmwares</span>
-    <span class="badge ok" id="hdr-lean-count">333 Lean Thms</span>
+    <span class="badge ok" id="hdr-lean-count">359 Lean Thms</span>
     <span class="badge ok" id="hdr-sby-count">41 SBY Tasks</span>
     <a class="badge ok" href="../" style="text-decoration:none;border-color:rgba(56,189,248,0.6);color:#38bdf8;font-weight:600">3D GDS Viewer ↗</a>
   </div>
@@ -141,15 +141,15 @@
           </div>
           <div class="row">
             <input id="tx-fifo-hex" value="0xA5, 0x5A" style="width:150px" title="TX FIFO bytes (hex or ASCII)" />
-            <button class="btn" id="btn-run-sim">Run Exact JS Sim</button>
+            <button class="btn" id="btn-run-sim">Run Real Rust WASM Sim</button>
           </div>
         </div>
-        <h3>Logic Analyzer Waveform (Cycle-Accurate Chronos-5 JS Interpreter)</h3>
+        <h3>Logic Analyzer Waveform (Real Rust WASM: <code>chronos_asm</code> + <code>chronos_golden::Lane</code>, up to 4,096 cycles)</h3>
         <canvas id="cv-studio" width="900" height="220"></canvas>
         <div id="sim-summary" style="font-size:12px;color:var(--green);margin-top:6px"></div>
         <h3>Source Assembly (editable)</h3>
         <textarea id="fw-asm" rows="13"></textarea>
-        <h3>Certified Timing Blocks (Lean 4 <code>decide</code> — Dual-Kernel Audited)</h3>
+        <h3>Certified Timing Blocks (Lean 4 `decide` — Dual-Kernel Audited)</h3>
         <div id="fw-timings"></div>
       </div>
     </div>
@@ -192,7 +192,7 @@
       </div>
       <canvas id="cv-synth" width="1200" height="160" style="margin-top:10px"></canvas>
       <div id="synth-infer" style="font-size:13px;margin:10px 0;color:var(--green)"></div>
-      <div class="grid2" style="grid-template-columns: minmax(0, 1fr) minmax(0, 1fr)">
+      <div class="grid2" style="grid-template-columns: 1fr 1fr">
         <div><h3>Synthesized Chronos-5 ASM</h3><pre id="synth-asm"></pre></div>
         <div><h3>Generated Lean 4 Zero-Drift Cert</h3><pre id="synth-lean"></pre></div>
       </div>
@@ -205,7 +205,7 @@
   <!-- TAB 4: 8x4 DIE EXPLORER -->
   <section id="tab-die" class="tab">
     <div class="card">
-      <h2>Chronos-5 8×4 Physical Die Explorer (<code>ihp-sg13cmos5l</code>, 1,724.16 × 710.64 µm)</h2>
+      <h2>Chronos-5.1 8×4 Physical Die Explorer (<code>ihp-sg13cmos5l</code>, 1,724.16 × 710.64 µm)</h2>
       <div class="stats-grid" id="die-stats"></div>
       <div class="die-wrap">
         <img src="../chronos5_gds_layout.png" alt="Chronos-5 8x4 GDS Layout" />
@@ -226,13 +226,14 @@
           <text x="348" y="80" fill="#e6edf7" font-size="12">5 Lanes + XBar + Host SPI + Pin Matrix</text>
         </svg>
       </div>
-      <div id="die-note" style="font-size:12px;color:var(--muted);margin-top:8px">Overlay is conceptual block placement over the signed-off <code>chronos5_gds_layout.png</code> render (0 DRT DRC, 0 KLayout DRC, 0 Antenna, 0 Netgen LVS).</div>
+      <div id="die-note" style="font-size:12px;color:var(--muted);margin-top:8px">Overlay is conceptual block placement over the signed-off GDS render (0 DRT DRC, 0 KLayout DRC, 0 Antenna, 0 Netgen LVS).</div>
       <h3>3-Corner Post-RCX Pin-to-Pin Output Skew (<code>ps</code>-Exact, Registered FFs @ 0.039 pF)</h3>
       <div id="skew-table-wrap"></div>
     </div>
   </section>
 </main>
 
+<script src="wasm_bundle.js"></script>
 <script src="data.js"></script>
 <script>
 const D = window.CHRONOS_DATA;
@@ -271,7 +272,7 @@ function renderList(filter = '') {
 }
 document.getElementById('fw-search').addEventListener('input', e => renderList(e.target.value));
 
-// Real cycle-accurate Chronos-5 ISA JS assembler & interpreter (exact 1 + delay stepping, labels, loops, call/ret, OD clamp, CRC)
+// Real Rust WebAssembly Chronos-5.1 engine (`chronos_asm` + `chronos_golden::Lane`)
 function parseNumJS(tok) {
   if (!tok) return 0;
   const s = tok.replace(/_/g, '');
@@ -282,128 +283,67 @@ function parseNumJS(tok) {
 function parseTxBytes(str) {
   return str.split(/[,\s]+/).filter(Boolean).map(t => parseNumJS(t) & 0xFF);
 }
-function simAsm(src, txInit = [0xA5, 0x5A]) {
-  const labels = {};
-  const instrs = [];
-  for (const raw of src.split('\n')) {
-    let ln = raw.split(';')[0].split('//')[0].trim();
-    if (!ln || ln.startsWith('.')) continue;
-    if (ln.includes(':')) {
-      const idx = ln.indexOf(':');
-      labels[ln.slice(0, idx).trim()] = instrs.length;
-      ln = ln.slice(idx + 1).trim();
-      if (!ln) continue;
-    }
-    const dm = ln.match(/\[(\d+)\]/);
-    const delay = dm ? Math.min(31, parseInt(dm[1], 10)) : 0;
-    const sm = ln.match(/\bside\s+(0x[0-9a-fA-F]+|\d+)/i);
-    const sideEn = !!sm;
-    const sideVal = sm ? (parseNumJS(sm[1]) & 0xF) : 0;
-    const cleaned = ln.replace(/\[[^\]]*\]/g, '').replace(/\bside\s+(0x[0-9a-fA-F]+|\d+)/gi, '').trim();
-    const parts = cleaned.split(/[\s,]+/).filter(Boolean);
-    instrs.push({ op: (parts[0] || '').toLowerCase(), args: parts.slice(1), delay, sideEn, sideVal });
+const utf8Enc = new TextEncoder();
+const utf8Dec = new TextDecoder();
+let chronosWasm = null;
+let chronosWasmErr = null;
+const chronosWasmReady = (async () => {
+  try {
+    if (!window.CHRONOS_WASM_B64) throw new Error('CHRONOS_WASM_B64 missing');
+    const bin = atob(window.CHRONOS_WASM_B64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const { instance } = await WebAssembly.instantiate(bytes, {});
+    chronosWasm = instance.exports;
+    return chronosWasm;
+  } catch (e) {
+    chronosWasmErr = String(e);
+    return null;
   }
-  const regs = { r0:0, r1:0, r2:0, r3:0, osr:0, isr:0, edge_delta:30, status:0 };
-  const getR = k => regs[(k || '').toLowerCase()] ?? parseNumJS(k);
-  const setR = (k, v) => { const kl = (k || '').toLowerCase(); if (kl in regs) regs[kl] = v & 0xFFFF; };
-  const tx = [...txInit], rx = [];
-  const retStack = [];
-  let pc = 0, pin = 1, od = 0, lfsr = 0, crcPoly = 0x07, crcW = 8;
-  let loopStart = 0, loopEnd = -1, loopCnt = 0, loopAct = false;
-  let flagZ = false, flagC = false, halted = false, trapped = false;
+})();
+
+function runWasmSim(src, txInit = [0xA5, 0x5A], maxCycles = 4096) {
+  const w = chronosWasm;
+  if (!w) return { loading: true, error: chronosWasmErr };
+  const mem = new Uint8Array(w.memory.buffer);
+  const srcBytes = utf8Enc.encode(src);
+  const alen = Math.min(srcBytes.length, 16384);
+  const tlen = Math.min(txInit.length, 64);
+  const aptr = w.wasm_asm_buf_ptr();
+  const tptr = w.wasm_tx_buf_ptr();
+  mem.set(srcBytes.subarray(0, alen), aptr);
+  for (let i = 0; i < tlen; i++) mem[tptr + i] = txInit[i] & 0xFF;
+  const cyc = w.wasm_sim(alen, tlen, maxCycles);
+  const mem2 = new Uint8Array(w.memory.buffer);
+  if (cyc === 0) {
+    const elen = w.wasm_err_len();
+    const eptr = w.wasm_err_ptr();
+    const msg = utf8Dec.decode(mem2.subarray(eptr, eptr + elen)) || 'Assembly error';
+    return { error: msg };
+  }
+  const trPtr = w.wasm_trace_ptr();
   const trace = [];
-  const pushTrace = (n, sclk) => {
-    const wire0 = (od & 1) ? ((pin & 1) ? 1 : 0) : (pin & 1);
-    const wire1 = (od & 2) ? ((pin & 2) ? 1 : 0) : ((pin >> 1) & 1);
-    const oe = trapped ? 0 : (od ? ((~pin) & od) ? 1 : 0 : 1);
-    for (let k = 0; k < n && trace.length < 420; k++) trace.push({ ch0: wire0, ch1: wire1, ch2: sclk, oe });
-  };
-  let steps = 0;
-  while (pc >= 0 && pc < instrs.length && trace.length < 420 && steps < 600 && !halted && !trapped) {
-    steps++;
-    const ins = instrs[pc];
-    const a = ins.args;
-    let nextPc = pc + 1;
-    let sclk = ins.sideEn ? (ins.sideVal & 1) : ((pin >> 1) & 1);
-    if (ins.sideEn) pin = (pin & ~0x1E) | ((ins.sideVal & 0xF) << 1);
-    const setFlags = v => { const w = v & 0xFFFF; flagZ = (w === 0); return w; };
-    switch (ins.op) {
-      case 'cfg_od': od = parseNumJS(a[0]) & 0xFF; break;
-      case 'pin_set': pin = parseNumJS(a[0]) & 0x0F; break;
-      case 'pin_set_r': pin = getR(a[0]) & 0x0F; break;
-      case 'pin_set_bit': {
-        const b = parseNumJS(a[0]) & 7, v = parseNumJS(a[1]) & 1;
-        pin = v ? (pin | (1 << b)) : (pin & ~(1 << b)); break;
-      }
-      case 'movl': setR(a[0], parseNumJS(a[1]) & 0xFF); break;
-      case 'movh': setR(a[0], (getR(a[0]) & 0xFF) | ((parseNumJS(a[1]) & 0xFF) << 8)); break;
-      case 'mov': setR(a[0], getR(a[1])); break;
-      case 'osr_imm': regs.osr = parseNumJS(a[0]) & 0xFFFF; break;
-      case 'add': { const s = getR(a[0]) + getR(a[1]); flagC = s > 0xFFFF; setR(a[0], setFlags(s)); break; }
-      case 'addi': { const s = getR(a[0]) + parseNumJS(a[1]); flagC = s > 0xFFFF; setR(a[0], setFlags(s)); break; }
-      case 'sub': { const x = getR(a[0]), y = getR(a[1]); flagC = x < y; setR(a[0], setFlags((x - y) & 0xFFFF)); break; }
-      case 'subi': { const x = getR(a[0]), y = parseNumJS(a[1]); flagC = x < y; setR(a[0], setFlags((x - y) & 0xFFFF)); break; }
-      case 'andi': setR(a[0], setFlags(getR(a[0]) & parseNumJS(a[1]))); break;
-      case 'ori': setR(a[0], setFlags(getR(a[0]) | parseNumJS(a[1]))); break;
-      case 'xori': setR(a[0], setFlags(getR(a[0]) ^ parseNumJS(a[1]))); break;
-      case 'xor': setR(a[0], setFlags(getR(a[0]) ^ getR(a[1]))); break;
-      case 'or': setR(a[0], setFlags(getR(a[0]) | getR(a[1]))); break;
-      case 'shr': setR(a[0], setFlags(getR(a[0]) >>> (getR(a[1]) & 15))); break;
-      case 'shl': setR(a[0], setFlags((getR(a[0]) << (getR(a[1]) & 15)) & 0xFFFF)); break;
-      case 'pull': if (tx.length) { regs.osr = tx.shift(); flagZ = false; } else flagZ = true; break;
-      case 'pull_rd': if (tx.length) { setR(a[0], tx.shift()); flagZ = false; } else { setR(a[0], 0); flagZ = true; } break;
-      case 'push': rx.push(regs.isr & 0xFF); break;
-      case 'push_rs': rx.push(getR(a[0]) & 0xFF); break;
-      case 'clr_isr': regs.isr = 0; break;
-      case 'shift_peek': {
-        const msb = parseNumJS(a[1]) & 1;
-        setR(a[0], msb ? ((regs.osr >> 7) & 1) : (regs.osr & 1)); break;
-      }
-      case 'shift_out': case 'shift_out_raw_crc': case 'shift_out_lut_crc': {
-        const msb = (ins.op === 'shift_out') ? (parseNumJS(a[1]) & 1) : (parseNumJS(a[0]) & 1);
-        const bit = msb ? ((regs.osr >> 7) & 1) : (regs.osr & 1);
-        pin = (pin & ~1) | bit;
-        regs.osr = msb ? ((regs.osr << 1) & 0xFF) : (regs.osr >>> 1);
-        if (ins.op !== 'shift_out') {
-          const fb = (((lfsr >>> (crcW - 1)) & 1) ^ bit);
-          const mask = crcW >= 32 ? 0xFFFFFFFF : ((1 << crcW) - 1);
-          lfsr = ((lfsr << 1) & mask) ^ (fb ? (crcPoly & mask) : 0);
-        }
-        break;
-      }
-      case 'crc_poly_lo': crcPoly = getR(a[0]) & 0xFFFF; break;
-      case 'crc_seed_lo': lfsr = getR(a[0]) & 0xFFFF; break;
-      case 'crc_cfg': crcW = Math.max(1, Math.min(32, parseNumJS(a[0]))); break;
-      case 'crc_rd_lo': setR(a[0], lfsr & 0xFFFF); break;
-      case 'crc_step': {
-        const b = getR(a[0]) & 1, fb = (((lfsr >>> (crcW - 1)) & 1) ^ b);
-        const mask = crcW >= 32 ? 0xFFFFFFFF : ((1 << crcW) - 1);
-        lfsr = ((lfsr << 1) & mask) ^ (fb ? (crcPoly & mask) : 0); break;
-      }
-      case 'loop_set': loopCnt = getR(a[0]); loopStart = pc + 1; loopEnd = labels[a[1]] ?? pc; loopAct = loopCnt > 0; break;
-      case 'djnz': {
-        const v = (getR(a[0]) - 1) & 0xFFFF; setR(a[0], v);
-        if (v !== 0 && (a[1] in labels)) nextPc = labels[a[1]]; break;
-      }
-      case 'jmp': if (a[0] in labels) nextPc = labels[a[0]]; break;
-      case 'bz': if (flagZ && (a[0] in labels)) nextPc = labels[a[0]]; break;
-      case 'bnz': if (!flagZ && (a[0] in labels)) nextPc = labels[a[0]]; break;
-      case 'bc': if (flagC && (a[0] in labels)) nextPc = labels[a[0]]; break;
-      case 'btx_ne': if (tx.length > 0 && (a[0] in labels)) nextPc = labels[a[0]]; break;
-      case 'call': if (a[0] in labels) { retStack.push(pc + 1); nextPc = labels[a[0]]; } break;
-      case 'ret': nextPc = retStack.pop() ?? instrs.length; break;
-      case 'halt': halted = true; break;
-      case 'trap': trapped = true; pin = 0; break;
-      default: break;
-    }
-    pushTrace(1 + ins.delay, sclk);
-    if (!halted && !trapped && loopAct && pc === loopEnd && ins.op !== 'loop_set' && ins.op !== 'jmp') {
-      if (loopCnt > 1) { loopCnt--; nextPc = loopStart; }
-      else { loopAct = false; }
-    }
-    pc = nextPc;
+  let halted = false, trapped = false;
+  for (let i = 0; i < cyc; i++) {
+    const b = mem2[trPtr + i];
+    halted = halted || !!(b & 0x40);
+    trapped = trapped || !!(b & 0x80);
+    trace.push({ ch0: b & 1, ch1: (b >> 1) & 1, ch2: (b >> 2) & 1, oe: (b >> 4) & 1 });
   }
-  return { trace, instrs: instrs.length, steps, halted, trapped, rx, od, lfsr };
+  const rxLen = w.wasm_rx_len();
+  const rxPtr = w.wasm_rx_ptr();
+  const rx = Array.from(mem2.subarray(rxPtr, rxPtr + rxLen));
+  return {
+    trace,
+    cycles: cyc,
+    words: w.wasm_words_len(),
+    od: w.wasm_od_mask(),
+    lfsr: w.wasm_lfsr() >>> 0,
+    trapCode: w.wasm_trap_code(),
+    halted,
+    trapped,
+    rx,
+  };
 }
 
 function drawLogic(canvas, trace, labels) {
@@ -448,14 +388,29 @@ function loadFw(fw) {
 }
 function runStudioSim() {
   const tx = parseTxBytes(document.getElementById('tx-fifo-hex').value);
-  const res = simAsm(document.getElementById('fw-asm').value, tx);
-  drawLogic(document.getElementById('cv-studio'), res.trace.map(t => [t.ch0, t.ch1, t.ch2, t.oe]), ['pin0 TX', 'pin1 CLK', 'side-set', 'oe/act']);
+  const res = runWasmSim(document.getElementById('fw-asm').value, tx, 4096);
+  const sumEl = document.getElementById('sim-summary');
+  if (res.loading) {
+    sumEl.style.color = 'var(--amber)';
+    sumEl.textContent = res.error ? `WASM load failed: ${res.error}` : 'Loading real Rust WASM simulator (chronos_asm + chronos_golden::Lane)...';
+    return;
+  }
+  if (res.error) {
+    sumEl.style.color = 'var(--rose)';
+    sumEl.textContent = `Assembly error: ${res.error}`;
+    return;
+  }
+  sumEl.style.color = 'var(--green)';
+  drawLogic(document.getElementById('cv-studio'), res.trace.map(t => [t.ch0, t.ch1, t.ch2, t.oe]), ['pin0 wire', 'pin1 wire', 'pin2 out', 'pin0 oe']);
   const rxStr = res.rx.length ? ` | RX=[${res.rx.map(b => '0x' + b.toString(16).padStart(2,'0')).join(',')}]` : '';
-  document.getElementById('sim-summary').textContent =
-    `Exact JS Sim: ${res.trace.length} cycles, ${res.steps} ops, ${res.instrs} words${res.od ? `, OD=0x${res.od.toString(16)}` : ''}${res.halted ? ' [HALTED]' : res.trapped ? ' [TRAPPED Hi-Z]' : ''}${rxStr}`;
+  const lfsrStr = ` | LFSR=0x${res.lfsr.toString(16).padStart(8,'0')}`;
+  const stateStr = res.trapped ? ` [TRAPPED 0x${res.trapCode.toString(16).padStart(2,'0')} Hi-Z]` : (res.halted ? ' [HALTED]' : '');
+  sumEl.textContent =
+    `Rust WASM (chronos_golden::Lane): ${res.cycles} cycles, ${res.words} / 256 words${res.od ? `, OD=0x${res.od.toString(16)}` : ''}${lfsrStr}${stateStr}${rxStr}`;
 }
 document.getElementById('btn-run-sim').onclick = runStudioSim;
 renderList(); loadFw(selFw);
+chronosWasmReady.then(() => runStudioSim());
 
 // Tab 2: Live Hot-Swap Lab
 function drawHotswap(swapped) {
@@ -554,9 +509,17 @@ if (D.benchmarks.fault_stress) {
   const f = D.benchmarks.fault_stress;
   ss.innerHTML += `<div class="stat"><div class="k">Fault Stress</div><div class="v">${f.total_passed}/${f.total_cases}</div></div>`;
 }
+if (D.benchmarks.interop) {
+  ss.innerHTML += `<div class="stat"><div class="k">Multi-Layer Interop</div><div class="v">${D.benchmarks.interop.passed}/${D.benchmarks.interop.total} PASS</div></div>`;
+}
+if (D.benchmarks.fpga_synth) {
+  ss.innerHTML += `<div class="stat"><div class="k">ECP5 FPGA Synth</div><div class="v">${D.benchmarks.fpga_synth.lut4.toLocaleString()} LUT4 / ${D.benchmarks.fpga_synth.dp16kd} BRAM</div></div>`;
+}
 if (dr) {
+  const novel = dr.novel_synth_results || dr.synth_results;
+  const regHtml = dr.drawn_protocols ? ` · Regression Checks: ${dr.drawn_protocols.map(p => `<code>${p.firmware}</code>`).join(', ')}` : '';
   document.getElementById('drand-box').innerHTML = `<h3>Live Post-Freeze <code>drand</code> Blind Challenge (Round #${dr.round}, ${dr.timestamp_utc})</h3>
-    <p style="font-size:12px;color:var(--muted)">Randomness: <code>${dr.randomness.slice(0,32)}…</code> · Drawn Protocols: ${dr.drawn_protocols.map(p => `<code>${p.firmware}</code>`).join(', ')} · Synth: <strong>${dr.synth_results.valid_reply_ok}/12 PASS</strong>, <strong>0-cycle jitter</strong></p>`;
+    <p style="font-size:12px;color:var(--muted)">Randomness: <code>${dr.randomness.slice(0,32)}…</code> · Novel Synthesized Protocols: <strong>${novel.valid_reply_ok}/${novel.seeds_tested} PASS</strong> (clean=${novel.clean_ok ?? '-'}/${novel.clean_total ?? '-'}, ±1c=${novel.jitter_1c_ok ?? '-'}/${novel.jitter_1c_total ?? '-'}), <strong>0-cycle jitter</strong>${regHtml}</p>`;
 }
 
 // Tab 4: Die stats

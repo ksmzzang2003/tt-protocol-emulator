@@ -2,7 +2,7 @@
   "total_cases": 2500,
   "total_passed": 2500,
   "pass_rate_pct": 100.0,
-  "wall_s": 0.828,
+  "wall_s": 0.843,
   "categories": {
     "od_contention_stuck_low": { "passed": 400, "total": 400 },
     "runt_glitch_trap_hiz": { "passed": 400, "total": 400 },

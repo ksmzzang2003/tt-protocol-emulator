@@ -38,9 +38,9 @@ module lane_trap_hiz_wrap (
 
     chronos_lane #(
         .SRAM_DEPTH(256),
-        .FIFO_DEPTH(8),
+        .FIFO_DEPTH(16),
         .ADDR_W(8),
-        .FIFO_PTR_W(3)
+        .FIFO_PTR_W(4)
     ) dut (
         .clk(clk),
         .rst_n(rst_n),
