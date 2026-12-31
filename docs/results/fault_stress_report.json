@@ -1,0 +1,15 @@
+{
+  "total_cases": 2500,
+  "total_passed": 2500,
+  "pass_rate_pct": 100.0,
+  "wall_s": 0.848,
+  "categories": {
+    "od_contention_stuck_low": { "passed": 400, "total": 400 },
+    "runt_glitch_trap_hiz": { "passed": 400, "total": 400 },
+    "uart_autobaud_drift": { "passed": 400, "total": 400 },
+    "ps2_bad_parity_trap": { "passed": 400, "total": 400 },
+    "understudy_midmsg_failover": { "passed": 400, "total": 400 },
+    "firewall_drop_vs_forward": { "passed": 250, "total": 250 },
+    "hotswap_0c_jitter_stress": { "passed": 250, "total": 250, "bg_edges": 274075 }
+  }
+}

@@ -3,7 +3,7 @@
 **Tiny Tapeout × Jane Street Protocol Emulator ASIC Competition**  
 **Target Process:** IHP 130 nm CMOS5L (`ihp-sg13cmos5l`, 5-metal stack; signal routing `Metal2..Metal4`)  
 **Allocation:** `8×4` Tiny Tapeout tiles (`1,724.16 × 710.64 µm`, `1.225 mm²` die)  
-**Status:** **Signed off & Hardware-Frozen** (`phase5-gds-signoff-v1` / `phase5-accel-freeze-v1` / `phase6-moonshots-v1`) — 17/17 silicon SHA-256 frozen · 0 DRT DRC · 0 KLayout DRC · 0 Antenna · 0 Netgen LVS · 0 Setup/Hold Violations across all 3 PVT corners · Official Tiny Tapeout Precheck PASS · **8/8 Post-P&R Gate-Level Tests PASS** · **63 Firmwares (40 post-freeze, 0 RTL edits)** · **64/64 Blind Synth PASS** · **63/63 Mutants Killed** · **Live `drand` Blind Challenge PASS**
+**Status:** **Signed off, Cloud CI Verified & Hardware-Frozen** (`phase7-grandslam-v1`) — 17/17 silicon SHA-256 frozen · Official TT Cloud CI `gds` ✅ / `gl_test` ✅ / `precheck` ✅ · **105 Firmwares (`82` post-freeze, `0` RTL edits)** · **`220` Dual-Kernel Lean 4 Theorems** · **`426,816`-state Atlas Proof** · **`2,500/2,500` Fault Stress** · **`63/63` Mutants** · **8/8 Post-P&R GL Sim** · **Silicon-Verified C99 & MicroPython SDKs**
 
 ![Chronos-5 8x4 GDSII Layout](docs/chronos5_gds_layout.png)
 
@@ -22,8 +22,8 @@
 | **KLayout `ihp-sg13cmos5l.drc` & TT Precheck** | **PASS (0 errors)** | `main` table (FEOL/BEOL/OFFGRID/ANGLE/PIN/FORB/REC/CONN), zero-area, pin overlap, boundary & pin checks all ✅ |
 | **Netgen LVS** | **PASS (0 errors)** | `31,516 == 31,516` devices, `31,300 == 31,300` nets, circuits match uniquely |
 | **Post-P&R Gate-Level Simulation** | **8/8 PASS (`0.739 s`)** | Native ARM64 Verilator 5.055 on `tt_submission/tt_um_chronos.v` (`109,728` cycles, `148.41 kcycles/s`) incl. **Live Hot-Swap (0c jitter)**, **Trap Hi-Z**, & **5-Lane Real-Protocol Zoo** |
-| **Formal Proofs & Verification** | **100% GREEN** | Lean 4.38 (`120` audited thms, `pluplu-clang` **`259.5 ms`** + `aitp` **`534.6 ms`**, 0 forbidden axioms), `8/8` SBY (`rIC3`/`bitwuzla`), `6/6 + 2` EQY, **`22/22` BFM suites (`63` firmwares)**, **`63/63` mutants killed (`100.0%`)**, CDC audit **PASS**, live `drand` round `#6773764` **PASS** |
-| **Moonshot Toolchain & Demos** | **6/6 Complete** | **`chronos_synth`** (`64/64` blind seeds, `0.430 s`, `294,861` bg edges @ 0c jitter), **`chronos_dsl`** (`6/6` `.cdsl` + compile-time timing type errors), [**Browser Playground**](docs/playground/index.html), [**RP2350 MicroPython & C99 SDKs**](host/), [`WRITEUP.md`](WRITEUP.md), [`AI_USAGE.md`](AI_USAGE.md) |
+| **Formal Proofs & Verification** | **100% GREEN** | Lean 4.38 (**`220` audited thms**, `pluplu-clang` **`392.5 ms`** + `aitp` **`732.4 ms`**, 0 forbidden axioms), `8/8` SBY (`rIC3`/`bitwuzla`), `6/6 + 2` EQY, **`28/28` BFM suites (`105` firmwares)**, **`426,816`-state Line/CRC Atlas**, **`2,500/2,500` fault stress**, **`63/63` mutants (`100.0%`)**, CDC audit **PASS**, live `drand` round `#6773764` **PASS** |
+| **Toolchain, SDKs & Cloud CI** | **ALL GREEN** | **`chronos_synth`** (`64/64` blind seeds), **`chronos_dsl`** (`6/6` `.cdsl`), [**Cycle-Accurate Browser Playground**](docs/playground/index.html), [**Silicon-Verified C99 & MicroPython SDKs**](host/), Official TT Cloud CI (`gds` ✅ `gl_test` ✅ `precheck` ✅ `test` ✅ `docs` ✅ `hw-freeze` ✅), [`WRITEUP.md`](WRITEUP.md), [`AI_USAGE.md`](AI_USAGE.md) |
 
 Raw machine-readable signoff reports live in [`docs/results/`](docs/results/).
 
@@ -38,6 +38,7 @@ Raw machine-readable signoff reports live in [`docs/results/`](docs/results/).
 | [`phase4-ppa-opt-v1`](https://github.com/ksmzzang2003/tt-protocol-emulator/tree/phase4-ppa-opt-v1) | **Phase 4:** Async `RESET_B`, PPA Optimization & Competitor Benchmark | [`phase4_ppa_optimization.md`](docs/phase4_ppa_optimization.md) · [`competitive_benchmark.md`](docs/competitive_benchmark.md) |
 | [`phase5-gds-signoff-v1`](https://github.com/ksmzzang2003/tt-protocol-emulator/tree/phase5-gds-signoff-v1) | **Phase 5:** 5-Metal `ihp-sg13cmos5l` GDS Signoff, Precheck & GL Sim | [`phase5_signoff_report.md`](docs/phase5_signoff_report.md) · [`architecture_spec.md`](docs/architecture_spec.md) · [`docs/results/`](docs/results/) |
 | `phase6-moonshots-v1` | **Phase 6:** 6-Moonshot Certified Campaign on Frozen Silicon | [`WRITEUP.md`](WRITEUP.md) · [`docs/mutation_testing.md`](docs/mutation_testing.md) · [`docs/blind_challenge.md`](docs/blind_challenge.md) · [`docs/playground/`](docs/playground/) |
+| `phase7-grandslam-v1` | **Phase 7:** 105 FWs, 220 Lean Thms, Atlas Proof, 2,500-Fault Stress, Cloud CI & Silicon-Verified SDKs | [`docs/fault_stress_report.md`](docs/fault_stress_report.md) · [`docs/results/atlas_proof_report.json`](docs/results/atlas_proof_report.json) · [`docs/info.md`](docs/info.md) |
 
 ### Key Physical-Design Breakthroughs (Phase 5)
 1. **Split setup/hold clock uncertainty** ([`src/chronos.sdc`](src/chronos.sdc)): `-setup 0.25 / -hold 0.05` cut spurious hold buffers by >95% while keeping `+97.2 ps` fast-corner post-RCX hold slack.

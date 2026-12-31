@@ -21,17 +21,20 @@ Rather than adding brittle protocol-specific silicon, Chronos-5 pairs **5 identi
 | :--- | :--- | :--- |
 | **Silicon Signoff** | **0 DRT DRC · 0 KLayout DRC · 0 Antenna · 0 Netgen LVS** (`31,516` devs / `31,300` nets) · Official TT Precheck **PASS** | [`docs/results/`](docs/results/) |
 | **3-Corner Post-RCX $f_{\max}$** | **`54.57` / `88.30` / `135.99 MHz`** (`+1.674` / `+8.675` / `+12.647 ns` setup; `+0.320` / `+0.181` / `+0.097 ns` hold) | [`sta_frequencies.rpt`](docs/results/sta_frequencies.rpt) |
-| **Protocol Universe** | **63 firmwares** (`40` added post-freeze, **0 RTL edits**), **22/22 BFM compliance suites PASS** (`0.102 s`) | [`docs/protocol_portfolio.md`](docs/protocol_portfolio.md) |
+| **Protocol Universe** | **105 firmwares** (`82` added post-freeze, **0 RTL edits**), **28/28 BFM compliance suites PASS** (`0.098 s`) | [`docs/protocol_portfolio.md`](docs/protocol_portfolio.md) |
 | **Post-P&R Gate-Level Sim** | **8/8 PASS** (`109,728` cycles in **`0.739 s`** = `148.41 kcycles/s`), incl. **0-cycle Hot-Swap** & **5-Lane Real-Protocol Zoo** | [`tb/tb_gl.cpp`](tb/tb_gl.cpp) |
-| **Blind Unknown-Protocol Synth** | **`64/64` seeds PASS (`0.430 s`)** across 4 families · `64/64` valid reply · `64/64` glitch trap `0xE2` · `294,861` bg edges @ **0c jitter** | [`moonshot_synth_report.json`](docs/results/moonshot_synth_report.json) |
+| **Official TT Cloud CI** | **`gds` ✅ · `gl_test` ✅ · `precheck` ✅ · `test` ✅ · `docs` ✅ · `Hardware Freeze Check` ✅** (`run 52779932890`; `viewer` 404 until GitHub Pages enabled on public repo) | `.github/workflows/` |
+| **Blind Unknown-Protocol Synth** | **`64/64` seeds PASS (`0.452 s`)** across 4 families · `64/64` valid reply · `64/64` glitch trap `0xE2` · `294,861` bg edges @ **0c jitter** | [`moonshot_synth_report.json`](docs/results/moonshot_synth_report.json) |
+| **Exhaustive Line-Code & CRC Atlas** | **`262,144` LUT16 + `131,072` RLC states** (`0` err, `8.4 ms`) + **13 std & `1,024` GF(2) CRC polys × `32` widths** (`33,600` steps, `0` err, `0.9 ms`) | [`atlas_proof_report.json`](docs/results/atlas_proof_report.json) |
+| **2,500-Case Fault Stress Suite** | **`2,500 / 2,500` PASS (`100.0%`)** in **`0.877 s`** across 7 fault categories (`274,075` hot-swap bg edges @ **0c jitter**) | [`docs/fault_stress_report.md`](docs/fault_stress_report.md) |
 | **Timing-Typed DSL (`chronos_dsl`)** | **6/6 `.cdsl` examples** compile, emit Lean 4 certs & pass static/golden checks; `±1c` & out-of-bounds rejected at compile time | [`crates/chronos_dsl/`](crates/chronos_dsl/) |
-| **Dual-Kernel Lean 4 Proofs** | **120 audited theorems** (`59` exact + `2` bounded specs), **0 forbidden axioms** — `pluplu-clang` **`259.5 ms`**, `aitp` **`534.6 ms`** | [`formal/lean/Chronos/`](formal/lean/Chronos/) |
+| **Dual-Kernel Lean 4 Proofs** | **220 audited theorems**, **0 forbidden axioms** — `pluplu-clang` **`392.5 ms`**, `aitp` **`732.4 ms`** (`69,064` decls) | [`formal/lean/Chronos/`](formal/lean/Chronos/) |
 | **Hardware Formal + EQY** | **8/8 SymbiYosys** (`bitwuzla` BMC + `rIC3` unbounded) + **6/6 + 2 EQY** equivalence proofs | [`formal/sby/`](formal/sby/) |
-| **Mutation Testing** | **`63/63` killed (`100.0%`)** in **`17.58 s`** (Class A SBY `15/15`, Class B Verilator `30/30`, Class C Timing `18/18`, Lean mutant `KILLED`) | [`docs/mutation_testing.md`](docs/mutation_testing.md) |
+| **Mutation Testing** | **`63/63` killed (`100.0%`)** in **`17.47 s`** (Class A SBY `15/15`, Class B Verilator `30/30`, Class C Timing `18/18`, Lean mutant `KILLED`) | [`docs/mutation_testing.md`](docs/mutation_testing.md) |
 | **Structural CDC & Reset Audit** | **PASS**: 1 clock (`clk`), 1 async reset (`rst_n`), `3,221` DFFs, `0` latches, `3,226/3,226` `.CLK/.A_CLK` on CTS nets | [`cdc_report.txt`](docs/results/cdc_report.txt) |
-| **Live `drand` Blind Challenge** | **Round `#6773764`** (`2026-12-30T15:19:00Z`, post-freeze) — **5/5 drawn protocols + 12/12 blind synth seeds PASS** | [`docs/blind_challenge.md`](docs/blind_challenge.md) |
-| **Ultrafast Feedback Loop** | **`1.06 s` warm** 15-gate loop (`108×` speedup), `2.58 s` incremental GRT, `166.37 s` full 5-lane fast P&R | [`docs/feedback_loop_acceleration.md`](docs/feedback_loop_acceleration.md) |
-| **Playground + Host SDKs** | Self-contained 4-tab web app (63 FWs, Hot-Swap, Synth Lab, 8×4 Die) + RP2350 MicroPython & C99 Host SPI SDKs | [`docs/playground/`](docs/playground/) · [`host/`](host/) |
+| **Live `drand` Blind Challenge** | **Round `#6773764`** (`2026-12-30T15:19:00Z`, strictly post-freeze) — **5/5 drawn protocols + 12/12 blind synth seeds PASS** | [`docs/blind_challenge.md`](docs/blind_challenge.md) |
+| **Host SDKs (Silicon-Verified)** | C99 `chronos_host.h` (`READ_CSR` 3B fix, `READ_SRAM`, burst `POP_RX_FIFO`, `hot_swap_lane` **0c jitter on real 5-lane silicon**) + RP2350 MicroPython | [`host/`](host/) |
+| **Playground** | Self-contained 4-tab web app with **real cycle-accurate Chronos-5 JS interpreter** (`105` FWs, Hot-Swap, Synth Lab, 8×4 Die) | [`docs/playground/`](docs/playground/) |
 
 ---
 

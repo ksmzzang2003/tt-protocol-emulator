@@ -21,21 +21,23 @@ This file is used to generate your project datasheet.
 - **Autonomous reclaim mode (`CSR_PIN_RECLAIM = 1`):** Safely isolates Host SPI (`CS_N` clamped high) and releases all 24 digital I/Os for standalone protocol operation. Reset returns to normal host mode.
 
 ### Verification Stack
-- **Rust SSOT (`isa_spec`, `chronos_asm`, `chronos_golden`, `chronos_fw`)** with 23 assembled protocol firmwares (10–158 words each, all fitting in 256 words).
-- **Verilator 5.055 C++20↔Rust-FFI:** 1,024,000-cycle lockstep fuzzing (`0` mismatches), 50k X-pessimism test, and 16/16 behavioral BFM compliance suites (UART TX/RX auto-baud, SPI M0–3/Slave/QSPI, I²C M+S, USB 1.1 LS TX+RX, 10BASE-T TX+RX, CAN 2.0B, 1-Wire, WS2812B, I²S, SWD, PS/2, JTAG TAP, zero-host bridge, 5-lane concurrent, 24-pin reclaim).
-- **Formal & proof-carrying certificates:** 8/8 SymbiYosys proofs (`aiger rIC3` unbounded + `smtbmc bitwuzla`), 6/6 EQY RTL-to-SG13CMOS5L-Gate equivalence proofs (including `chronos_host_spi` across one-hot FSM recoding), and Lean 4.38 theorems (`0` forbidden axioms) independently re-checked by `pluplu-clang` and `aitp`.
+- **Rust SSOT (`isa_spec`, `chronos_asm`, `chronos_golden`, `chronos_fw`, `chronos_synth`, `chronos_dsl`)** with **105 assembled protocol firmwares** (`82` added strictly post-freeze with zero RTL edits; all fitting in `<= 256` words).
+- **Verilator 5.055 C++20↔Rust-FFI:** 1,024,000-cycle lockstep fuzzing (`0` mismatches), 50k X-pessimism test, **28/28 behavioral BFM compliance suites (105 firmwares)**, **64/64 blind capture→infer→synth→hot-swap runs**, **2,500/2,500 planted-fault stress cases**, **exhaustive `426,816`-state LUT16/RLC/CRC Atlas proof**, and **8/8 post-P&R gate-level tests**.
+- **Formal & proof-carrying certificates:** 8/8 SymbiYosys proofs (`aiger rIC3` unbounded + `smtbmc bitwuzla`), 6/6 + 2 EQY RTL-to-SG13CMOS5L-Gate equivalence proofs, **63/63 (`100.0%`) mutation testing**, structural CDC/reset audit PASS, and **220 audited Lean 4.38 theorems** (`0` forbidden axioms) independently re-checked by `pluplu-clang` and `aitp`.
+- **Official Tiny Tapeout Cloud CI (`run 52779932890`):** `gds` ✅, `gl_test` ✅, `precheck` ✅, `test` ✅, `docs` ✅, `Hardware Freeze Check` ✅.
 
 ## How to test
 
 1. **Power & reset:** Apply `ena = 1`, assert `rst_n = 0` for at least 4 cycles, then release `rst_n = 1`. Core clock runs up to 66.7 MHz (60 MHz nominal, 48 MHz for USB 1.1 LS).
 2. **Host SPI Mode 0 frames (`CS_N = ui[0]`, `SCK = ui[1]`, `MOSI = ui[2]`, `MISO = uo[0]`, MSB-first, `SCK ≤ f_clk / 4`):**
    - `0x01 WRITE_SRAM [lane] [addr] [w0..w3]...`: Burst-load 32-bit little-endian instructions into a halted lane's SRAM.
-   - `0x02 READ_SRAM [lane] [addr] [dummy] [r0..r3]...`: Read back SRAM words for verification.
-   - `0x03 WRITE_CSR [csr] [val]` / `0x04 READ_CSR [csr]`: Control `CSR_LANE_RUN_MASK` (`0x00`), `CSR_LANE_RESET_MASK` (`0x01`), `CSR_PIN_RECLAIM` (`0x06`), and inspect lane PC/trap/status registers.
-   - `0x05 PUSH_TX_FIFO [lane] [byte]...` / `0x06 POP_RX_FIFO [lane] [byte]...`: Stream protocol payload bytes.
+   - `0x02 READ_SRAM [lane] [addr] [r0..r3]...`: Burst-read back 32-bit little-endian SRAM words (no extra dummy byte).
+   - `0x03 WRITE_CSR [csr] [val]` / `0x04 READ_CSR [csr] [val]`: 3-byte frame (`ST_RWAIT` completes before byte 2 clocks) to control `CSR_LANE_RUN_MASK` (`0x00`), `CSR_LANE_RESET_MASK` (`0x01`), `CSR_PIN_RECLAIM` (`0x06`), and inspect lane PC/trap/status registers.
+   - `0x05 PUSH_TX_FIFO [lane] [byte]...` / `0x06 POP_RX_FIFO [lane] [byte]...`: Streaming burst FIFO access (pop consecutive bytes inside a single `CS_N` assertion).
    - `0x07 STATUS_POLL`: Single-byte poll returning `{1'b0, halt_mask[4:0], trap_any, rx_any}`.
-3. **Quick smoke test:** Load `firmware/uart_tx.asm` into Lane 0, push `"CHRONOS"` into Lane 0 TX FIFO, set `CSR_LANE_RUN_MASK = 0x01`, and observe 1 Mbaud 8N1 serial output on `uo[2]` / `uio[0]` at 60 MHz (60 cycles/bit).
-4. **Automated suite:** Run `make verify-all` for RTL/formal/EQY/Rust/Lean checks and `scripts/sim_gl.sh` for post-P&R Verilator gate-level simulation.
+3. **Host SDKs:** Verified against real 5-lane Verilated `tt_um_chronos` via [`host/c/chronos_host.h`](../host/c/chronos_host.h) (C99 single-header) and [`host/micropython/chronos.py`](../host/micropython/chronos.py) (RP2350 MicroPython).
+4. **Quick smoke test:** Load `firmware/uart_tx.asm` into Lane 0, push `"CHRONOS"` into Lane 0 TX FIFO, set `CSR_LANE_RUN_MASK = 0x01`, and observe 1 Mbaud 8N1 serial output on `uo[2]` / `uio[0]` at 60 MHz (60 cycles/bit).
+5. **Automated suite:** Run `make verify-all` for RTL/formal/EQY/Rust/Lean checks, `make sim-gl` for post-P&R GL sim, and `make host-sdk-silicon` for silicon-verified C99 SDK tests.
 
 ## External hardware
 

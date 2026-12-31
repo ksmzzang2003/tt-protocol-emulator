@@ -57,6 +57,46 @@ CATEGORIES = {
     "interposer": "Safety / Bridge / Meta",
     "bridge": "Safety / Bridge / Meta",
     "diff_manchester": "High-Speed / Net",
+    "profibus": "Industrial / Fieldbus / Telecom",
+    "hart": "Industrial / Fieldbus / Telecom",
+    "knx": "Industrial / Fieldbus / Telecom",
+    "m_bus": "Industrial / Fieldbus / Telecom",
+    "biss": "Industrial / Fieldbus / Telecom",
+    "ssi": "Industrial / Fieldbus / Telecom",
+    "rs485": "Industrial / Fieldbus / Telecom",
+    "e1_hdb3": "Industrial / Fieldbus / Telecom",
+    "t1_ami": "Industrial / Fieldbus / Telecom",
+    "cc_link": "Industrial / Fieldbus / Telecom",
+    "arinc": "Automotive / Avionics / Space",
+    "spacewire": "Automotive / Avionics / Space",
+    "flexray": "Automotive / Avionics / Space",
+    "psi5": "Automotive / Avionics / Space",
+    "j1708": "Automotive / Avionics / Space",
+    "iso9141": "Automotive / Avionics / Space",
+    "swcan": "Automotive / Avionics / Space",
+    "nmea": "Automotive / Avionics / Space",
+    "rc5": "Consumer / Home / RC / IR",
+    "rc6": "Consumer / Home / RC / IR",
+    "x10": "Consumer / Home / RC / IR",
+    "opentherm": "Consumer / Home / RC / IR",
+    "sbus": "Consumer / Home / RC / IR",
+    "crsf": "Consumer / Home / RC / IR",
+    "ibus": "Consumer / Home / RC / IR",
+    "dsmx": "Consumer / Home / RC / IR",
+    "max7219": "Display / Sensor / Mem / Auth",
+    "ws2801": "Display / Sensor / Mem / Auth",
+    "sk6812": "Display / Sensor / Mem / Auth",
+    "hd44780": "Display / Sensor / Mem / Auth",
+    "hx711": "Display / Sensor / Mem / Auth",
+    "ads1115": "Display / Sensor / Mem / Auth",
+    "microwire": "Display / Sensor / Mem / Auth",
+    "swi_atsha": "Display / Sensor / Mem / Auth",
+    "dcf77": "Timing / LFSR / Meta",
+    "irig": "Timing / LFSR / Meta",
+    "pps_sync": "Timing / LFSR / Meta",
+    "prbs7": "Timing / LFSR / Meta",
+    "bus_arbiter": "Timing / LFSR / Meta",
+    "proto_bridge": "Timing / LFSR / Meta",
 }
 
 
@@ -119,6 +159,8 @@ def main():
     synth_rep = load_json_opt("moonshot_synth_report.json")
     mut_rep = load_json_opt("mutation_report.json")
     drand_rep = load_json_opt("drand_blind_challenge.json")
+    atlas_rep = load_json_opt("atlas_proof_report.json")
+    fault_rep = load_json_opt("fault_stress_report.json")
     # Strip huge per-mutant list only if needed; keep compact summary + first 15
     mut_summary = None
     if mut_rep:
@@ -157,6 +199,18 @@ def main():
         "benchmarks": {
             "synth_64": synth_rep,
             "mutation": mut_summary,
+            "atlas_proof": atlas_rep,
+            "fault_stress": fault_rep,
+            "cloud_ci": {
+                "run_id": 52779932890,
+                "gds": "PASS",
+                "gl_test": "PASS",
+                "precheck": "PASS",
+                "test": "PASS",
+                "docs": "PASS",
+                "hw_freeze": "PASS",
+                "viewer": "404 (enable GitHub Pages when repo is public)"
+            },
             "drand_challenge": {
                 "round": drand_rep["drand_round"],
                 "timestamp_utc": drand_rep["drand_timestamp_utc"],

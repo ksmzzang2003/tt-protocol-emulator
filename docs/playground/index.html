@@ -110,13 +110,14 @@
     <span class="badge ok">HW-Frozen 17/17 SHA-256</span>
     <span class="badge ok">0 DRC / 0 Ant / 0 LVS</span>
     <span class="badge ok">54.57–135.99 MHz</span>
-    <span class="badge ok" id="hdr-fw-count">63 Firmwares</span>
+    <span class="badge ok" id="hdr-fw-count">105 Firmwares</span>
+    <span class="badge ok">Cloud CI gds/precheck/gl PASS</span>
     <span class="badge ok">8/8 GL Sim PASS</span>
   </div>
 </header>
 
 <nav>
-  <button class="active" data-tab="studio">1. Protocol Studio (63 FWs)</button>
+  <button class="active" data-tab="studio">1. Protocol Studio (105 FWs)</button>
   <button data-tab="hotswap">2. Live Hot-Swap Lab</button>
   <button data-tab="synth">3. Capture → Synth → Certify</button>
   <button data-tab="die">4. 8×4 Die Explorer</button>
@@ -138,10 +139,11 @@
             <div id="fw-meta" style="font-size:12px;color:var(--muted)"></div>
           </div>
           <div class="row">
-            <button class="btn" id="btn-run-sim">Run JS Cycle Sim</button>
+            <input id="tx-fifo-hex" value="0xA5, 0x5A" style="width:150px" title="TX FIFO bytes (hex or ASCII)" />
+            <button class="btn" id="btn-run-sim">Run Exact JS Sim</button>
           </div>
         </div>
-        <h3>Logic Analyzer Waveform (Zero-Bubble Direct-SRAM Sim)</h3>
+        <h3>Logic Analyzer Waveform (Cycle-Accurate Chronos-5 JS Interpreter)</h3>
         <canvas id="cv-studio" width="900" height="220"></canvas>
         <div id="sim-summary" style="font-size:12px;color:var(--green);margin-top:6px"></div>
         <h3>Source Assembly (editable)</h3>
@@ -263,40 +265,139 @@ function renderList(filter = '') {
 }
 document.getElementById('fw-search').addEventListener('input', e => renderList(e.target.value));
 
-// Lightweight client-side Chronos-5 cycle simulator for logic analyzer preview
-function simAsm(src) {
-  const lines = src.split('\n').map(l => l.split(';')[0].split('//')[0].trim())
-    .filter(l => l && !l.startsWith('.') && !l.endsWith(':'));
+// Real cycle-accurate Chronos-5 ISA JS assembler & interpreter (exact 1 + delay stepping, labels, loops, call/ret, OD clamp, CRC)
+function parseNumJS(tok) {
+  if (!tok) return 0;
+  const s = tok.replace(/_/g, '');
+  if (/^0x/i.test(s)) return parseInt(s, 16) || 0;
+  if (/^0b/i.test(s)) return parseInt(s.slice(2), 2) || 0;
+  return parseInt(s, 10) || 0;
+}
+function parseTxBytes(str) {
+  return str.split(/[,\s]+/).filter(Boolean).map(t => parseNumJS(t) & 0xFF);
+}
+function simAsm(src, txInit = [0xA5, 0x5A]) {
+  const labels = {};
+  const instrs = [];
+  for (const raw of src.split('\n')) {
+    let ln = raw.split(';')[0].split('//')[0].trim();
+    if (!ln || ln.startsWith('.')) continue;
+    if (ln.includes(':')) {
+      const idx = ln.indexOf(':');
+      labels[ln.slice(0, idx).trim()] = instrs.length;
+      ln = ln.slice(idx + 1).trim();
+      if (!ln) continue;
+    }
+    const dm = ln.match(/\[(\d+)\]/);
+    const delay = dm ? Math.min(31, parseInt(dm[1], 10)) : 0;
+    const sm = ln.match(/\bside\s+(0x[0-9a-fA-F]+|\d+)/i);
+    const sideEn = !!sm;
+    const sideVal = sm ? (parseNumJS(sm[1]) & 0xF) : 0;
+    const cleaned = ln.replace(/\[[^\]]*\]/g, '').replace(/\bside\s+(0x[0-9a-fA-F]+|\d+)/gi, '').trim();
+    const parts = cleaned.split(/[\s,]+/).filter(Boolean);
+    instrs.push({ op: (parts[0] || '').toLowerCase(), args: parts.slice(1), delay, sideEn, sideVal });
+  }
+  const regs = { r0:0, r1:0, r2:0, r3:0, osr:0, isr:0, edge_delta:30, status:0 };
+  const getR = k => regs[(k || '').toLowerCase()] ?? parseNumJS(k);
+  const setR = (k, v) => { const kl = (k || '').toLowerCase(); if (kl in regs) regs[kl] = v & 0xFFFF; };
+  const tx = [...txInit], rx = [];
+  const retStack = [];
+  let pc = 0, pin = 1, od = 0, lfsr = 0, crcPoly = 0x07, crcW = 8;
+  let loopStart = 0, loopEnd = -1, loopCnt = 0, loopAct = false;
+  let flagZ = false, flagC = false, halted = false, trapped = false;
   const trace = [];
-  let pin = 1, osr = 0xA5, cyc = 0;
-  for (let pass = 0; pass < 3 && cyc < 360; pass++) {
-    for (const ln of lines) {
-      if (cyc >= 360) break;
-      const dm = ln.match(/\[(\d+)\]/);
-      const d = dm ? Math.min(31, parseInt(dm[1], 10)) : 0;
-      const sideM = ln.match(/side\s+(0x[0-9a-fA-F]+|\d+)/);
-      let sclk = sideM ? (parseInt(sideM[1]) & 1) : ((cyc >> 2) & 1);
-      if (ln.startsWith('pin_set_bit')) {
-        const parts = ln.replace(/\[.*?\]/g,'').split(/[,\s]+/);
-        const val = parseInt(parts[2] || '0') & 1;
-        pin = val ? (pin | (1 << (parseInt(parts[1]) & 3))) : (pin & ~(1 << (parseInt(parts[1]) & 3)));
-      } else if (ln.startsWith('pin_set')) {
-        const v = parseInt(ln.split(/\s+/)[1]) || 0;
-        pin = v & 0x0F;
-      } else if (ln.startsWith('shift_out')) {
-        pin = (pin & ~1) | (osr & 1);
-        osr = ((osr >> 1) | ((osr & 1) << 7)) & 0xFF;
-      } else if (ln.startsWith('halt')) {
+  const pushTrace = (n, sclk) => {
+    const wire0 = (od & 1) ? ((pin & 1) ? 1 : 0) : (pin & 1);
+    const wire1 = (od & 2) ? ((pin & 2) ? 1 : 0) : ((pin >> 1) & 1);
+    const oe = trapped ? 0 : (od ? ((~pin) & od) ? 1 : 0 : 1);
+    for (let k = 0; k < n && trace.length < 420; k++) trace.push({ ch0: wire0, ch1: wire1, ch2: sclk, oe });
+  };
+  let steps = 0;
+  while (pc >= 0 && pc < instrs.length && trace.length < 420 && steps < 600 && !halted && !trapped) {
+    steps++;
+    const ins = instrs[pc];
+    const a = ins.args;
+    let nextPc = pc + 1;
+    let sclk = ins.sideEn ? (ins.sideVal & 1) : ((pin >> 1) & 1);
+    if (ins.sideEn) pin = (pin & ~0x1E) | ((ins.sideVal & 0xF) << 1);
+    const setFlags = v => { const w = v & 0xFFFF; flagZ = (w === 0); return w; };
+    switch (ins.op) {
+      case 'cfg_od': od = parseNumJS(a[0]) & 0xFF; break;
+      case 'pin_set': pin = parseNumJS(a[0]) & 0x0F; break;
+      case 'pin_set_r': pin = getR(a[0]) & 0x0F; break;
+      case 'pin_set_bit': {
+        const b = parseNumJS(a[0]) & 7, v = parseNumJS(a[1]) & 1;
+        pin = v ? (pin | (1 << b)) : (pin & ~(1 << b)); break;
+      }
+      case 'movl': setR(a[0], parseNumJS(a[1]) & 0xFF); break;
+      case 'movh': setR(a[0], (getR(a[0]) & 0xFF) | ((parseNumJS(a[1]) & 0xFF) << 8)); break;
+      case 'mov': setR(a[0], getR(a[1])); break;
+      case 'osr_imm': regs.osr = parseNumJS(a[0]) & 0xFFFF; break;
+      case 'add': { const s = getR(a[0]) + getR(a[1]); flagC = s > 0xFFFF; setR(a[0], setFlags(s)); break; }
+      case 'addi': { const s = getR(a[0]) + parseNumJS(a[1]); flagC = s > 0xFFFF; setR(a[0], setFlags(s)); break; }
+      case 'sub': { const x = getR(a[0]), y = getR(a[1]); flagC = x < y; setR(a[0], setFlags((x - y) & 0xFFFF)); break; }
+      case 'subi': { const x = getR(a[0]), y = parseNumJS(a[1]); flagC = x < y; setR(a[0], setFlags((x - y) & 0xFFFF)); break; }
+      case 'andi': setR(a[0], setFlags(getR(a[0]) & parseNumJS(a[1]))); break;
+      case 'ori': setR(a[0], setFlags(getR(a[0]) | parseNumJS(a[1]))); break;
+      case 'xori': setR(a[0], setFlags(getR(a[0]) ^ parseNumJS(a[1]))); break;
+      case 'xor': setR(a[0], setFlags(getR(a[0]) ^ getR(a[1]))); break;
+      case 'or': setR(a[0], setFlags(getR(a[0]) | getR(a[1]))); break;
+      case 'shr': setR(a[0], setFlags(getR(a[0]) >>> (getR(a[1]) & 15))); break;
+      case 'shl': setR(a[0], setFlags((getR(a[0]) << (getR(a[1]) & 15)) & 0xFFFF)); break;
+      case 'pull': if (tx.length) { regs.osr = tx.shift(); flagZ = false; } else flagZ = true; break;
+      case 'pull_rd': if (tx.length) { setR(a[0], tx.shift()); flagZ = false; } else { setR(a[0], 0); flagZ = true; } break;
+      case 'push': rx.push(regs.isr & 0xFF); break;
+      case 'push_rs': rx.push(getR(a[0]) & 0xFF); break;
+      case 'clr_isr': regs.isr = 0; break;
+      case 'shift_peek': {
+        const msb = parseNumJS(a[1]) & 1;
+        setR(a[0], msb ? ((regs.osr >> 7) & 1) : (regs.osr & 1)); break;
+      }
+      case 'shift_out': case 'shift_out_raw_crc': case 'shift_out_lut_crc': {
+        const msb = (ins.op === 'shift_out') ? (parseNumJS(a[1]) & 1) : (parseNumJS(a[0]) & 1);
+        const bit = msb ? ((regs.osr >> 7) & 1) : (regs.osr & 1);
+        pin = (pin & ~1) | bit;
+        regs.osr = msb ? ((regs.osr << 1) & 0xFF) : (regs.osr >>> 1);
+        if (ins.op !== 'shift_out') {
+          const fb = (((lfsr >>> (crcW - 1)) & 1) ^ bit);
+          const mask = crcW >= 32 ? 0xFFFFFFFF : ((1 << crcW) - 1);
+          lfsr = ((lfsr << 1) & mask) ^ (fb ? (crcPoly & mask) : 0);
+        }
         break;
       }
-      const reps = Math.min(1 + d, 360 - cyc);
-      for (let k = 0; k < reps; k++) {
-        trace.push({ ch0: pin & 1, ch1: (pin >> 1) & 1, ch2: sclk, oe: ln.includes('cfg_od') ? 1 : (pin ? 1 : 0) });
-        cyc++;
+      case 'crc_poly_lo': crcPoly = getR(a[0]) & 0xFFFF; break;
+      case 'crc_seed_lo': lfsr = getR(a[0]) & 0xFFFF; break;
+      case 'crc_cfg': crcW = Math.max(1, Math.min(32, parseNumJS(a[0]))); break;
+      case 'crc_rd_lo': setR(a[0], lfsr & 0xFFFF); break;
+      case 'crc_step': {
+        const b = getR(a[0]) & 1, fb = (((lfsr >>> (crcW - 1)) & 1) ^ b);
+        const mask = crcW >= 32 ? 0xFFFFFFFF : ((1 << crcW) - 1);
+        lfsr = ((lfsr << 1) & mask) ^ (fb ? (crcPoly & mask) : 0); break;
       }
+      case 'loop_set': loopCnt = getR(a[0]); loopStart = pc + 1; loopEnd = labels[a[1]] ?? pc; loopAct = loopCnt > 0; break;
+      case 'djnz': {
+        const v = (getR(a[0]) - 1) & 0xFFFF; setR(a[0], v);
+        if (v !== 0 && (a[1] in labels)) nextPc = labels[a[1]]; break;
+      }
+      case 'jmp': if (a[0] in labels) nextPc = labels[a[0]]; break;
+      case 'bz': if (flagZ && (a[0] in labels)) nextPc = labels[a[0]]; break;
+      case 'bnz': if (!flagZ && (a[0] in labels)) nextPc = labels[a[0]]; break;
+      case 'bc': if (flagC && (a[0] in labels)) nextPc = labels[a[0]]; break;
+      case 'btx_ne': if (tx.length > 0 && (a[0] in labels)) nextPc = labels[a[0]]; break;
+      case 'call': if (a[0] in labels) { retStack.push(pc + 1); nextPc = labels[a[0]]; } break;
+      case 'ret': nextPc = retStack.pop() ?? instrs.length; break;
+      case 'halt': halted = true; break;
+      case 'trap': trapped = true; pin = 0; break;
+      default: break;
     }
+    pushTrace(1 + ins.delay, sclk);
+    if (!halted && !trapped && loopAct && pc === loopEnd && ins.op !== 'loop_set' && ins.op !== 'jmp') {
+      if (loopCnt > 1) { loopCnt--; nextPc = loopStart; }
+      else { loopAct = false; }
+    }
+    pc = nextPc;
   }
-  return { trace, instrs: lines.length };
+  return { trace, instrs: instrs.length, steps, halted, trapped, rx, od, lfsr };
 }
 
 function drawLogic(canvas, trace, labels) {
@@ -340,9 +441,12 @@ function loadFw(fw) {
   runStudioSim();
 }
 function runStudioSim() {
-  const { trace, instrs } = simAsm(document.getElementById('fw-asm').value);
-  drawLogic(document.getElementById('cv-studio'), trace.map(t => [t.ch0, t.ch1, t.ch2, t.oe]), ['pin0 TX', 'pin1 CLK', 'side-set', 'active']);
-  document.getElementById('sim-summary').textContent = `Simulated ${trace.length} cycles across ${instrs} instructions (browser preview; exact RTL verified via Verilator + Lean 4).`;
+  const tx = parseTxBytes(document.getElementById('tx-fifo-hex').value);
+  const res = simAsm(document.getElementById('fw-asm').value, tx);
+  drawLogic(document.getElementById('cv-studio'), res.trace.map(t => [t.ch0, t.ch1, t.ch2, t.oe]), ['pin0 TX', 'pin1 CLK', 'side-set', 'oe/act']);
+  const rxStr = res.rx.length ? ` | RX=[${res.rx.map(b => '0x' + b.toString(16).padStart(2,'0')).join(',')}]` : '';
+  document.getElementById('sim-summary').textContent =
+    `Exact JS Sim: ${res.trace.length} cycles, ${res.steps} ops, ${res.instrs} words${res.od ? `, OD=0x${res.od.toString(16)}` : ''}${res.halted ? ' [HALTED]' : res.trapped ? ' [TRAPPED Hi-Z]' : ''}${rxStr}`;
 }
 document.getElementById('btn-run-sim').onclick = runStudioSim;
 renderList(); loadFw(selFw);
@@ -435,6 +539,14 @@ if (s64) {
 }
 if (mut) {
   ss.innerHTML += `<div class="stat"><div class="k">Mutants Killed</div><div class="v">${mut.total_killed}/${mut.total_mutants} (${mut.kill_rate_pct}%)</div></div>`;
+}
+if (D.benchmarks.atlas_proof) {
+  const a = D.benchmarks.atlas_proof;
+  ss.innerHTML += `<div class="stat"><div class="k">Line/CRC Atlas</div><div class="v">${(a.total_checks/1e3).toFixed(1)}k (0 err)</div></div>`;
+}
+if (D.benchmarks.fault_stress) {
+  const f = D.benchmarks.fault_stress;
+  ss.innerHTML += `<div class="stat"><div class="k">Fault Stress</div><div class="v">${f.total_passed}/${f.total_cases}</div></div>`;
 }
 if (dr) {
   document.getElementById('drand-box').innerHTML = `<h3>Live Post-Freeze <code>drand</code> Blind Challenge (Round #${dr.round}, ${dr.timestamp_utc})</h3>

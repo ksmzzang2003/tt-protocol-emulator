@@ -45,6 +45,21 @@ int main(void) {
     assert(m.tx_len == sizeof(exp_sram));
     assert(memcmp(m.tx_log, exp_sram, sizeof(exp_sram)) == 0);
 
+    /* 1b. Verify READ_SRAM little-endian burst framing */
+    m.tx_len = 0; m.rx_pos = 0;
+    m.rx_q[3] = 0xEF; m.rx_q[4] = 0xBE; m.rx_q[5] = 0xAD; m.rx_q[6] = 0xDE;
+    m.rx_q[7] = 0x78; m.rx_q[8] = 0x56; m.rx_q[9] = 0x34; m.rx_q[10] = 0x12;
+    uint32_t rwords[2] = {0};
+    chronos_read_sram(&h, 3, 0x10, rwords, 2);
+    assert(m.tx_len == 11 && m.tx_log[0] == 0x02 && m.tx_log[1] == 0x03 && m.tx_log[2] == 0x10);
+    assert(rwords[0] == 0xDEADBEEFu && rwords[1] == 0x12345678u);
+
+    /* 1c. Verify READ_CSR 3-byte framing (matches chronos_host_spi.sv ST_RWAIT & test/test.py) */
+    m.tx_len = 0; m.rx_pos = 0;
+    m.rx_q[2] = 0x5A;
+    assert(chronos_read_csr(&h, CHRONOS_CSR_RUN_MASK) == 0x5A);
+    assert(m.tx_len == 3 && m.tx_log[0] == 0x04 && m.tx_log[1] == 0x00 && m.tx_log[2] == 0x00);
+
     /* 2. Verify streaming burst POP_RX_FIFO (4 consecutive bytes in 1 CS window) */
     m.tx_len = 0; m.rx_pos = 0;
     m.rx_q[2] = 0xAA; m.rx_q[3] = 0xBB; m.rx_q[4] = 0xCC; m.rx_q[5] = 0xDD;
@@ -61,15 +76,15 @@ int main(void) {
 
     /* 4. Verify hot_swap_lane keeps peer lanes (0..2 = 0x07) running! */
     m.tx_len = 0; m.rx_pos = 0;
-    m.rx_q[3] = 0x17; /* initial RUN_MASK: lanes 0,1,2,4 running */
+    m.rx_q[2] = 0x17; /* initial RUN_MASK: lanes 0,1,2,4 running (3-byte READ_CSR!) */
     const uint32_t sw[1] = { 0xF0000000u };
     const uint8_t tx[1] = { 0x5A };
     chronos_hot_swap_lane(&h, 4, sw, 1, tx, 1);
-    /* First READ_CSR(0x00) -> WRITE_CSR(0x00, 0x07) -> RESET(0x10) -> RESET(0x00) -> WRITE_SRAM -> PUSH_TX -> WRITE_CSR(0x00, 0x17) */
+    /* First 3B READ_CSR(0x00) -> WRITE_CSR(0x00, 0x07) -> RESET(0x10) -> RESET(0x00) -> WRITE_SRAM -> PUSH_TX -> WRITE_CSR(0x00, 0x17) */
     assert(m.tx_log[0] == 0x04 && m.tx_log[1] == 0x00);
-    assert(m.tx_log[4] == 0x03 && m.tx_log[5] == 0x00 && m.tx_log[6] == 0x07);
-    assert(m.tx_log[7] == 0x03 && m.tx_log[8] == 0x01 && m.tx_log[9] == 0x10);
-    assert(m.tx_log[10] == 0x03 && m.tx_log[11] == 0x01 && m.tx_log[12] == 0x00);
+    assert(m.tx_log[3] == 0x03 && m.tx_log[4] == 0x00 && m.tx_log[5] == 0x07);
+    assert(m.tx_log[6] == 0x03 && m.tx_log[7] == 0x01 && m.tx_log[8] == 0x10);
+    assert(m.tx_log[9] == 0x03 && m.tx_log[10] == 0x01 && m.tx_log[11] == 0x00);
     assert(m.tx_log[m.tx_len - 3] == 0x03 && m.tx_log[m.tx_len - 2] == 0x00 && m.tx_log[m.tx_len - 1] == 0x17);
 
     printf("OK [test_host_sdk] All C99 Host SPI SDK framing tests passed!\n");

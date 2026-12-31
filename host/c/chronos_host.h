@@ -54,12 +54,12 @@ static inline void chronos_write_csr(const chronos_host_t *h, uint8_t addr, uint
     h->cs_set(h->ctx, 1);
 }
 
+/* READ_CSR is 3 SPI bytes (matches chronos_host_spi.sv ST_RWAIT & test/test.py). */
 static inline uint8_t chronos_read_csr(const chronos_host_t *h, uint8_t addr) {
     uint8_t val;
     h->cs_set(h->ctx, 0);
     (void)h->spi_xfer(h->ctx, CHRONOS_CMD_READ_CSR);
     (void)h->spi_xfer(h->ctx, addr);
-    (void)h->spi_xfer(h->ctx, 0x00u); /* ST_RWAIT turnaround byte */
     val = h->spi_xfer(h->ctx, 0x00u);
     h->cs_set(h->ctx, 1);
     return val;
@@ -78,6 +78,24 @@ static inline void chronos_write_sram(const chronos_host_t *h, uint8_t lane,
         (void)h->spi_xfer(h->ctx, (uint8_t)((w >> 8) & 0xFFu));
         (void)h->spi_xfer(h->ctx, (uint8_t)((w >> 16) & 0xFFu));
         (void)h->spi_xfer(h->ctx, (uint8_t)((w >> 24) & 0xFFu));
+    }
+    h->cs_set(h->ctx, 1);
+}
+
+/* Burst-read 32-bit little-endian instruction words from a halted lane SRAM. */
+static inline void chronos_read_sram(const chronos_host_t *h, uint8_t lane,
+                                     uint8_t start_addr, uint32_t *out_words, size_t count) {
+    size_t i;
+    h->cs_set(h->ctx, 0);
+    (void)h->spi_xfer(h->ctx, CHRONOS_CMD_READ_SRAM);
+    (void)h->spi_xfer(h->ctx, (uint8_t)(lane & 0x07u));
+    (void)h->spi_xfer(h->ctx, start_addr);
+    for (i = 0; i < count; ++i) {
+        uint32_t b0 = h->spi_xfer(h->ctx, 0x00u);
+        uint32_t b1 = h->spi_xfer(h->ctx, 0x00u);
+        uint32_t b2 = h->spi_xfer(h->ctx, 0x00u);
+        uint32_t b3 = h->spi_xfer(h->ctx, 0x00u);
+        out_words[i] = b0 | (b1 << 8) | (b2 << 16) | (b3 << 24);
     }
     h->cs_set(h->ctx, 1);
 }

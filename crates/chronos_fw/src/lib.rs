@@ -522,6 +522,54 @@ pub const ALL_FIRMWARES: &[FirmwareEntry] = &[
         features: "IEEE 802.5 transition-coded clock+data (10c half-bit exact)",
         source: include_str!("../../../firmware/diff_manchester_tx.asm"),
     },
+    // ---- Wave 3 Post-Freeze Expansion (+42 firmwares, 0 RTL edits -> 105 total) ----
+    // Industrial / Fieldbus / Telecom (10)
+    FirmwareEntry { id: "profibus_dp_tx", tier: "Post-Freeze (Ind)", clock_label: "60 MHz", rate_label: "1.5 Mbps RS-485 8E1", features: "Even parity + DE enable envelope, 40c/bit exact", source: include_str!("../../../firmware/profibus_dp_tx.asm") },
+    FirmwareEntry { id: "hart_fsk_tx", tier: "Post-Freeze (Ind)", clock_label: "60 MHz", rate_label: "Bell-202 FSK", features: "Dual-frequency mark/space carrier synthesis", source: include_str!("../../../firmware/hart_fsk_tx.asm") },
+    FirmwareEntry { id: "knx_tp_tx", tier: "Post-Freeze (Ind)", clock_label: "60 MHz", rate_label: "KNX TP1", features: "1/3-bit dominant pulse + recessive rest", source: include_str!("../../../firmware/knx_tp_tx.asm") },
+    FirmwareEntry { id: "m_bus_tx", tier: "Post-Freeze (Ind)", clock_label: "60 MHz", rate_label: "EN 13757-2 M-Bus", features: "Wired current-loop 8E1, 30c/bit exact", source: include_str!("../../../firmware/m_bus_tx.asm") },
+    FirmwareEntry { id: "biss_c_master", tier: "Post-Freeze (Ind)", clock_label: "60 MHz", rate_label: "7.5 MHz BiSS-C", features: "MA clock + ACK/start + 16b SLO encoder RX", source: include_str!("../../../firmware/biss_c_master.asm") },
+    FirmwareEntry { id: "ssi_encoder_rx", tier: "Post-Freeze (Ind)", clock_label: "60 MHz", rate_label: "6 MHz SSI", features: "Clocked 16-bit Gray-code encoder reader", source: include_str!("../../../firmware/ssi_encoder_rx.asm") },
+    FirmwareEntry { id: "rs485_tx_de", tier: "Post-Freeze (Ind)", clock_label: "60 MHz", rate_label: "3 Mbps RS-485", features: "Auto DE lead-in/hold turnaround envelope", source: include_str!("../../../firmware/rs485_tx_de.asm") },
+    FirmwareEntry { id: "e1_hdb3_tx", tier: "Post-Freeze (Ind)", clock_label: "60 MHz", rate_label: "ITU-T E1 HDB3", features: "Bipolar +/- rail AMI with 4-zero violation", source: include_str!("../../../firmware/e1_hdb3_tx.asm") },
+    FirmwareEntry { id: "t1_ami_tx", tier: "Post-Freeze (Ind)", clock_label: "60 MHz", rate_label: "DS1/T1 AMI", features: "Alternating mark inversion bipolar +/- rails", source: include_str!("../../../firmware/t1_ami_tx.asm") },
+    FirmwareEntry { id: "cc_link_tx", tier: "Post-Freeze (Ind)", clock_label: "60 MHz", rate_label: "CC-Link Fieldbus", features: "0x7E flag + inline HW CRC-16/CCITT", source: include_str!("../../../firmware/cc_link_tx.asm") },
+    // Automotive / Avionics / Space (10)
+    FirmwareEntry { id: "arinc429_tx", tier: "Post-Freeze (Aero)", clock_label: "60 MHz", rate_label: "ARINC 429 BRZ", features: "Bipolar Return-to-Zero +/- rail encoding", source: include_str!("../../../firmware/arinc429_tx.asm") },
+    FirmwareEntry { id: "spacewire_ds_tx", tier: "Post-Freeze (Aero)", clock_label: "60 MHz", rate_label: "10 Mbps SpaceWire", features: "ECSS Data-Strobe (DS) transition encoding", source: include_str!("../../../firmware/spacewire_ds_tx.asm") },
+    FirmwareEntry { id: "flexray_tx", tier: "Post-Freeze (Auto)", clock_label: "60 MHz", rate_label: "FlexRay Dual-Ch", features: "TSS + BSS + differential BP/BM pair", source: include_str!("../../../firmware/flexray_tx.asm") },
+    FirmwareEntry { id: "can_fd_tx", tier: "Post-Freeze (Auto)", clock_label: "60 MHz", rate_label: "CAN-FD BRS (4x)", features: "Dynamic mid-frame baud switch (40c->10c) + CRC15", source: include_str!("../../../firmware/can_fd_tx.asm") },
+    FirmwareEntry { id: "psi5_rx", tier: "Post-Freeze (Auto)", clock_label: "60 MHz", rate_label: "PSI5 Sensor RX", features: "Edge-delta Manchester airbag sensor capture", source: include_str!("../../../firmware/psi5_rx.asm") },
+    FirmwareEntry { id: "j1708_tx", tier: "Post-Freeze (Auto)", clock_label: "60 MHz", rate_label: "SAE J1708 8N1", features: "Heavy-duty RS-485 bus TX, 20c/bit exact", source: include_str!("../../../firmware/j1708_tx.asm") },
+    FirmwareEntry { id: "iso9141_kline", tier: "Post-Freeze (Auto)", clock_label: "60 MHz", rate_label: "ISO 9141 K-Line", features: "OBD-II strictly open-drain 8N1 (shift_peek)", source: include_str!("../../../firmware/iso9141_kline.asm") },
+    FirmwareEntry { id: "swcan_tx", tier: "Post-Freeze (Auto)", clock_label: "60 MHz", rate_label: "GMLAN SWCAN", features: "Single-wire OD CAN + SOF + inline CRC-15", source: include_str!("../../../firmware/swcan_tx.asm") },
+    FirmwareEntry { id: "nmea0183_tx", tier: "Post-Freeze (Aero)", clock_label: "60 MHz", rate_label: "NMEA 0183 GPS", features: "8N1 sentence stream + appended XOR checksum", source: include_str!("../../../firmware/nmea0183_tx.asm") },
+    FirmwareEntry { id: "lin_break_detect", tier: "Post-Freeze (Auto)", clock_label: "60 MHz", rate_label: "LIN Break RX", features: "Dominant break width measure + trap 0xE3 runt", source: include_str!("../../../firmware/lin_break_detect.asm") },
+    // Consumer / Smart Home / RC / IR (8)
+    FirmwareEntry { id: "rc5_ir_tx", tier: "Post-Freeze (RC/IR)", clock_label: "60 MHz", rate_label: "Philips RC-5 IR", features: "Bi-phase Manchester IR TX (16c half exact)", source: include_str!("../../../firmware/rc5_ir_tx.asm") },
+    FirmwareEntry { id: "rc6_ir_tx", tier: "Post-Freeze (RC/IR)", clock_label: "60 MHz", rate_label: "Philips RC-6 IR", features: "Leader pulse + bi-phase Manchester (10c half)", source: include_str!("../../../firmware/rc6_ir_tx.asm") },
+    FirmwareEntry { id: "x10_tx", tier: "Post-Freeze (Home)", clock_label: "60 MHz", rate_label: "X10 Powerline", features: "Complementary 120 kHz burst-pair encoding", source: include_str!("../../../firmware/x10_tx.asm") },
+    FirmwareEntry { id: "opentherm_tx", tier: "Post-Freeze (Home)", clock_label: "60 MHz", rate_label: "OpenTherm HVAC", features: "Start/stop + Manchester frame (20c half exact)", source: include_str!("../../../firmware/opentherm_tx.asm") },
+    FirmwareEntry { id: "sbus_rx", tier: "Post-Freeze (RC/IR)", clock_label: "60 MHz", rate_label: "Futaba SBUS RX", features: "Inverted 8N1 start-edge RX + XOR 0xFF decode", source: include_str!("../../../firmware/sbus_rx.asm") },
+    FirmwareEntry { id: "crsf_tx", tier: "Post-Freeze (RC/IR)", clock_label: "60 MHz", rate_label: "TBS CRSF RC", features: "8N1 stream + inline HW CRC-8/DVB-S2 (0xD5)", source: include_str!("../../../firmware/crsf_tx.asm") },
+    FirmwareEntry { id: "ibus_tx", tier: "Post-Freeze (RC/IR)", clock_label: "60 MHz", rate_label: "FlySky i-BUS", features: "8N1 stream + 16-bit inverted sum checksum", source: include_str!("../../../firmware/ibus_tx.asm") },
+    FirmwareEntry { id: "dsmx_tx", tier: "Post-Freeze (RC/IR)", clock_label: "60 MHz", rate_label: "Spektrum DSMX", features: "16c/bit exact satellite RC receiver TX", source: include_str!("../../../firmware/dsmx_tx.asm") },
+    // Display / Sensor / Memory / Auth (8)
+    FirmwareEntry { id: "max7219_tx", tier: "Post-Freeze (Disp)", clock_label: "60 MHz", rate_label: "MAX7219 Matrix", features: "16-bit addr+data shift + LOAD latch pulse", source: include_str!("../../../firmware/max7219_tx.asm") },
+    FirmwareEntry { id: "ws2801_tx", tier: "Post-Freeze (Disp)", clock_label: "60 MHz", rate_label: "10 MHz WS2801", features: "Clocked 2-wire RGB LED strip + latch pause", source: include_str!("../../../firmware/ws2801_tx.asm") },
+    FirmwareEntry { id: "sk6812_rgbw_tx", tier: "Post-Freeze (Disp)", clock_label: "60 MHz", rate_label: "800 kHz SK6812W", features: "32-bit GRBW PWM (T0H=18c, T1H=36c exact)", source: include_str!("../../../firmware/sk6812_rgbw_tx.asm") },
+    FirmwareEntry { id: "hd44780_4bit", tier: "Post-Freeze (Disp)", clock_label: "60 MHz", rate_label: "HD44780 4-Bit", features: "Parallel nibble bus D7..D4 + side-set EN strobe", source: include_str!("../../../firmware/hd44780_4bit.asm") },
+    FirmwareEntry { id: "hx711_rx", tier: "Post-Freeze (Sens)", clock_label: "60 MHz", rate_label: "HX711 24-Bit ADC", features: "DOUT ready wait + 24b RX + 25th gain pulse", source: include_str!("../../../firmware/hx711_rx.asm") },
+    FirmwareEntry { id: "ads1115_i2c", tier: "Post-Freeze (Sens)", clock_label: "60 MHz", rate_label: "ADS1115 I2C ADC", features: "Strictly open-drain START/data/ACK/STOP write", source: include_str!("../../../firmware/ads1115_i2c.asm") },
+    FirmwareEntry { id: "microwire_93c46", tier: "Post-Freeze (Mem)", clock_label: "60 MHz", rate_label: "93C46 MICROWIRE", features: "Active-HIGH CS + mandatory '1' start + cmd TX", source: include_str!("../../../firmware/microwire_93c46.asm") },
+    FirmwareEntry { id: "swi_atsha_tx", tier: "Post-Freeze (Auth)", clock_label: "60 MHz", rate_label: "ATSHA204A SWI", features: "Crypto auth OD single-wire 2-pulse/1-pulse", source: include_str!("../../../firmware/swi_atsha_tx.asm") },
+    // Timing / LFSR / Multi-Lane Meta (6)
+    FirmwareEntry { id: "dcf77_tx", tier: "Post-Freeze (Time)", clock_label: "60 MHz", rate_label: "DCF77 Timecode", features: "AM carrier drop PWM (0=16c, 1=32c exact)", source: include_str!("../../../firmware/dcf77_tx.asm") },
+    FirmwareEntry { id: "irig_b_tx", tier: "Post-Freeze (Time)", clock_label: "60 MHz", rate_label: "IRIG-B Timecode", features: "Marker(40c)/One(25c)/Zero(10c) PWM framing", source: include_str!("../../../firmware/irig_b_tx.asm") },
+    FirmwareEntry { id: "pps_sync_gen", tier: "Post-Freeze (Time)", clock_label: "60 MHz", rate_label: "Precision 1-PPS", features: "Programmable N-pulse exact reference train", source: include_str!("../../../firmware/pps_sync_gen.asm") },
+    FirmwareEntry { id: "prbs7_lfsr_tx", tier: "Post-Freeze (BERT)", clock_label: "60 MHz", rate_label: "10 Mbps PRBS-7", features: "Inline HW LFSR (x^7+x^6+1) BERT stream", source: include_str!("../../../firmware/prbs7_lfsr_tx.asm") },
+    FirmwareEntry { id: "bus_arbiter_2l", tier: "Post-Freeze (Meta)", clock_label: "60 MHz", rate_label: "2-Lane Arbiter", features: "Event wait -> 4c token grant over 16b xbar", source: include_str!("../../../firmware/bus_arbiter_2l.asm") },
+    FirmwareEntry { id: "proto_bridge_lin_uart", tier: "Post-Freeze (Meta)", clock_label: "60 MHz", rate_label: "LIN->UART Bridge", features: "Zero-host xbar RX -> 8N1 UART TX forwarder", source: include_str!("../../../firmware/proto_bridge_lin_uart.asm") },
 ];
 
 pub fn find_firmware(id: &str) -> &'static FirmwareEntry {
@@ -555,9 +603,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn all_63_firmwares_assemble_fit_256_and_pass_static_timing() {
+    fn all_105_firmwares_assemble_fit_256_and_pass_static_timing() {
         let all = assemble_all();
-        assert_eq!(all.len(), 63);
+        assert_eq!(all.len(), 105);
         for (fw, prog) in all {
             assert!(
                 !prog.words.is_empty() && prog.words.len() <= 256,

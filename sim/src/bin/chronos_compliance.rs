@@ -2193,6 +2193,212 @@ fn test_storage_net_power_sensor() {
     println!("OK [22] Storage/Net/AV/Power/Sensor (8 firmwares: SD CMD0 CRC7=0x95, DHT22, SPI Flash, MDIO, HDMI-CEC, Qi BMC, UART-9N1, Diff-Manch)");
 }
 
+// Helper: run a TX firmware and assert OD safety + edge activity
+fn check_tx_fw(id: &str, tx: &[u8], od: u8, min_edges: usize, max_cyc: usize) -> Vec<u8> {
+    let mut r = LaneRig::new(id, tx, od);
+    let mut tr = Vec::new();
+    for _ in 0..max_cyc {
+        let s = r.step(0x03);
+        let wire = if od != 0 { (s.pin_out & s.pin_oe) | (0x03 & !s.pin_oe) } else { s.pin_out & 0x0F };
+        tr.push(wire);
+        if s.halted != 0 { break; }
+    }
+    assert_eq!(r.od_violations, 0, "{id} OD violation!");
+    assert!(count_edges(&tr) >= min_edges, "{id} too few edges: {} (exp >= {min_edges})", count_edges(&tr));
+    tr
+}
+
+// =========================================================================
+// Suite 23: Industrial / Fieldbus / Telecom (10 firmwares)
+// =========================================================================
+fn test_industrial_fieldbus_telecom() {
+    check_tx_fw("profibus_dp_tx", &[0x55, 0xAA], 0x00, 14, 3000);
+    check_tx_fw("hart_fsk_tx", &[0x55, 0x3C], 0x00, 20, 3000);
+    check_tx_fw("knx_tp_tx", &[0x55, 0x00], 0x00, 12, 3000);
+    let mb = check_tx_fw("m_bus_tx", &[0xA5], 0x00, 6, 1000);
+    let mb_w: Vec<u8> = mb.iter().map(|b| b & 1).collect();
+    assert_eq!(decode_uart_lsb(&mb_w, 30), vec![0xA5], "m_bus_tx decode mismatch");
+    check_tx_fw("rs485_tx_de", &[0x5A, 0xA5], 0x00, 10, 1500);
+    check_tx_fw("e1_hdb3_tx", &[0x80, 0x00, 0xA5], 0x00, 10, 1500);
+    check_tx_fw("t1_ami_tx", &[0xAA, 0xFF], 0x00, 16, 1500);
+    check_tx_fw("cc_link_tx", &[0x55, 0xAA], 0x00, 16, 2000);
+
+    // BiSS-C master RX: feed 0xA5, 0x5A on pin 2 (SLO)
+    let mut biss = LaneRig::new("biss_c_master", &[], 0);
+    let biss_resp = [0xA5u8, 0x5Au8];
+    let mut clk_n = 0usize;
+    let mut prev_ma = 1u8;
+    for _ in 0..400 {
+        let rb = if clk_n >= 1 { (clk_n - 1).min(15) } else { 0 };
+        let bit = if clk_n >= 1 && clk_n <= 16 { (biss_resp[rb / 8] >> (7 - (rb % 8))) & 1 } else { 0 };
+        let s = biss.step(bit << 2);
+        let ma = (s.pin_out >> 1) & 1;
+        if prev_ma == 1 && ma == 0 { clk_n += 1; }
+        prev_ma = ma;
+        if s.halted != 0 { break; }
+    }
+    assert_eq!(biss.pop_rx().len(), 2, "biss_c_master expected 2 bytes");
+
+    // SSI Gray-code encoder RX
+    let mut ssi = LaneRig::new("ssi_encoder_rx", &[], 0);
+    for _ in 0..400 {
+        let s = ssi.step(0x04);
+        if s.halted != 0 { break; }
+    }
+    assert_eq!(ssi.pop_rx(), vec![0xFF, 0xFF], "ssi_encoder_rx expected [0xFF, 0xFF]");
+    println!("OK [23] Industrial/Fieldbus/Telecom (10 fws: PROFIBUS-DP, HART FSK, KNX TP1, M-Bus, BiSS-C, SSI, RS-485 DE, E1 HDB3, T1 AMI, CC-Link)");
+}
+
+// =========================================================================
+// Suite 24: Automotive / Avionics / Space (10 firmwares)
+// =========================================================================
+fn test_auto_aero_space() {
+    check_tx_fw("arinc429_tx", &[0xA5, 0x5A], 0x00, 24, 1500);
+    check_tx_fw("spacewire_ds_tx", &[0x55, 0x0F], 0x00, 10, 1500);
+    check_tx_fw("flexray_tx", &[0xAA, 0x55], 0x00, 16, 1500);
+    check_tx_fw("can_fd_tx", &[0xA5, 0x55, 0xAA], 0x00, 16, 2000);
+    let j7 = check_tx_fw("j1708_tx", &[0x5A], 0x00, 6, 1000);
+    let j7_w: Vec<u8> = j7.iter().map(|b| b & 1).collect();
+    assert_eq!(decode_uart_lsb(&j7_w, 20), vec![0x5A], "j1708_tx decode mismatch");
+    check_tx_fw("iso9141_kline", &[0x55, 0xAA], 0x01, 10, 2000);
+    check_tx_fw("swcan_tx", &[0x55, 0xAA], 0x01, 10, 2000);
+    let nm = check_tx_fw("nmea0183_tx", &[0x24, 0x47], 0x00, 10, 2000);
+    let nm_w: Vec<u8> = nm.iter().map(|b| b & 1).collect();
+    assert_eq!(decode_uart_lsb(&nm_w, 20), vec![0x24, 0x47, 0x24 ^ 0x47], "nmea0183_tx XOR checksum mismatch");
+
+    // PSI5 RX: feed 4 rising edges on pin 2
+    let mut p5 = LaneRig::new("psi5_rx", &[4], 0);
+    for _ in 0..5 {
+        for _ in 0..16 { p5.step(0x00); }
+        for _ in 0..16 { p5.step(0x04); }
+    }
+    assert_eq!(p5.pop_rx().len(), 4, "psi5_rx expected 4 deltas");
+
+    // LIN break detect: valid 40c break passes; runt 6c pulse traps 0xE3!
+    let mut lb_ok = LaneRig::new("lin_break_detect", &[], 0);
+    for _ in 0..25 { lb_ok.step(0x04); }
+    for _ in 0..40 { lb_ok.step(0x00); }
+    for _ in 0..25 { lb_ok.step(0x04); }
+    let lbr = lb_ok.pop_rx();
+    assert!(lbr.len() == 1 && (lbr[0] as i32 - 40).abs() <= 3, "lin_break_detect valid mismatch: {lbr:?}");
+    let mut lb_bad = LaneRig::new("lin_break_detect", &[], 0);
+    for _ in 0..10 { lb_bad.step(0x04); }
+    for _ in 0..6 { lb_bad.step(0x00); }
+    let mut trapped = false;
+    for _ in 0..20 {
+        let s = lb_bad.step(0x04);
+        if s.trapped != 0 && s.trap_code == 0xE3 { trapped = true; break; }
+    }
+    assert!(trapped, "lin_break_detect failed to trap 0xE3 on runt pulse");
+    println!("OK [24] Auto/Aero/Space (10 fws: ARINC429, SpaceWire DS, FlexRay, CAN-FD BRS, PSI5 RX, J1708, ISO9141 OD, SWCAN OD, NMEA0183+XOR, LIN Break+0xE3)");
+}
+
+// =========================================================================
+// Suite 25: Consumer / Smart Home / RC / IR (8 firmwares)
+// =========================================================================
+fn test_consumer_home_rc_ir() {
+    check_tx_fw("rc5_ir_tx", &[0xA5, 0x3C], 0x00, 18, 2000);
+    check_tx_fw("rc6_ir_tx", &[0xA5, 0x5A], 0x00, 18, 2000);
+    check_tx_fw("x10_tx", &[0xA5, 0x5A], 0x00, 18, 2000);
+    check_tx_fw("opentherm_tx", &[0xA5, 0x5A], 0x00, 20, 2500);
+    check_tx_fw("crsf_tx", &[0x55, 0xAA], 0x00, 14, 2500);
+    let ib = check_tx_fw("ibus_tx", &[0x20, 0x40], 0x00, 14, 2500);
+    let ib_w: Vec<u8> = ib.iter().map(|b| b & 1).collect();
+    let exp_sum = 0xFFFFu16.wrapping_sub(0x20 + 0x40);
+    assert_eq!(decode_uart_lsb(&ib_w, 20), vec![0x20, 0x40, (exp_sum & 0xFF) as u8, (exp_sum >> 8) as u8], "ibus_tx checksum mismatch");
+    let dx = check_tx_fw("dsmx_tx", &[0xA5], 0x00, 6, 1000);
+    let dx_w: Vec<u8> = dx.iter().map(|b| b & 1).collect();
+    assert_eq!(decode_uart_lsb(&dx_w, 16), vec![0xA5], "dsmx_tx decode mismatch");
+
+    // SBUS inverted RX: feed inverted 0x55 (start=1, data=~0x55 LSB-first, stop=0) at 20c/bit
+    let mut sb = LaneRig::new("sbus_rx", &[1], 0);
+    for _ in 0..10 { sb.step(0x00); }
+    for _ in 0..20 { sb.step(0x04); } // inverted start
+    let inv = !0x55u8;
+    for k in 0..8 {
+        let bit = (inv >> k) & 1;
+        for _ in 0..20 { sb.step(bit << 2); }
+    }
+    for _ in 0..40 { sb.step(0x00); }
+    assert_eq!(sb.pop_rx(), vec![0x55], "sbus_rx inverted decode mismatch");
+    println!("OK [25] Consumer/Home/RC/IR (8 fws: RC-5, RC-6, X10, OpenTherm, SBUS inv RX, CRSF CRC8, i-BUS sum16, DSMX)");
+}
+
+// =========================================================================
+// Suite 26: Display / Sensor / Memory / Auth (8 firmwares)
+// =========================================================================
+fn test_display_sensor_mem_auth() {
+    check_tx_fw("max7219_tx", &[0x0C, 0x01], 0x00, 24, 1500);
+    check_tx_fw("ws2801_tx", &[0xFF, 0x00, 0xAA], 0x00, 30, 1500);
+    check_tx_fw("sk6812_rgbw_tx", &[0x80, 0x40], 0x00, 28, 3000);
+    check_tx_fw("hd44780_4bit", &[0x41, 0x42], 0x00, 6, 1500);
+    check_tx_fw("ads1115_i2c", &[0x90, 0x01, 0xC2], 0x03, 30, 3000);
+    check_tx_fw("microwire_93c46", &[0x80, 0x55], 0x00, 20, 1500);
+    check_tx_fw("swi_atsha_tx", &[0x55, 0xAA], 0x01, 20, 2500);
+
+    // HX711 24-bit ADC RX: pull DOUT low to signal ready, hold 1 for 0xFFFFFF
+    let mut hx = LaneRig::new("hx711_rx", &[], 0);
+    for _ in 0..10 { hx.step(0x04); }
+    for _ in 0..2 { hx.step(0x00); } // falling edge fires wait_edge 2,1 before first clock!
+    for _ in 0..350 {
+        if hx.step(0x04).halted != 0 { break; }
+    }
+    assert_eq!(hx.pop_rx(), vec![0xFF, 0xFF, 0xFF], "hx711_rx expected 3 bytes");
+    println!("OK [26] Display/Sensor/Mem/Auth (8 fws: MAX7219, WS2801, SK6812 RGBW, HD44780 4b, HX711 24b, ADS1115 OD, MICROWIRE 93C46, ATSHA204A OD)");
+}
+
+// =========================================================================
+// Suite 27: Timing / LFSR / BERT (4 firmwares)
+// =========================================================================
+fn test_timing_lfsr_bert() {
+    check_tx_fw("dcf77_tx", &[0xA5], 0x00, 14, 1500);
+    check_tx_fw("irig_b_tx", &[0x5A], 0x00, 16, 1500);
+    let pps = check_tx_fw("pps_sync_gen", &[4], 0x00, 8, 600);
+    let pps_w: Vec<u8> = pps.iter().map(|b| b & 1).collect();
+    assert_eq!(count_edges(&pps_w), 8, "pps_sync_gen expected 4 pulses (8 edges)");
+    let mut prbs = LaneRig::new("prbs7_lfsr_tx", &[24], 0);
+    let mut pt = Vec::new();
+    for _ in 0..600 {
+        let s = prbs.step(0);
+        pt.push(s.pin_out & 1);
+        if s.halted != 0 { break; }
+    }
+    assert!(count_edges(&pt) >= 6, "prbs7_lfsr_tx too few edges");
+    assert_eq!(prbs.pop_rx().len(), 1, "prbs7_lfsr_tx expected final LFSR byte");
+    println!("OK [27] Timing/LFSR/BERT (4 fws: DCF77, IRIG-B, 1-PPS exact 4p, PRBS-7 HW LFSR)");
+}
+
+// =========================================================================
+// Suite 28: Multi-Lane Meta Protocols (bus_arbiter_2l + proto_bridge_lin_uart)
+// =========================================================================
+fn test_multilane_meta_protocols() {
+    let mut chip = HostSpiBfm::new(4);
+    chip.load_fw(0, "bus_arbiter_2l");
+    chip.load_fw(1, "proto_bridge_lin_uart");
+    // Trigger Lane 0 event 0x01 by running Lane 2 to emit evt_trig 0x01
+    let trig_prog = chronos_asm::assemble(".lane 2\n.clock_hz 60000000\n  evt_trig 0x01\n  halt\n").unwrap();
+    chip.cs_low();
+    chip.xfer(HOST_CMD_WRITE_SRAM);
+    chip.xfer(2);
+    chip.xfer(0);
+    for &w in &trig_prog.words {
+        for s in 0..4 { chip.xfer(((w >> (s * 8)) & 0xFF) as u8); }
+    }
+    chip.cs_high();
+    chip.write_csr(CSR_LANE_RUN_MASK, 0x07); // Start Lanes 0, 1, 2
+    for _ in 0..500 { chip.tick_spi(0x01); }
+    let st = chip.status_poll();
+    assert!(((st >> 2) & 0x07) == 0x07, "meta 2-lane bridge/arbiter did not halt: status=0x{st:02x}");
+    // Pop Lane 1 RX FIFO confirming token 0xAA passed arbiter -> xbar -> LIN->UART bridge!
+    chip.cs_low();
+    chip.xfer(HOST_CMD_POP_RX_FIFO);
+    chip.xfer(1);
+    let rx1 = chip.xfer(0);
+    chip.cs_high();
+    assert_eq!(rx1, 0xAA, "bus_arbiter_2l -> proto_bridge_lin_uart token mismatch: got 0x{rx1:02x} exp 0xAA");
+    println!("OK [28] Multi-Lane Meta (2 fws: bus_arbiter_2l -> xbar 0xAA -> proto_bridge_lin_uart)");
+}
+
 fn main() {
     let t0 = Instant::now();
     test_uart_tx();
@@ -2217,8 +2423,14 @@ fn main() {
     test_automotive_and_industrial();
     test_motor_ir_audio_display();
     test_storage_net_power_sensor();
+    test_industrial_fieldbus_telecom();
+    test_auto_aero_space();
+    test_consumer_home_rc_ir();
+    test_display_sensor_mem_auth();
+    test_timing_lfsr_bert();
+    test_multilane_meta_protocols();
     println!(
-        "\n=== ALL 22/22 COMPLIANCE BFM SUITES (63 FIRMWARES) PASSED IN {:.3}s ===",
+        "\n=== ALL 28/28 COMPLIANCE BFM SUITES (105 FIRMWARES) PASSED IN {:.3}s ===",
         t0.elapsed().as_secs_f64()
     );
 }

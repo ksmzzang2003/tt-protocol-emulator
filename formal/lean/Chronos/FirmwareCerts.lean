@@ -490,4 +490,323 @@ theorem diff_manch_half_exact : execCycles diff_manch_half = 10 := by decide
 theorem diff_manch_half_zeroDrift : ZeroDriftBitLoop diff_manch_half 10 :=
   zeroDrift_of_exact_body diff_manch_half_exact
 
+def profibus_dp_bit : Program :=
+  [ { op := .opPinOp, delay := 19 }
+  , { op := .opNopWait, delay := 19 }
+  ]
+theorem profibus_dp_bit_exact : execCycles profibus_dp_bit = 40 := by decide
+theorem profibus_dp_bit_zeroDrift : ZeroDriftBitLoop profibus_dp_bit 40 :=
+  zeroDrift_of_exact_body profibus_dp_bit_exact
+
+def hart_fsk_half : Program :=
+  [ { op := .opPinOp, delay := 15 }
+  ]
+theorem hart_fsk_half_exact : execCycles hart_fsk_half = 16 := by decide
+theorem hart_fsk_half_zeroDrift : ZeroDriftBitLoop hart_fsk_half 16 :=
+  zeroDrift_of_exact_body hart_fsk_half_exact
+
+def knx_tp_pulse : Program :=
+  [ { op := .opPinOp, delay := 19 }
+  ]
+theorem knx_tp_pulse_exact : execCycles knx_tp_pulse = 20 := by decide
+theorem knx_tp_pulse_zeroDrift : ZeroDriftBitLoop knx_tp_pulse 20 :=
+  zeroDrift_of_exact_body knx_tp_pulse_exact
+
+def m_bus_bit : Program :=
+  [ { op := .opPinOp, delay := 29 }
+  ]
+theorem m_bus_bit_exact : execCycles m_bus_bit = 30 := by decide
+theorem m_bus_bit_zeroDrift : ZeroDriftBitLoop m_bus_bit 30 :=
+  zeroDrift_of_exact_body m_bus_bit_exact
+
+def biss_c_bit : Program :=
+  [ { op := .opNopWait, delay := 3 }
+  , { op := .opShiftIn, delay := 3 }
+  ]
+theorem biss_c_bit_exact : execCycles biss_c_bit = 8 := by decide
+theorem biss_c_bit_zeroDrift : ZeroDriftBitLoop biss_c_bit 8 :=
+  zeroDrift_of_exact_body biss_c_bit_exact
+
+def ssi_enc_bit : Program :=
+  [ { op := .opNopWait, delay := 4 }
+  , { op := .opShiftIn, delay := 4 }
+  ]
+theorem ssi_enc_bit_exact : execCycles ssi_enc_bit = 10 := by decide
+theorem ssi_enc_bit_zeroDrift : ZeroDriftBitLoop ssi_enc_bit 10 :=
+  zeroDrift_of_exact_body ssi_enc_bit_exact
+
+def rs485_de_bit : Program :=
+  [ { op := .opPinOp, delay := 19 }
+  ]
+theorem rs485_de_bit_exact : execCycles rs485_de_bit = 20 := by decide
+theorem rs485_de_bit_zeroDrift : ZeroDriftBitLoop rs485_de_bit 20 :=
+  zeroDrift_of_exact_body rs485_de_bit_exact
+
+def e1_hdb3_pulse : Program :=
+  [ { op := .opPinOp, delay := 7 }
+  ]
+theorem e1_hdb3_pulse_exact : execCycles e1_hdb3_pulse = 8 := by decide
+theorem e1_hdb3_pulse_zeroDrift : ZeroDriftBitLoop e1_hdb3_pulse 8 :=
+  zeroDrift_of_exact_body e1_hdb3_pulse_exact
+
+def t1_ami_pulse : Program :=
+  [ { op := .opPinOp, delay := 4 }
+  , { op := .opPinOp, delay := 4 }
+  ]
+theorem t1_ami_pulse_exact : execCycles t1_ami_pulse = 10 := by decide
+theorem t1_ami_pulse_zeroDrift : ZeroDriftBitLoop t1_ami_pulse 10 :=
+  zeroDrift_of_exact_body t1_ami_pulse_exact
+
+def cc_link_bit : Program :=
+  [ { op := .opShiftOut, delay := 5 }
+  , { op := .opNopWait, delay := 5 }
+  ]
+theorem cc_link_bit_exact : execCycles cc_link_bit = 12 := by decide
+theorem cc_link_bit_zeroDrift : ZeroDriftBitLoop cc_link_bit 12 :=
+  zeroDrift_of_exact_body cc_link_bit_exact
+
+def arinc429_rz : Program :=
+  [ { op := .opPinOp, delay := 5 }
+  , { op := .opPinOp, delay := 5 }
+  ]
+theorem arinc429_rz_exact : execCycles arinc429_rz = 12 := by decide
+theorem arinc429_rz_zeroDrift : ZeroDriftBitLoop arinc429_rz 12 :=
+  zeroDrift_of_exact_body arinc429_rz_exact
+
+def spacewire_ds_bit : Program :=
+  [ { op := .opPinOp, delay := 5 }
+  ]
+theorem spacewire_ds_bit_exact : execCycles spacewire_ds_bit = 6 := by decide
+theorem spacewire_ds_bit_zeroDrift : ZeroDriftBitLoop spacewire_ds_bit 6 :=
+  zeroDrift_of_exact_body spacewire_ds_bit_exact
+
+def flexray_bit : Program :=
+  [ { op := .opPinOp, delay := 15 }
+  ]
+theorem flexray_bit_exact : execCycles flexray_bit = 16 := by decide
+theorem flexray_bit_zeroDrift : ZeroDriftBitLoop flexray_bit 16 :=
+  zeroDrift_of_exact_body flexray_bit_exact
+
+def can_fd_arb_bit : Program :=
+  [ { op := .opShiftOut, delay := 19 }
+  , { op := .opNopWait, delay := 19 }
+  ]
+theorem can_fd_arb_bit_exact : execCycles can_fd_arb_bit = 40 := by decide
+theorem can_fd_arb_bit_zeroDrift : ZeroDriftBitLoop can_fd_arb_bit 40 :=
+  zeroDrift_of_exact_body can_fd_arb_bit_exact
+
+def can_fd_data_bit : Program :=
+  [ { op := .opShiftOut, delay := 4 }
+  , { op := .opNopWait, delay := 4 }
+  ]
+theorem can_fd_data_bit_exact : execCycles can_fd_data_bit = 10 := by decide
+theorem can_fd_data_bit_zeroDrift : ZeroDriftBitLoop can_fd_data_bit 10 :=
+  zeroDrift_of_exact_body can_fd_data_bit_exact
+
+def psi5_sample : Program :=
+  [ { op := .opNopWait, delay := 9 }
+  ]
+theorem psi5_sample_exact : execCycles psi5_sample = 10 := by decide
+theorem psi5_sample_zeroDrift : ZeroDriftBitLoop psi5_sample 10 :=
+  zeroDrift_of_exact_body psi5_sample_exact
+
+def j1708_bit : Program :=
+  [ { op := .opPinOp, delay := 19 }
+  ]
+theorem j1708_bit_exact : execCycles j1708_bit = 20 := by decide
+theorem j1708_bit_zeroDrift : ZeroDriftBitLoop j1708_bit 20 :=
+  zeroDrift_of_exact_body j1708_bit_exact
+
+def iso9141_bit : Program :=
+  [ { op := .opPinOp, delay := 29 }
+  ]
+theorem iso9141_bit_exact : execCycles iso9141_bit = 30 := by decide
+theorem iso9141_bit_zeroDrift : ZeroDriftBitLoop iso9141_bit 30 :=
+  zeroDrift_of_exact_body iso9141_bit_exact
+
+def swcan_sof : Program :=
+  [ { op := .opPinOp, delay := 23 }
+  ]
+theorem swcan_sof_exact : execCycles swcan_sof = 24 := by decide
+theorem swcan_sof_zeroDrift : ZeroDriftBitLoop swcan_sof 24 :=
+  zeroDrift_of_exact_body swcan_sof_exact
+
+def nmea0183_bit : Program :=
+  [ { op := .opPinOp, delay := 19 }
+  ]
+theorem nmea0183_bit_exact : execCycles nmea0183_bit = 20 := by decide
+theorem nmea0183_bit_zeroDrift : ZeroDriftBitLoop nmea0183_bit 20 :=
+  zeroDrift_of_exact_body nmea0183_bit_exact
+
+def lin_break_guard : Program :=
+  [ { op := .opNopWait, delay := 3 }
+  ]
+theorem lin_break_guard_exact : execCycles lin_break_guard = 4 := by decide
+theorem lin_break_guard_zeroDrift : ZeroDriftBitLoop lin_break_guard 4 :=
+  zeroDrift_of_exact_body lin_break_guard_exact
+
+def rc5_half : Program :=
+  [ { op := .opPinOp, delay := 15 }
+  ]
+theorem rc5_half_exact : execCycles rc5_half = 16 := by decide
+theorem rc5_half_zeroDrift : ZeroDriftBitLoop rc5_half 16 :=
+  zeroDrift_of_exact_body rc5_half_exact
+
+def rc6_half : Program :=
+  [ { op := .opPinOp, delay := 9 }
+  ]
+theorem rc6_half_exact : execCycles rc6_half = 10 := by decide
+theorem rc6_half_zeroDrift : ZeroDriftBitLoop rc6_half 10 :=
+  zeroDrift_of_exact_body rc6_half_exact
+
+def x10_burst : Program :=
+  [ { op := .opPinOp, delay := 15 }
+  ]
+theorem x10_burst_exact : execCycles x10_burst = 16 := by decide
+theorem x10_burst_zeroDrift : ZeroDriftBitLoop x10_burst 16 :=
+  zeroDrift_of_exact_body x10_burst_exact
+
+def opentherm_half : Program :=
+  [ { op := .opPinOp, delay := 19 }
+  ]
+theorem opentherm_half_exact : execCycles opentherm_half = 20 := by decide
+theorem opentherm_half_zeroDrift : ZeroDriftBitLoop opentherm_half 20 :=
+  zeroDrift_of_exact_body opentherm_half_exact
+
+def sbus_half_sample : Program :=
+  [ { op := .opNopWait, delay := 29 }
+  ]
+theorem sbus_half_sample_exact : execCycles sbus_half_sample = 30 := by decide
+theorem sbus_half_sample_zeroDrift : ZeroDriftBitLoop sbus_half_sample 30 :=
+  zeroDrift_of_exact_body sbus_half_sample_exact
+
+def crsf_bit : Program :=
+  [ { op := .opPinOp, delay := 15 }
+  ]
+theorem crsf_bit_exact : execCycles crsf_bit = 16 := by decide
+theorem crsf_bit_zeroDrift : ZeroDriftBitLoop crsf_bit 16 :=
+  zeroDrift_of_exact_body crsf_bit_exact
+
+def ibus_bit : Program :=
+  [ { op := .opPinOp, delay := 19 }
+  ]
+theorem ibus_bit_exact : execCycles ibus_bit = 20 := by decide
+theorem ibus_bit_zeroDrift : ZeroDriftBitLoop ibus_bit 20 :=
+  zeroDrift_of_exact_body ibus_bit_exact
+
+def dsmx_bit : Program :=
+  [ { op := .opPinOp, delay := 15 }
+  ]
+theorem dsmx_bit_exact : execCycles dsmx_bit = 16 := by decide
+theorem dsmx_bit_zeroDrift : ZeroDriftBitLoop dsmx_bit 16 :=
+  zeroDrift_of_exact_body dsmx_bit_exact
+
+def max7219_bit : Program :=
+  [ { op := .opShiftOut, delay := 3 }
+  , { op := .opNopWait, delay := 3 }
+  ]
+theorem max7219_bit_exact : execCycles max7219_bit = 8 := by decide
+theorem max7219_bit_zeroDrift : ZeroDriftBitLoop max7219_bit 8 :=
+  zeroDrift_of_exact_body max7219_bit_exact
+
+def ws2801_bit : Program :=
+  [ { op := .opShiftOut, delay := 2 }
+  , { op := .opNopWait, delay := 2 }
+  ]
+theorem ws2801_bit_exact : execCycles ws2801_bit = 6 := by decide
+theorem ws2801_bit_zeroDrift : ZeroDriftBitLoop ws2801_bit 6 :=
+  zeroDrift_of_exact_body ws2801_bit_exact
+
+def sk6812_t0h : Program :=
+  [ { op := .opPinOp, delay := 17 }
+  ]
+theorem sk6812_t0h_exact : execCycles sk6812_t0h = 18 := by decide
+theorem sk6812_t0h_zeroDrift : ZeroDriftBitLoop sk6812_t0h 18 :=
+  zeroDrift_of_exact_body sk6812_t0h_exact
+
+def hd44780_en : Program :=
+  [ { op := .opPinOp, delay := 5 }
+  , { op := .opNopWait, delay := 5 }
+  ]
+theorem hd44780_en_exact : execCycles hd44780_en = 12 := by decide
+theorem hd44780_en_zeroDrift : ZeroDriftBitLoop hd44780_en 12 :=
+  zeroDrift_of_exact_body hd44780_en_exact
+
+def hx711_clk : Program :=
+  [ { op := .opNopWait, delay := 3 }
+  , { op := .opShiftIn, delay := 3 }
+  ]
+theorem hx711_clk_exact : execCycles hx711_clk = 8 := by decide
+theorem hx711_clk_zeroDrift : ZeroDriftBitLoop hx711_clk 8 :=
+  zeroDrift_of_exact_body hx711_clk_exact
+
+def ads1115_scl : Program :=
+  [ { op := .opPinOp, delay := 5 }
+  , { op := .opPinOp, delay := 11 }
+  , { op := .opPinOp, delay := 5 }
+  ]
+theorem ads1115_scl_exact : execCycles ads1115_scl = 24 := by decide
+theorem ads1115_scl_zeroDrift : ZeroDriftBitLoop ads1115_scl 24 :=
+  zeroDrift_of_exact_body ads1115_scl_exact
+
+def microwire_bit : Program :=
+  [ { op := .opShiftOut, delay := 3 }
+  , { op := .opNopWait, delay := 3 }
+  ]
+theorem microwire_bit_exact : execCycles microwire_bit = 8 := by decide
+theorem microwire_bit_zeroDrift : ZeroDriftBitLoop microwire_bit 8 :=
+  zeroDrift_of_exact_body microwire_bit_exact
+
+def atsha_pulse : Program :=
+  [ { op := .opPinOp, delay := 7 }
+  ]
+theorem atsha_pulse_exact : execCycles atsha_pulse = 8 := by decide
+theorem atsha_pulse_zeroDrift : ZeroDriftBitLoop atsha_pulse 8 :=
+  zeroDrift_of_exact_body atsha_pulse_exact
+
+def dcf77_drop0 : Program :=
+  [ { op := .opPinOp, delay := 15 }
+  ]
+theorem dcf77_drop0_exact : execCycles dcf77_drop0 = 16 := by decide
+theorem dcf77_drop0_zeroDrift : ZeroDriftBitLoop dcf77_drop0 16 :=
+  zeroDrift_of_exact_body dcf77_drop0_exact
+
+def irig_b_zero : Program :=
+  [ { op := .opPinOp, delay := 9 }
+  ]
+theorem irig_b_zero_exact : execCycles irig_b_zero = 10 := by decide
+theorem irig_b_zero_zeroDrift : ZeroDriftBitLoop irig_b_zero 10 :=
+  zeroDrift_of_exact_body irig_b_zero_exact
+
+def pps_pulse : Program :=
+  [ { op := .opPinOp, delay := 19 }
+  ]
+theorem pps_pulse_exact : execCycles pps_pulse = 20 := by decide
+theorem pps_pulse_zeroDrift : ZeroDriftBitLoop pps_pulse 20 :=
+  zeroDrift_of_exact_body pps_pulse_exact
+
+def prbs7_bit : Program :=
+  [ { op := .opPinOp, delay := 5 }
+  ]
+theorem prbs7_bit_exact : execCycles prbs7_bit = 6 := by decide
+theorem prbs7_bit_zeroDrift : ZeroDriftBitLoop prbs7_bit 6 :=
+  zeroDrift_of_exact_body prbs7_bit_exact
+
+def bus_arb_latency : Program :=
+  [ { op := .opAluI, delay := 0 }
+  , { op := .opFifoOp, delay := 0 }
+  , { op := .opEvtOp, delay := 0 }
+  , { op := .opEvtOp, delay := 0 }
+  ]
+theorem bus_arb_latency_exact : execCycles bus_arb_latency = 4 := by decide
+theorem bus_arb_latency_zeroDrift : ZeroDriftBitLoop bus_arb_latency 4 :=
+  zeroDrift_of_exact_body bus_arb_latency_exact
+
+def lin_uart_br_bit : Program :=
+  [ { op := .opPinOp, delay := 29 }
+  ]
+theorem lin_uart_br_bit_exact : execCycles lin_uart_br_bit = 30 := by decide
+theorem lin_uart_br_bit_zeroDrift : ZeroDriftBitLoop lin_uart_br_bit 30 :=
+  zeroDrift_of_exact_body lin_uart_br_bit_exact
+
 end Chronos.FirmwareCerts

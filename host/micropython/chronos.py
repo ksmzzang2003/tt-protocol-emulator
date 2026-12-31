@@ -81,8 +81,9 @@ class Chronos5:
         self._xfer([CMD_WRITE_CSR, addr & 0xFF, value & 0xFF])
 
     def read_csr(self, addr):
-        rx = self._xfer([CMD_READ_CSR, addr & 0xFF, 0x00, 0x00])
-        return rx[3]
+        # ST_RWAIT transitions on the clock edge before byte 2 clocks -> 3-byte frame (matches host_spi.sv & test.py)
+        rx = self._xfer([CMD_READ_CSR, addr & 0xFF, 0x00])
+        return rx[2]
 
     def push_tx(self, lane, data):
         """Push up to FIFO_DEPTH bytes into a lane's TX FIFO."""
