@@ -68,13 +68,21 @@ jobs:
           rm -rf _site
           mkdir -p _site/playground
 
-          PDK="$(jq -r '.PDK' _gds_dl/tt_submission/pdk.json)"
+          echo "=== Downloaded artifact layout ==="
+          find _gds_dl -maxdepth 4 -ls
+
+          PDK_JSON="$(find _gds_dl/tt_submission -name pdk.json | head -n 1)"
+          GDS_FILE="$(find _gds_dl/tt_submission -name '*.gds' | head -n 1)"
+          OAS_FILE="$(find _gds_dl/tt_submission -name '*.oas' | head -n 1)"
+          RENDER_DIR="$(find _gds_dl/gds_render -type f | head -n 1 | xargs -r dirname)"
+
+          PDK="$(jq -r '.PDK' "$PDK_JSON")"
           echo "Detected PDK: $PDK"
 
           # Stock Tiny Tapeout 3D GDS viewer at root (/)
-          cp -r _gds_dl/gds_render/* _site/
-          cp _gds_dl/tt_submission/*.gds _site/tinytapeout.gds
-          cp _gds_dl/tt_submission/*.oas _site/tinytapeout.oas
+          cp -r "$RENDER_DIR"/* _site/
+          cp "$GDS_FILE" _site/tinytapeout.gds
+          cp "$OAS_FILE" _site/tinytapeout.oas
 
           cat << EOF > _site/index.html
           <!DOCTYPE html>
