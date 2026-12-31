@@ -3,7 +3,7 @@
     "lut_states": 262144,
     "rlc_states": 131072,
     "mismatches": 0,
-    "ms": 9.12
+    "ms": 8.52
   },
   "crc32_atlas": {
     "canonical_stds": 13,
@@ -11,7 +11,7 @@
     "widths_covered": 32,
     "total_bit_steps": 33600,
     "mismatches": 0,
-    "ms": 0.96
+    "ms": 0.86
   },
   "total_checks": 426816,
   "total_mismatches": 0,

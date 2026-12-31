@@ -1,5 +1,5 @@
 {
-  "wall_s": 23.39,
+  "wall_s": 20.46,
   "total_mutants": 63,
   "total_killed": 63,
   "kill_rate_pct": 100.0,
@@ -22,7 +22,7 @@
   },
   "lean4_bad_cert_mutant": {
     "killed": true,
-    "ms": 168.5
+    "ms": 224.1
   },
   "mutants": [
     {
@@ -31,7 +31,7 @@
       "name": "pin_matrix_drop_od_clamp",
       "module": "chronos_pin_matrix",
       "killed": true,
-      "ms": 617.2
+      "ms": 489.4
     },
     {
       "id": "A02",
@@ -39,7 +39,7 @@
       "name": "pin_matrix_leak_spi_cs_reclaim",
       "module": "chronos_pin_matrix",
       "killed": true,
-      "ms": 605.7
+      "ms": 452.1
     },
     {
       "id": "A03",
@@ -47,7 +47,7 @@
       "name": "pin_matrix_invert_uio_oe_rst",
       "module": "chronos_pin_matrix",
       "killed": true,
-      "ms": 605.6
+      "ms": 464.3
     },
     {
       "id": "A04",
@@ -55,7 +55,7 @@
       "name": "pin_matrix_break_lane0_fb",
       "module": "chronos_pin_matrix",
       "killed": true,
-      "ms": 664.5
+      "ms": 517.6
     },
     {
       "id": "A05",
@@ -63,7 +63,7 @@
       "name": "fifo_allow_push_when_full",
       "module": "chronos_fifo",
       "killed": true,
-      "ms": 769.8
+      "ms": 654.8
     },
     {
       "id": "A06",
@@ -71,7 +71,7 @@
       "name": "fifo_allow_pop_when_empty",
       "module": "chronos_fifo",
       "killed": true,
-      "ms": 641.4
+      "ms": 454.2
     },
     {
       "id": "A07",
@@ -79,7 +79,7 @@
       "name": "fifo_leak_dout_when_empty",
       "module": "chronos_fifo",
       "killed": true,
-      "ms": 650.5
+      "ms": 507.7
     },
     {
       "id": "A08",
@@ -87,7 +87,7 @@
       "name": "fifo_corrupt_cnt_clr",
       "module": "chronos_fifo",
       "killed": true,
-      "ms": 675.0
+      "ms": 476.1
     },
     {
       "id": "A09",
@@ -95,7 +95,7 @@
       "name": "xbar_drop_evt0_set",
       "module": "chronos_xbar",
       "killed": true,
-      "ms": 679.6
+      "ms": 553.0
     },
     {
       "id": "A10",
@@ -103,7 +103,7 @@
       "name": "xbar_wrong_rst_valid",
       "module": "chronos_xbar",
       "killed": true,
-      "ms": 656.3
+      "ms": 540.1
     },
     {
       "id": "A11",
@@ -111,7 +111,7 @@
       "name": "crc32_drop_width_mask",
       "module": "chronos_crc32",
       "killed": true,
-      "ms": 626.0
+      "ms": 565.1
     },
     {
       "id": "A12",
@@ -119,7 +119,7 @@
       "name": "crc32_flip_fb_branch",
       "module": "chronos_crc32",
       "killed": true,
-      "ms": 629.0
+      "ms": 555.6
     },
     {
       "id": "A13",
@@ -127,7 +127,7 @@
       "name": "line_unit_rlc_wrap_at_7",
       "module": "chronos_line_unit",
       "killed": true,
-      "ms": 612.8
+      "ms": 496.6
     },
     {
       "id": "A14",
@@ -135,7 +135,7 @@
       "name": "line_unit_clear_sticky_hit",
       "module": "chronos_line_unit",
       "killed": true,
-      "ms": 599.1
+      "ms": 520.2
     },
     {
       "id": "A15",
@@ -143,7 +143,7 @@
       "name": "lane_trap_keep_pin_oe",
       "module": "chronos_lane",
       "killed": true,
-      "ms": 4095.1
+      "ms": 3159.4
     },
     {
       "id": "B01",
@@ -151,7 +151,7 @@
       "name": "crc32_skip_poly_xor",
       "module": "chronos_crc32",
       "killed": true,
-      "ms": 6740.2
+      "ms": 6348.0
     },
     {
       "id": "B02",
@@ -159,7 +159,7 @@
       "name": "crc32_invert_msb_fb",
       "module": "chronos_crc32",
       "killed": true,
-      "ms": 7152.7
+      "ms": 6755.9
     },
     {
       "id": "B03",
@@ -167,7 +167,7 @@
       "name": "crc32_drop_shift",
       "module": "chronos_crc32",
       "killed": true,
-      "ms": 6933.9
+      "ms": 5884.5
     },
     {
       "id": "B04",
@@ -175,7 +175,7 @@
       "name": "crc32_offby1_mask",
       "module": "chronos_crc32",
       "killed": true,
-      "ms": 7340.0
+      "ms": 6510.8
     },
     {
       "id": "B05",
@@ -183,7 +183,7 @@
       "name": "crc32_ignore_in_bit",
       "module": "chronos_crc32",
       "killed": true,
-      "ms": 8130.9
+      "ms": 5978.2
     },
     {
       "id": "B06",
@@ -191,7 +191,7 @@
       "name": "line_invert_out_bit",
       "module": "chronos_line_unit",
       "killed": true,
-      "ms": 7890.9
+      "ms": 7149.7
     },
     {
       "id": "B07",
@@ -199,7 +199,7 @@
       "name": "line_swap_lut_idx",
       "module": "chronos_line_unit",
       "killed": true,
-      "ms": 7006.5
+      "ms": 6904.5
     },
     {
       "id": "B08",
@@ -207,7 +207,7 @@
       "name": "line_rlc_no_reset_miss",
       "module": "chronos_line_unit",
       "killed": true,
-      "ms": 7442.5
+      "ms": 6496.8
     },
     {
       "id": "B09",
@@ -215,7 +215,7 @@
       "name": "line_rlc_gt_vs_ge_thresh",
       "module": "chronos_line_unit",
       "killed": true,
-      "ms": 7205.8
+      "ms": 6673.5
     },
     {
       "id": "B10",
@@ -223,7 +223,7 @@
       "name": "line_rlc_ignore_en",
       "module": "chronos_line_unit",
       "killed": true,
-      "ms": 5063.4
+      "ms": 4666.8
     },
     {
       "id": "B11",
@@ -231,7 +231,7 @@
       "name": "fifo_no_cnt_inc",
       "module": "chronos_fifo",
       "killed": true,
-      "ms": 6468.4
+      "ms": 5394.0
     },
     {
       "id": "B12",
@@ -239,7 +239,7 @@
       "name": "fifo_no_cnt_dec",
       "module": "chronos_fifo",
       "killed": true,
-      "ms": 6690.0
+      "ms": 5504.7
     },
     {
       "id": "B13",
@@ -247,7 +247,7 @@
       "name": "fifo_bad_wr_ptr_step",
       "module": "chronos_fifo",
       "killed": true,
-      "ms": 6723.0
+      "ms": 5744.3
     },
     {
       "id": "B14",
@@ -255,7 +255,7 @@
       "name": "fifo_block_sim_push_pop",
       "module": "chronos_fifo",
       "killed": true,
-      "ms": 6787.8
+      "ms": 5815.6
     },
     {
       "id": "B15",
@@ -263,7 +263,7 @@
       "name": "fifo_invert_empty_flag",
       "module": "chronos_fifo",
       "killed": true,
-      "ms": 7269.3
+      "ms": 5852.7
     },
     {
       "id": "B16",
@@ -271,7 +271,7 @@
       "name": "xbar_invert_dst_match",
       "module": "chronos_xbar",
       "killed": true,
-      "ms": 6788.4
+      "ms": 5823.1
     },
     {
       "id": "B17",
@@ -279,7 +279,7 @@
       "name": "xbar_drop_lane4_priority",
       "module": "chronos_xbar",
       "killed": true,
-      "ms": 6369.0
+      "ms": 5857.5
     },
     {
       "id": "B18",
@@ -287,7 +287,7 @@
       "name": "xbar_ignore_in_ack",
       "module": "chronos_xbar",
       "killed": true,
-      "ms": 6774.1
+      "ms": 5856.2
     },
     {
       "id": "B19",
@@ -295,7 +295,7 @@
       "name": "xbar_drop_evt_clr",
       "module": "chronos_xbar",
       "killed": true,
-      "ms": 6776.1
+      "ms": 5855.0
     },
     {
       "id": "B20",
@@ -303,7 +303,7 @@
       "name": "xbar_drop_evt_set",
       "module": "chronos_xbar",
       "killed": true,
-      "ms": 6372.3
+      "ms": 5905.4
     },
     {
       "id": "B21",
@@ -311,7 +311,7 @@
       "name": "pin_drop_od_clamp",
       "module": "chronos_pin_matrix",
       "killed": true,
-      "ms": 7421.1
+      "ms": 6318.4
     },
     {
       "id": "B22",
@@ -319,7 +319,7 @@
       "name": "pin_swap_miso_irq",
       "module": "chronos_pin_matrix",
       "killed": true,
-      "ms": 7198.7
+      "ms": 6350.0
     },
     {
       "id": "B23",
@@ -327,7 +327,7 @@
       "name": "pin_leak_sck_reclaim",
       "module": "chronos_pin_matrix",
       "killed": true,
-      "ms": 7160.3
+      "ms": 6100.8
     },
     {
       "id": "B24",
@@ -335,7 +335,7 @@
       "name": "pin_break_reclaim_in",
       "module": "chronos_pin_matrix",
       "killed": true,
-      "ms": 7101.1
+      "ms": 6250.9
     },
     {
       "id": "B25",
@@ -343,7 +343,7 @@
       "name": "pin_gate_uio_oe_zero",
       "module": "chronos_pin_matrix",
       "killed": true,
-      "ms": 7090.5
+      "ms": 5781.5
     },
     {
       "id": "B26",
@@ -351,7 +351,7 @@
       "name": "spi_freeze_global_cyc",
       "module": "chronos_host_spi",
       "killed": true,
-      "ms": 7107.0
+      "ms": 6417.5
     },
     {
       "id": "B27",
@@ -359,7 +359,7 @@
       "name": "spi_drop_run_mask_wr",
       "module": "chronos_host_spi",
       "killed": true,
-      "ms": 7039.4
+      "ms": 5784.8
     },
     {
       "id": "B28",
@@ -367,7 +367,7 @@
       "name": "spi_drop_reclaim_wr",
       "module": "chronos_host_spi",
       "killed": true,
-      "ms": 7082.6
+      "ms": 5783.1
     },
     {
       "id": "B29",
@@ -375,7 +375,7 @@
       "name": "spi_invert_trap_any",
       "module": "chronos_host_spi",
       "killed": true,
-      "ms": 7071.2
+      "ms": 5997.6
     },
     {
       "id": "B30",
@@ -383,7 +383,7 @@
       "name": "spi_shift_rx_byte_wrong",
       "module": "chronos_host_spi",
       "killed": true,
-      "ms": 6968.7
+      "ms": 5948.0
     },
     {
       "id": "C01",

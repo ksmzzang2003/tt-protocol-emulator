@@ -1,0 +1,26 @@
+[tasks]
+bmc
+prove
+cover
+
+[options]
+bmc: mode bmc
+bmc: depth 20
+prove: mode prove
+prove: depth 12
+cover: mode cover
+cover: depth 20
+
+[engines]
+bmc: smtbmc bitwuzla
+prove: aiger rIC3
+cover: smtbmc bitwuzla
+
+[script]
+read -formal -sv chronos_line_unit.sv line_rlc_seq_wrap.sv
+prep -top line_rlc_seq_wrap
+async2sync
+
+[files]
+../../src/chronos_line_unit.sv
+wrappers/line_rlc_seq_wrap.sv

@@ -1,0 +1,115 @@
+name: site
+
+on:
+  push:
+    branches:
+      - cmos5l
+  workflow_run:
+    workflows: ["gds"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Locate latest successful GDS workflow run
+        id: find_gds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "workflow_run" ] && [ "${{ github.event.workflow_run.conclusion }}" = "success" ]; then
+            RUN_ID="${{ github.event.workflow_run.id }}"
+          else
+            RUN_ID="$(gh api "repos/${{ github.repository }}/actions/workflows/gds.yaml/runs?status=success&per_page=1" --jq '.workflow_runs[0].id')"
+          fi
+          if [ -z "$RUN_ID" ] || [ "$RUN_ID" = "null" ]; then
+            echo "ERROR: No successful gds.yaml workflow run found!" >&2
+            exit 1
+          fi
+          echo "Using GDS workflow run ID: $RUN_ID"
+          echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Download tt_submission and gds_render artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p _gds_dl/tt_submission _gds_dl/gds_render
+          gh run download "${{ steps.find_gds.outputs.run_id }}" \
+            --repo "${{ github.repository }}" \
+            -n tt_submission \
+            -D _gds_dl/tt_submission
+          gh run download "${{ steps.find_gds.outputs.run_id }}" \
+            --repo "${{ github.repository }}" \
+            -n gds_render \
+            -D _gds_dl/gds_render
+
+      - name: Assemble combined Pages site (3D GDS Viewer at /, Playground at /playground/)
+        run: |
+          set -euo pipefail
+          rm -rf _site
+          mkdir -p _site/playground
+
+          PDK="$(jq -r '.PDK' _gds_dl/tt_submission/pdk.json)"
+          echo "Detected PDK: $PDK"
+
+          # Stock Tiny Tapeout 3D GDS viewer at root (/)
+          cp -r _gds_dl/gds_render/* _site/
+          cp _gds_dl/tt_submission/*.gds _site/tinytapeout.gds
+          cp _gds_dl/tt_submission/*.oas _site/tinytapeout.oas
+
+          cat << EOF > _site/index.html
+          <!DOCTYPE html>
+          <html lang="en">
+          <head>
+            <meta charset="UTF-8">
+            <meta http-equiv="X-UA-Compatible" content="IE=edge">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>Chronos-5 — 3D GDS Viewer</title>
+          </head>
+          <body>
+            <script>
+              location.href = "https://gds-viewer.tinytapeout.com/?pdk=${PDK}&model=" + encodeURIComponent(location.href + '/tinytapeout.oas');
+            </script>
+            <p>Redirecting to Tiny Tapeout 3D Viewer... <a href="./playground/">Open Chronos-5 Interactive Playground</a></p>
+          </body>
+          </html>
+          EOF
+
+          # Chronos-5 Interactive Protocol Playground at /playground/
+          cp -r docs/playground/* _site/playground/
+
+          # Layout PNG referenced as ../chronos5_gds_layout.png from /playground/
+          if [ -f docs/chronos5_gds_layout.png ]; then
+            cp docs/chronos5_gds_layout.png _site/chronos5_gds_layout.png
+          fi
+
+          touch _site/.nojekyll
+          ls -la _site _site/playground
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: '_site'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

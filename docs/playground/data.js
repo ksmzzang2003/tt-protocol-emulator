@@ -26,9 +26,12 @@ window.CHRONOS_DATA = {
     "sta_report_excerpt": "\u250f\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2513\n\u2503 Corner/Clock Name    \u2503 clk      \u2503\n\u2521\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2529\n\u2502 nom_fast_1p32V_m40C  \u2502 135.9944 \u2502\n\u2502 nom_slow_1p08V_125C  \u2502 54.5670  \u2502\n\u2502 nom_typ_1p20V_25C    \u2502 88.3029  \u2502\n\u2502 Worst Corner         \u2502 54.5670  \u2502\n\u2502 Best Corner          \u2502 135.9944 \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518"
   },
   "benchmarks": {
+    "lean_theorems": 333,
+    "sby_tasks": 41,
+    "compliance_suites": "29/29 (108 FWs, 0 edge-only)",
     "synth_64": {
       "seeds_tested": 64,
-      "bench_wall_s": 0.447,
+      "bench_wall_s": 0.444,
       "families": {
         "nrz_uart": {
           "ok": 16,
@@ -54,15 +57,15 @@ window.CHRONOS_DATA = {
       "total_background_edges_monitored": 294861,
       "seed0_dual_kernel_lean": {
         "verified": true,
-        "lean_compile_ms": 159.46,
-        "leanexport_ms": 7107.37,
-        "pluplu_clang_ms": 243.43,
-        "aitp_ms": 557.75,
-        "total_ms": 8068.01
+        "lean_compile_ms": 1104.99,
+        "leanexport_ms": 7255.5,
+        "pluplu_clang_ms": 238.55,
+        "aitp_ms": 490.36,
+        "total_ms": 9089.41
       }
     },
     "mutation": {
-      "wall_s": 23.39,
+      "wall_s": 20.46,
       "total_mutants": 63,
       "total_killed": 63,
       "kill_rate_pct": 100.0,
@@ -85,7 +88,7 @@ window.CHRONOS_DATA = {
       },
       "lean4_bad_cert_mutant": {
         "killed": true,
-        "ms": 168.5
+        "ms": 224.1
       }
     },
     "atlas_proof": {
@@ -93,7 +96,7 @@ window.CHRONOS_DATA = {
         "lut_states": 262144,
         "rlc_states": 131072,
         "mismatches": 0,
-        "ms": 9.12
+        "ms": 8.52
       },
       "crc32_atlas": {
         "canonical_stds": 13,
@@ -101,7 +104,7 @@ window.CHRONOS_DATA = {
         "widths_covered": 32,
         "total_bit_steps": 33600,
         "mismatches": 0,
-        "ms": 0.96
+        "ms": 0.86
       },
       "total_checks": 426816,
       "total_mismatches": 0,
@@ -111,7 +114,7 @@ window.CHRONOS_DATA = {
       "total_cases": 2500,
       "total_passed": 2500,
       "pass_rate_pct": 100.0,
-      "wall_s": 0.848,
+      "wall_s": 0.828,
       "categories": {
         "od_contention_stuck_low": {
           "passed": 400,
@@ -141,6 +144,257 @@ window.CHRONOS_DATA = {
           "passed": 250,
           "total": 250,
           "bg_edges": 274075
+        }
+      }
+    },
+    "pin_timing_3corner": {
+      "slow": {
+        "pvt": "1.08 V, 125 \u00b0C (SS)",
+        "fmax_mhz": 54.567,
+        "power_mw_total": 10.952,
+        "setup_clk_skew_ps": 580.4,
+        "hold_clk_skew_ps": -543.22,
+        "bus_skew_0p039pf": {
+          "uo_out": {
+            "count": 8,
+            "rise_min_ps": 2184.12,
+            "rise_max_ps": 2400.03,
+            "rise_skew_ps": 215.91,
+            "fall_min_ps": 2157.64,
+            "fall_max_ps": 2342.14,
+            "fall_skew_ps": 184.5
+          },
+          "uio_out": {
+            "count": 8,
+            "rise_min_ps": 2185.82,
+            "rise_max_ps": 2476.71,
+            "rise_skew_ps": 290.89,
+            "fall_min_ps": 2158.5,
+            "fall_max_ps": 2423.13,
+            "fall_skew_ps": 264.63
+          },
+          "uio_oe": {
+            "count": 8,
+            "rise_min_ps": 2178.52,
+            "rise_max_ps": 2484.97,
+            "rise_skew_ps": 306.45,
+            "fall_min_ps": 2150.51,
+            "fall_max_ps": 2428.41,
+            "fall_skew_ps": 277.9
+          },
+          "all_24_outputs": {
+            "count": 24,
+            "rise_min_ps": 2178.52,
+            "rise_max_ps": 2484.97,
+            "rise_skew_ps": 306.45,
+            "fall_min_ps": 2150.51,
+            "fall_max_ps": 2428.41,
+            "fall_skew_ps": 277.9
+          }
+        },
+        "bus_skew_0p108pf": {
+          "uo_out": {
+            "count": 8,
+            "rise_min_ps": 2483.25,
+            "rise_max_ps": 2699.18,
+            "rise_skew_ps": 215.93,
+            "fall_min_ps": 2412.13,
+            "fall_max_ps": 2596.63,
+            "fall_skew_ps": 184.5
+          },
+          "uio_out": {
+            "count": 8,
+            "rise_min_ps": 2484.98,
+            "rise_max_ps": 2775.9,
+            "rise_skew_ps": 290.92,
+            "fall_min_ps": 2412.98,
+            "fall_max_ps": 2677.62,
+            "fall_skew_ps": 264.64
+          },
+          "uio_oe": {
+            "count": 8,
+            "rise_min_ps": 2477.65,
+            "rise_max_ps": 2784.14,
+            "rise_skew_ps": 306.49,
+            "fall_min_ps": 2404.99,
+            "fall_max_ps": 2682.9,
+            "fall_skew_ps": 277.91
+          },
+          "all_24_outputs": {
+            "count": 24,
+            "rise_min_ps": 2477.65,
+            "rise_max_ps": 2784.14,
+            "rise_skew_ps": 306.49,
+            "fall_min_ps": 2404.99,
+            "fall_max_ps": 2682.9,
+            "fall_skew_ps": 277.91
+          }
+        }
+      },
+      "typ": {
+        "pvt": "1.20 V, 25 \u00b0C (TT)",
+        "fmax_mhz": 88.3029,
+        "power_mw_total": 13.8,
+        "setup_clk_skew_ps": 537.67,
+        "hold_clk_skew_ps": -404.65,
+        "bus_skew_0p039pf": {
+          "uo_out": {
+            "count": 8,
+            "rise_min_ps": 1451.75,
+            "rise_max_ps": 1658.47,
+            "rise_skew_ps": 206.72,
+            "fall_min_ps": 1427.8,
+            "fall_max_ps": 1623.77,
+            "fall_skew_ps": 195.97
+          },
+          "uio_out": {
+            "count": 8,
+            "rise_min_ps": 1457.29,
+            "rise_max_ps": 1724.09,
+            "rise_skew_ps": 266.8,
+            "fall_min_ps": 1432.56,
+            "fall_max_ps": 1688.3,
+            "fall_skew_ps": 255.74
+          },
+          "uio_oe": {
+            "count": 8,
+            "rise_min_ps": 1453.61,
+            "rise_max_ps": 1735.97,
+            "rise_skew_ps": 282.36,
+            "fall_min_ps": 1428.07,
+            "fall_max_ps": 1709.99,
+            "fall_skew_ps": 281.92
+          },
+          "all_24_outputs": {
+            "count": 24,
+            "rise_min_ps": 1451.75,
+            "rise_max_ps": 1735.97,
+            "rise_skew_ps": 284.22,
+            "fall_min_ps": 1427.8,
+            "fall_max_ps": 1709.99,
+            "fall_skew_ps": 282.19
+          }
+        },
+        "bus_skew_0p108pf": {
+          "uo_out": {
+            "count": 8,
+            "rise_min_ps": 1643.0,
+            "rise_max_ps": 1849.7,
+            "rise_skew_ps": 206.7,
+            "fall_min_ps": 1580.27,
+            "fall_max_ps": 1776.23,
+            "fall_skew_ps": 195.96
+          },
+          "uio_out": {
+            "count": 8,
+            "rise_min_ps": 1648.52,
+            "rise_max_ps": 1915.3,
+            "rise_skew_ps": 266.78,
+            "fall_min_ps": 1585.03,
+            "fall_max_ps": 1840.77,
+            "fall_skew_ps": 255.74
+          },
+          "uio_oe": {
+            "count": 8,
+            "rise_min_ps": 1644.85,
+            "rise_max_ps": 1927.2,
+            "rise_skew_ps": 282.35,
+            "fall_min_ps": 1580.54,
+            "fall_max_ps": 1862.46,
+            "fall_skew_ps": 281.92
+          },
+          "all_24_outputs": {
+            "count": 24,
+            "rise_min_ps": 1643.0,
+            "rise_max_ps": 1927.2,
+            "rise_skew_ps": 284.2,
+            "fall_min_ps": 1580.27,
+            "fall_max_ps": 1862.46,
+            "fall_skew_ps": 282.19
+          }
+        }
+      },
+      "fast": {
+        "pvt": "1.32 V, -40 \u00b0C (FF)",
+        "fmax_mhz": 135.9944,
+        "power_mw_total": 17.214,
+        "setup_clk_skew_ps": 519.72,
+        "hold_clk_skew_ps": -330.31,
+        "bus_skew_0p039pf": {
+          "uo_out": {
+            "count": 8,
+            "rise_min_ps": 1025.53,
+            "rise_max_ps": 1236.69,
+            "rise_skew_ps": 211.16,
+            "fall_min_ps": 1014.57,
+            "fall_max_ps": 1228.06,
+            "fall_skew_ps": 213.49
+          },
+          "uio_out": {
+            "count": 8,
+            "rise_min_ps": 1033.05,
+            "rise_max_ps": 1302.18,
+            "rise_skew_ps": 269.13,
+            "fall_min_ps": 1021.65,
+            "fall_max_ps": 1294.04,
+            "fall_skew_ps": 272.39
+          },
+          "uio_oe": {
+            "count": 8,
+            "rise_min_ps": 1031.68,
+            "rise_max_ps": 1323.55,
+            "rise_skew_ps": 291.87,
+            "fall_min_ps": 1019.64,
+            "fall_max_ps": 1322.27,
+            "fall_skew_ps": 302.63
+          },
+          "all_24_outputs": {
+            "count": 24,
+            "rise_min_ps": 1025.53,
+            "rise_max_ps": 1323.55,
+            "rise_skew_ps": 298.02,
+            "fall_min_ps": 1014.57,
+            "fall_max_ps": 1322.27,
+            "fall_skew_ps": 307.7
+          }
+        },
+        "bus_skew_0p108pf": {
+          "uo_out": {
+            "count": 8,
+            "rise_min_ps": 1147.02,
+            "rise_max_ps": 1358.18,
+            "rise_skew_ps": 211.16,
+            "fall_min_ps": 1116.65,
+            "fall_max_ps": 1330.13,
+            "fall_skew_ps": 213.48
+          },
+          "uio_out": {
+            "count": 8,
+            "rise_min_ps": 1154.54,
+            "rise_max_ps": 1423.67,
+            "rise_skew_ps": 269.13,
+            "fall_min_ps": 1123.73,
+            "fall_max_ps": 1396.12,
+            "fall_skew_ps": 272.39
+          },
+          "uio_oe": {
+            "count": 8,
+            "rise_min_ps": 1153.17,
+            "rise_max_ps": 1445.04,
+            "rise_skew_ps": 291.87,
+            "fall_min_ps": 1121.72,
+            "fall_max_ps": 1424.35,
+            "fall_skew_ps": 302.63
+          },
+          "all_24_outputs": {
+            "count": 24,
+            "rise_min_ps": 1147.02,
+            "rise_max_ps": 1445.04,
+            "rise_skew_ps": 298.02,
+            "fall_min_ps": 1116.65,
+            "fall_max_ps": 1424.35,
+            "fall_skew_ps": 307.7
+          }
         }
       }
     },
@@ -673,6 +927,21 @@ window.CHRONOS_DATA = {
         }
       ],
       "asm": "; HX711 24-Bit Load-Cell ADC Reader \u2014 3-Byte Clocked Read + Gain Select Pulse\n; Pin 1 (side): PD_SCK, Pin 2: DOUT (data ready when low).\n.lane 0\n.clock_hz 60000000\n\n    pin_set 0 side 0x0 [7]\n    wait_edge 2, 1             ; DOUT falls low -> data ready!\n    movl r3, 3                 ; 24 bits = 3 bytes\nhx_b:\n    clr_isr\n    movl r1, 8\n    loop_set r1, hx_e\n    .timing_begin hx711_clk exact=8\n    nop            side 0x1 [3]\nhx_e:\n    shift_in 1, 1, 2 side 0x0 [3]\n    .timing_end hx711_clk\n    push\n    djnz r3, hx_b\n    ; 25th pulse selects Channel A gain=128\n    nop side 0x1 [3]\n    nop side 0x0 [3]\n    halt\n"
+    },
+    {
+      "id": "i2c_auto_target",
+      "category": "Core Serial",
+      "description": "Autonomous Host-Disconnected I2C Target (Open-Drain, CSR_PIN_RECLAIM=1 Ready)",
+      "lane": 1,
+      "clock_hz": 60000000,
+      "instr_count": 35,
+      "timings": [
+        {
+          "name": "i2c_auto_ack",
+          "spec": "exact=2"
+        }
+      ],
+      "asm": "; Autonomous Host-Disconnected I2C Target (Open-Drain, CSR_PIN_RECLAIM=1 Ready)\n; Pin 0: SDA (OD), Pin 1: SCL (OD). TX FIFO preloads [match_addr_rw, reply_byte].\n; Detects START, captures 7-bit addr + R/W, ACKs match, clocks out reply byte autonomously!\n.lane 1\n.clock_hz 60000000\n\n    cfg_od 0x03\n    pin_set 0x03               ; release SDA & SCL\n    pull_rd r3                 ; expected address+R/W byte (e.g. 0xA1 for 0x50 read)\n    pull                       ; preload response byte into OSR\n\n    ; Wait for START: SDA falls (pin 0 falling edge)\n    wait_edge 0, 1\n    ; Shift in 8 bits MSB-first on rising SCL (pin 1)\n    clr_isr\n    movl r1, 8\niat_rx:\n    wait_edge 1, 0             ; SCL rising edge\n    shift_in 1, 1, 0           ; sample SDA (pin 0) MSB-first\n    djnz r1, iat_rx\n\n    ; Check address match\n    mov r0, isr\n    push_rs r0                 ; record seen address\n    cmp r0, r3\n    bnz iat_nack\n\n    ; Drive ACK (SDA=0) during 9th SCL pulse\n    wait_edge 1, 1             ; SCL falls after bit 7\n    .timing_begin i2c_auto_ack exact=2\n    pin_set_bit 0, 0 [1]\n    .timing_end i2c_auto_ack\n    wait_edge 1, 0             ; SCL rises for ACK sample\n    wait_edge 1, 1             ; SCL falls after ACK\n\n    ; Serve pre-loaded response byte MSB-first (strictly OD via shift_peek!)\n    movl r1, 8\niat_tx:\n    shift_peek r0, 1\n    andi r0, 1\n    bnz iat_t1\n    pin_set_bit 0, 0\n    jmp iat_wclk\niat_t1:\n    pin_set_bit 0, 1\niat_wclk:\n    wait_edge 1, 0             ; master samples on rising SCL\n    wait_edge 1, 1             ; prepare next bit on falling SCL\n    mov r0, osr\n    add r0, r0\n    mov osr, r0\n    djnz r1, iat_tx\n\n    pin_set_bit 0, 1           ; release SDA after byte\n    halt\n\niat_nack:\n    pin_set_bit 0, 1\n    halt\n"
     },
     {
       "id": "i2c_master",
@@ -1242,6 +1511,21 @@ window.CHRONOS_DATA = {
       "asm": "; Philips RC-6 Infrared Remote TX \u2014 Leader Pulse + Bi-Phase Manchester\n; Pin 0: IR LED drive. Leader=48c mark/16c space, half-bit=10c exact.\n.lane 1\n.clock_hz 60000000\n\n    pin_set 0 [7]\n    pin_set 1 [23]\n    nop       [23]\n    pin_set 0 [15]\nrc6_n:\n    btx_ne rc6_g\n    pin_set 0\n    halt\nrc6_g:\n    pull\n    movl r1, 8\nrc6_b:\n    shift_peek r0, 1\n    andi r0, 1\n    bnz rc6_1\n    .timing_begin rc6_half exact=10\n    pin_set 1 [9]\n    .timing_end rc6_half\n    pin_set 0 [9]\n    jmp rc6_a\nrc6_1:\n    pin_set 0 [9]\n    pin_set 1 [9]\nrc6_a:\n    mov r0, osr\n    add r0, r0\n    mov osr, r0\n    djnz r1, rc6_b\n    jmp rc6_n\n"
     },
     {
+      "id": "rmii_100m_rx_match",
+      "category": "Flagship Stretch (Wave 4)",
+      "description": "100 Mb/s RMII Ethernet Header Matcher @ 50 MHz (2 bits/clock exact!)",
+      "lane": 0,
+      "clock_hz": 50000000,
+      "instr_count": 39,
+      "timings": [
+        {
+          "name": "rmii_100m_dibit",
+          "spec": "exact=1"
+        }
+      ],
+      "asm": "; 100 Mb/s RMII Ethernet Header Matcher @ 50 MHz (2 bits/clock exact!)\n; Pin 0: RXD[0], Pin 1: RXD[1], Pin 2: CRS_DV (active high).\n; Matches 4-byte RMII header prefix [0x55, 0xD5, 0x08, 0x00] (Preamble/SFD + IPv4 EtherType)\n; at full 100 Mb/s line rate (4 cycles/byte exact @ 50 MHz!).\n; Raises HIT pin_out[0]=1 + pushes 0xA1 to RX FIFO on match; stays 0 + pushes 0x00 on mismatch.\n.lane 0\n.clock_hz 50000000\n\n    pin_set 0                  ; HIT=0\n    movl r3, 0                 ; match status = 0\n    wait_pin 2, 1              ; wait CRS_DV high\n\n    ; --- Byte 0: expect 0x55 (4 dibits @ 1 cyc/dibit = 4 cycles exact = 100 Mb/s!) ---\n    clr_isr\n    movl r1, 4\n    loop_set r1, rm_b0\nrm_b0:\n    .timing_begin rmii_100m_dibit exact=1\n    shift_in 2, 0, 0\n    .timing_end rmii_100m_dibit\n    mov r0, isr\n    subi r0, 0x55\n    bnz rm_miss\n\n    ; --- Byte 1: expect 0xD5 ---\n    clr_isr\n    movl r1, 4\n    loop_set r1, rm_b1\nrm_b1:\n    shift_in 2, 0, 0\n    mov r0, isr\n    subi r0, 0xD5\n    bnz rm_miss\n\n    ; --- Byte 2: expect 0x08 ---\n    clr_isr\n    movl r1, 4\n    loop_set r1, rm_b2\nrm_b2:\n    shift_in 2, 0, 0\n    mov r0, isr\n    subi r0, 0x08\n    bnz rm_miss\n\n    ; --- Byte 3: expect 0x00 ---\n    clr_isr\n    movl r1, 4\n    loop_set r1, rm_b3\nrm_b3:\n    shift_in 2, 0, 0\n    mov r0, isr\n    subi r0, 0x00\n    bnz rm_miss\n\n    ; Exact 4-byte RMII header match!\n    pin_set 1                  ; raise HIT output = 1\n    movl r0, 0xA1\n    push_rs r0\n    halt\n\nrm_miss:\n    pin_set 0                  ; keep HIT output = 0\n    movl r0, 0x00\n    push_rs r0\n    halt\n"
+    },
+    {
       "id": "rs485_tx_de",
       "category": "Industrial / Fieldbus / Telecom",
       "description": "RS-485 Half-Duplex TX with Automatic DE/RE Turnaround Envelope",
@@ -1650,6 +1934,25 @@ window.CHRONOS_DATA = {
         }
       ],
       "asm": "; Chronos Understudy \u2014 Silent Shadow Failover Engine (Open-Drain!)\n; Pin 0: shared open-drain wire (observes primary; takes over seamlessly on evt 0x01!)\n; TX FIFO preloaded with same [b0] [b1] so shadow knows what primary owed on death.\n.lane 1\n.clock_hz 60000000\n\n    cfg_od 0x01\n    pin_set_bit 0, 1\n    pull_rd r2                 ; backup byte 0\n    pull_rd r3                 ; backup byte 1\n    wait_evt 0x01\n    mov osr, r2\n    call us_tx_osr\n    mov osr, r3\n    call us_tx_osr\n    mov r0, r2\n    xor r0, r3\n    mov osr, r0\n    call us_tx_osr\n    pin_set_bit 0, 1\n    halt\n\nus_tx_osr:\n    .timing_begin understudy_shadow_bit exact=32\n    pin_set_bit 0, 0 [15]\n    nop              [15]\n    .timing_end understudy_shadow_bit\n    movl r1, 8\nus_bloop:\n    shift_peek r0, 1           ; 1c\n    andi r0, 1                 ; 1c\n    bnz us_b1                  ; 1c\n    pin_set_bit 0, 0 [23]      ; 24c\n    jmp us_bnext               ; 1c -> 25c\nus_b1:\n    pin_set_bit 0, 1 [24]      ; 25c\nus_bnext:\n    mov r0, osr                ; 1c\n    add r0, r0                 ; 1c\n    mov osr, r0                ; 1c\n    djnz r1, us_bloop          ; 1c -> 32c/bit exact!\n    pin_set_bit 0, 1 [31]\n    ret\n"
+    },
+    {
+      "id": "usb_fs_12m_tx",
+      "category": "High-Speed / Net",
+      "description": "USB 1.1 Full-Speed 12 Mb/s TX @ 48 MHz (4 cycles/bit exact!)",
+      "lane": 1,
+      "clock_hz": 48000000,
+      "instr_count": 26,
+      "timings": [
+        {
+          "name": "usb_fs_12m_bit",
+          "spec": "exact=4"
+        },
+        {
+          "name": "usb_fs_se0_eop",
+          "spec": "exact=8"
+        }
+      ],
+      "asm": "; USB 1.1 Full-Speed 12 Mb/s TX @ 48 MHz (4 cycles/bit exact!)\n; Pin 0: D+ | Pin 1: D- (uses HW LUT16=0x0009 NRZI + sticky RLC 6-ones + inline CRC-16).\n; TX FIFO: [PID] [DATA0] ... Emits NRZI stream + inline CRC-16 + 8-cycle SE0 EOP!\n.lane 1\n.clock_hz 48000000\n\n    ; Configure HW NRZI Line-Code LUT (0x0009: toggle on 0, hold on 1) + RLC (6 ones)\n    movl r0, 0x09\n    cfg_lut r0\n    cfg_rlc 6, 1, 1\n    ; Configure USB CRC-16 (0x8005, seed=0xFFFF)\n    movl r0, 0x05\n    movh r0, 0x80\n    crc_poly_lo r0\n    movl r0, 0xFF\n    movh r0, 0xFF\n    crc_seed_lo r0\n    crc_cfg 16, 0\n\n    pin_set 0x02 [7]           ; FS idle J (D+=1, D-=0)\n    ; SYNC byte 0x80 (4 cycles/bit exact @ 48 MHz = 12.000 Mb/s!)\n    osr_imm 0x80\n    movl r1, 8\n    loop_set r1, ufs_sy\n    .timing_begin usb_fs_12m_bit exact=4\n    shift_out_lut_crc 0 [1]\nufs_sy:\n    nop [1]\n    .timing_end usb_fs_12m_bit\n\nufs_next:\n    btx_ne ufs_go\n    ; Emit exact 8-cycle SE0 EOP (2 bit-times @ 12 Mb/s) then return to J idle\n    .timing_begin usb_fs_se0_eop exact=8\n    pin_set 0x00 [7]\n    .timing_end usb_fs_se0_eop\n    pin_set 0x02 [3]\n    halt\n\nufs_go:\n    pull\n    movl r1, 8\n    loop_set r1, ufs_db\n    shift_out_lut_crc 0 [1]\nufs_db:\n    nop [1]\n    jmp ufs_next\n"
     },
     {
       "id": "usb_ls_rx",

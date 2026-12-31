@@ -37,7 +37,27 @@ MODULES = [
     "chronos_host_spi",
     "chronos_pin_matrix",
     "chronos_lane",
+    "host_spi_protect",
+    "pin_reclaim_iso",
+    "xbar_arb_fair",
+    "crc_widths",
+    "line_rlc_seq",
+    "fifo_seq_order",
+    "lane_trap_hiz",
 ]
+
+def count_tasks(mod: str) -> int:
+    sby_file = sby_dir / f"{mod}.sby"
+    in_tasks = False
+    n = 0
+    for raw in sby_file.read_text().splitlines():
+        line = raw.strip()
+        if line.startswith("[") and line.endswith("]"):
+            in_tasks = (line == "[tasks]")
+            continue
+        if in_tasks and line and not line.startswith("#"):
+            n += 1
+    return max(n, 1)
 
 def sby_digest(mod: str) -> str:
     sby_file = sby_dir / f"{mod}.sby"
@@ -103,5 +123,6 @@ for mod, ok, cached, dt_ms, msg in results:
 total_s = time.perf_counter() - t_all
 if failed:
     raise SystemExit(1)
-print(f"OK   [sby_parallel] {len(MODULES)}/{len(MODULES)} PASS ({cached_cnt} cached) in {total_s:.2f}s")
+total_tasks = sum(count_tasks(m) for m in MODULES)
+print(f"OK   [sby_parallel] {len(MODULES)}/{len(MODULES)} suites ({total_tasks}/{total_tasks} tasks PASS, {cached_cnt} cached) in {total_s:.2f}s")
 PY

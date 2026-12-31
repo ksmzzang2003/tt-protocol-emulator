@@ -20,6 +20,8 @@ sim/target/
 build/
 formal/lean/.lake/
 formal/sby/*/
+!formal/sby/wrappers/
+!formal/sby/wrappers/*.sv
 formal/eqy/*/
 __pycache__/
 *.pyc

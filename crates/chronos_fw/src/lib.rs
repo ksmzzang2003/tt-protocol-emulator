@@ -570,6 +570,10 @@ pub const ALL_FIRMWARES: &[FirmwareEntry] = &[
     FirmwareEntry { id: "prbs7_lfsr_tx", tier: "Post-Freeze (BERT)", clock_label: "60 MHz", rate_label: "10 Mbps PRBS-7", features: "Inline HW LFSR (x^7+x^6+1) BERT stream", source: include_str!("../../../firmware/prbs7_lfsr_tx.asm") },
     FirmwareEntry { id: "bus_arbiter_2l", tier: "Post-Freeze (Meta)", clock_label: "60 MHz", rate_label: "2-Lane Arbiter", features: "Event wait -> 4c token grant over 16b xbar", source: include_str!("../../../firmware/bus_arbiter_2l.asm") },
     FirmwareEntry { id: "proto_bridge_lin_uart", tier: "Post-Freeze (Meta)", clock_label: "60 MHz", rate_label: "LIN->UART Bridge", features: "Zero-host xbar RX -> 8N1 UART TX forwarder", source: include_str!("../../../firmware/proto_bridge_lin_uart.asm") },
+    // Wave 4 Flagship Stretch Protocols (+3 firmwares -> 108 total, 85 post-freeze, 0 RTL edits)
+    FirmwareEntry { id: "rmii_100m_rx_match", tier: "Post-Freeze (100M)", clock_label: "50 MHz", rate_label: "100 Mb/s RMII RX", features: "2b/clk dibit ingest, 4B header matcher -> HIT pin", source: include_str!("../../../firmware/rmii_100m_rx_match.asm") },
+    FirmwareEntry { id: "usb_fs_12m_tx", tier: "Post-Freeze (USB-FS)", clock_label: "48 MHz", rate_label: "12 Mb/s USB-FS TX", features: "4c/bit exact NRZI LUT16 + RLC6 + CRC16 + 8c SE0", source: include_str!("../../../firmware/usb_fs_12m_tx.asm") },
+    FirmwareEntry { id: "i2c_auto_target", tier: "Post-Freeze (Auto)", clock_label: "60 MHz", rate_label: "Autonomous I2C", features: "Host-disconnected OD target (CSR_PIN_RECLAIM=1)", source: include_str!("../../../firmware/i2c_auto_target.asm") },
 ];
 
 pub fn find_firmware(id: &str) -> &'static FirmwareEntry {
@@ -603,9 +607,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn all_105_firmwares_assemble_fit_256_and_pass_static_timing() {
+    fn all_108_firmwares_assemble_fit_256_and_pass_static_timing() {
         let all = assemble_all();
-        assert_eq!(all.len(), 105);
+        assert_eq!(all.len(), 108);
         for (fw, prog) in all {
             assert!(
                 !prog.words.is_empty() && prog.words.len() <= 256,

@@ -809,4 +809,33 @@ theorem lin_uart_br_bit_exact : execCycles lin_uart_br_bit = 30 := by decide
 theorem lin_uart_br_bit_zeroDrift : ZeroDriftBitLoop lin_uart_br_bit 30 :=
   zeroDrift_of_exact_body lin_uart_br_bit_exact
 
+def rmii_100m_dibit : Program :=
+  [ { op := .opShiftIn, delay := 0 }
+  ]
+theorem rmii_100m_dibit_exact : execCycles rmii_100m_dibit = 1 := by decide
+theorem rmii_100m_dibit_zeroDrift : ZeroDriftBitLoop rmii_100m_dibit 1 :=
+  zeroDrift_of_exact_body rmii_100m_dibit_exact
+
+def usb_fs_12m_bit : Program :=
+  [ { op := .opShiftOut, delay := 1 }
+  , { op := .opNopWait, delay := 1 }
+  ]
+theorem usb_fs_12m_bit_exact : execCycles usb_fs_12m_bit = 4 := by decide
+theorem usb_fs_12m_bit_zeroDrift : ZeroDriftBitLoop usb_fs_12m_bit 4 :=
+  zeroDrift_of_exact_body usb_fs_12m_bit_exact
+
+def usb_fs_se0_eop : Program :=
+  [ { op := .opPinOp, delay := 7 }
+  ]
+theorem usb_fs_se0_eop_exact : execCycles usb_fs_se0_eop = 8 := by decide
+theorem usb_fs_se0_eop_zeroDrift : ZeroDriftBitLoop usb_fs_se0_eop 8 :=
+  zeroDrift_of_exact_body usb_fs_se0_eop_exact
+
+def i2c_auto_ack : Program :=
+  [ { op := .opPinOp, delay := 1 }
+  ]
+theorem i2c_auto_ack_exact : execCycles i2c_auto_ack = 2 := by decide
+theorem i2c_auto_ack_zeroDrift : ZeroDriftBitLoop i2c_auto_ack 2 :=
+  zeroDrift_of_exact_body i2c_auto_ack_exact
+
 end Chronos.FirmwareCerts

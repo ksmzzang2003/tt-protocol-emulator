@@ -1,0 +1,30 @@
+[tasks]
+bmc
+prove
+cover
+
+[options]
+bmc: mode bmc
+bmc: depth 14
+prove: mode prove
+prove: depth 10
+cover: mode cover
+cover: depth 16
+
+[engines]
+bmc: smtbmc bitwuzla
+prove: aiger rIC3
+cover: smtbmc bitwuzla
+
+[script]
+read -formal -sv -I. chronos_fifo.sv chronos_crc32.sv chronos_line_unit.sv chronos_lane.sv lane_trap_hiz_wrap.sv
+prep -top lane_trap_hiz_wrap
+async2sync
+
+[files]
+../../src/chronos_isa_defs.svh
+../../src/chronos_fifo.sv
+../../src/chronos_crc32.sv
+../../src/chronos_line_unit.sv
+../../src/chronos_lane.sv
+wrappers/lane_trap_hiz_wrap.sv

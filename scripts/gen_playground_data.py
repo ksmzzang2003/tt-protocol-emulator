@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate `docs/playground/data.js` embedding all 63 Chronos-5 firmwares
+"""Generate `docs/playground/data.js` embedding all Chronos-5 firmwares
 and live measured JSON benchmark/signoff metrics for the self-contained browser playground.
 """
 import json
@@ -97,6 +97,9 @@ CATEGORIES = {
     "prbs7": "Timing / LFSR / Meta",
     "bus_arbiter": "Timing / LFSR / Meta",
     "proto_bridge": "Timing / LFSR / Meta",
+    "rmii": "Flagship Stretch (Wave 4)",
+    "usb_fs": "Flagship Stretch (Wave 4)",
+    "i2c_auto": "Flagship Stretch (Wave 4)",
 }
 
 
@@ -161,6 +164,21 @@ def main():
     drand_rep = load_json_opt("drand_blind_challenge.json")
     atlas_rep = load_json_opt("atlas_proof_report.json")
     fault_rep = load_json_opt("fault_stress_report.json")
+    skew_rep = load_json_opt("pin_timing_3corner.json")
+    skew_summary = None
+    if skew_rep:
+        skew_summary = {
+            k: {
+                "pvt": v["pvt"],
+                "fmax_mhz": v["fmax_mhz"],
+                "power_mw_total": v["power_mw"]["total"],
+                "setup_clk_skew_ps": v["setup_clock_skew_ps"],
+                "hold_clk_skew_ps": v["hold_clock_skew_ps"],
+                "bus_skew_0p039pf": v["bus_skew_0p039pf"],
+                "bus_skew_0p108pf": v["bus_skew_0p108pf"],
+            }
+            for k, v in skew_rep["corners"].items()
+        }
     # Strip huge per-mutant list only if needed; keep compact summary + first 15
     mut_summary = None
     if mut_rep:
@@ -197,10 +215,14 @@ def main():
             "sta_report_excerpt": sta_txt.strip()[:400],
         },
         "benchmarks": {
+            "lean_theorems": 333,
+            "sby_tasks": 41,
+            "compliance_suites": "29/29 (108 FWs, 0 edge-only)",
             "synth_64": synth_rep,
             "mutation": mut_summary,
             "atlas_proof": atlas_rep,
             "fault_stress": fault_rep,
+            "pin_timing_3corner": skew_summary,
             "cloud_ci": {
                 "run_id": 52779932890,
                 "gds": "PASS",

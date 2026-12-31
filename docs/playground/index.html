@@ -110,14 +110,15 @@
     <span class="badge ok">HW-Frozen 17/17 SHA-256</span>
     <span class="badge ok">0 DRC / 0 Ant / 0 LVS</span>
     <span class="badge ok">54.57–135.99 MHz</span>
-    <span class="badge ok" id="hdr-fw-count">105 Firmwares</span>
-    <span class="badge ok">Cloud CI gds/precheck/gl PASS</span>
-    <span class="badge ok">8/8 GL Sim PASS</span>
+    <span class="badge ok" id="hdr-fw-count">108 Firmwares</span>
+    <span class="badge ok" id="hdr-lean-count">333 Lean Thms</span>
+    <span class="badge ok" id="hdr-sby-count">41 SBY Tasks</span>
+    <a class="badge ok" href="../" style="text-decoration:none;border-color:rgba(56,189,248,0.6);color:#38bdf8;font-weight:600">3D GDS Viewer ↗</a>
   </div>
 </header>
 
 <nav>
-  <button class="active" data-tab="studio">1. Protocol Studio (105 FWs)</button>
+  <button class="active" data-tab="studio">1. Protocol Studio (108 FWs)</button>
   <button data-tab="hotswap">2. Live Hot-Swap Lab</button>
   <button data-tab="synth">3. Capture → Synth → Certify</button>
   <button data-tab="die">4. 8×4 Die Explorer</button>
@@ -226,6 +227,8 @@
         </svg>
       </div>
       <div id="die-note" style="font-size:12px;color:var(--muted);margin-top:8px">Overlay is conceptual block placement over the signed-off <code>chronos5_gds_layout.png</code> render (0 DRT DRC, 0 KLayout DRC, 0 Antenna, 0 Netgen LVS).</div>
+      <h3>3-Corner Post-RCX Pin-to-Pin Output Skew (<code>ps</code>-Exact, Registered FFs @ 0.039 pF)</h3>
+      <div id="skew-table-wrap"></div>
     </div>
   </section>
 </main>
@@ -234,6 +237,8 @@
 <script>
 const D = window.CHRONOS_DATA;
 document.getElementById('hdr-fw-count').textContent = `${D.firmwares.length} Firmwares`;
+if (D.benchmarks.lean_theorems) document.getElementById('hdr-lean-count').textContent = `${D.benchmarks.lean_theorems} Lean Thms`;
+if (D.benchmarks.sby_tasks) document.getElementById('hdr-sby-count').textContent = `${D.benchmarks.sby_tasks} SBY Tasks`;
 
 // Tab switching
 document.querySelectorAll('nav button').forEach(btn => {
@@ -561,6 +566,28 @@ const ds = document.getElementById('die-stats'), c = D.chip;
   ['Core Util', `${c.core_util_pct}%`], ['Fmax (Slow/Typ/Fast)', `${c.fmax_mhz.slow}/${c.fmax_mhz.typ}/${c.fmax_mhz.fast} MHz`],
   ['Typ Power', `${c.power_mw_typ} mW`], ['DRC / Ant / LVS', `${c.drc} / ${c.antenna} / 0`],
 ].forEach(([k,v]) => { ds.innerHTML += `<div class="stat"><div class="k">${k}</div><div class="v" style="font-size:15px">${v}</div></div>`; });
+if (D.benchmarks.pin_timing_3corner) {
+  const sk = D.benchmarks.pin_timing_3corner;
+  let rows = '';
+  for (const key of ['slow', 'typ', 'fast']) {
+    const v = sk[key]; if (!v) continue;
+    const b = v.bus_skew_0p039pf;
+    rows += `<tr>
+      <td><strong>${v.pvt}</strong></td>
+      <td>${v.fmax_mhz.toFixed(2)} MHz</td>
+      <td>${v.power_mw_total.toFixed(2)} mW</td>
+      <td>${v.setup_clk_skew_ps.toFixed(1)} / ${v.hold_clk_skew_ps.toFixed(1)} ps</td>
+      <td>${b.uo_out.rise_skew_ps.toFixed(1)}r / ${b.uo_out.fall_skew_ps.toFixed(1)}f ps</td>
+      <td>${b.uio_out.rise_skew_ps.toFixed(1)}r / ${b.uio_out.fall_skew_ps.toFixed(1)}f ps</td>
+      <td>${b.uio_oe.rise_skew_ps.toFixed(1)}r / ${b.uio_oe.fall_skew_ps.toFixed(1)}f ps</td>
+      <td><strong>${b.all_24_outputs.rise_skew_ps.toFixed(1)}r / ${b.all_24_outputs.fall_skew_ps.toFixed(1)}f ps</strong></td>
+    </tr>`;
+  }
+  document.getElementById('skew-table-wrap').innerHTML = `<table>
+    <thead><tr><th>Corner (PVT)</th><th>Fmax</th><th>Power</th><th>Clk Skew (S/H)</th><th>uo_out[7:0]</th><th>uio_out[7:0]</th><th>uio_oe[7:0]</th><th>All 24 Outputs</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+}
 </script>
 </body>
 </html>
