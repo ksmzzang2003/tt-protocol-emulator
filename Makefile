@@ -1,7 +1,7 @@
 SHELL := /usr/bin/env bash
 ROOT  := $(CURDIR)
 
-.PHONY: all codegen-check certgen-check test-rust lint-sv check-lean check-freeze bench-sim sim-lane-diff sim-chip sim-compliance interop synth-bench dsl-test mutation-test cdc-check drand-challenge atlas-proof fault-stress fpga-synth playground-data host-sdk-test host-sdk-silicon fast-ppa ppa-chip formal eqy harden harden-fast fast-drc precheck or-sta or-grt or-rsz sim-gl verify-all verify-fast verify-cold
+.PHONY: all codegen-check certgen-check test-rust lint-sv check-lean check-freeze bench-sim sim-lane-diff sim-chip sim-compliance interop external-wire synth-bench dsl-test mutation-test cdc-check drand-challenge atlas-proof fault-stress fpga-synth playground-data host-sdk-test host-sdk-silicon fast-ppa ppa-chip formal eqy eqy-postpnr harden harden-fast fast-drc precheck or-sta or-grt or-rsz sim-gl verify-all verify-fast verify-cold
 
 all: verify-all
 
@@ -48,6 +48,9 @@ sim-compliance:
 interop:
 	@cargo run --release -p chronos_sim --bin chronos_interop
 
+external-wire: interop
+	@./scripts/verify_external_wire.sh
+
 fpga-synth:
 	@./scripts/synth_fpga_check.sh
 
@@ -93,6 +96,9 @@ formal:
 
 eqy:
 	@./scripts/eqy_chronos.sh
+
+eqy-postpnr:
+	@./scripts/verify_postpnr_equiv.sh
 
 harden:
 	@./scripts/harden_local.sh config && ./scripts/harden_local.sh harden

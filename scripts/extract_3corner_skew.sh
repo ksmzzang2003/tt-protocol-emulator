@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-STA_DIR="$ROOT/runs/wokwi/59-openroad-stapostpnr"
+STA_DIR="$(ls -d "$ROOT"/runs/wokwi/*-openroad-stapostpnr | tail -n 1)"
 OUT_JSON="$ROOT/docs/results/pin_timing_3corner.json"
 
 mkdir -p "$(dirname "$OUT_JSON")"
@@ -172,7 +172,7 @@ def parse_lib(path: pathlib.Path) -> dict:
 
 freqs = parse_frequencies(sta_dir / "frequencies.rpt")
 result = {
-    "source": "runs/wokwi/59-openroad-stapostpnr (post-RCX flat 5-metal IHP SG13CMOS5L)",
+    "source": f"{sta_dir.relative_to(sta_dir.parents[2])} (post-RCX flat 5-metal IHP SG13CMOS5L)",
     "top_module": "tt_um_chronos",
     "registered_outputs": True,
     "registered_output_source": "src/chronos_pin_matrix.sv (uo_out, uio_out, uio_oe clocked on posedge clk)",

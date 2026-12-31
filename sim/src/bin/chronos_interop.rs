@@ -116,16 +116,104 @@ fn decode_uart_lsb(samples: &[u8], bit_cyc: usize) -> Vec<u8> {
     out
 }
 
+fn decode_manchester_eth(samples: &[u8]) -> (Vec<u8>, u32, bool) {
+    // IEEE 802.3 10BASE-T Manchester @ 6 cycles/bit (3 cyc/half-bit):
+    //   1st half = !data, 2nd half = data (0 -> H->L, 1 -> L->H)
+    let mut i = 0usize;
+    while i < samples.len() && samples[i] == 0 { i += 1; }
+    let mut pos = i.saturating_sub(2);
+    let mut bits = Vec::new();
+    while pos + 3 < samples.len() {
+        let h1 = samples[pos];
+        let h2 = samples[pos + 3];
+        if h1 == h2 { break; } // TP_IDL
+        bits.push(h2);
+        pos += 6;
+    }
+    let mut nlp_ok = false;
+    let mut j = pos;
+    while j < samples.len() {
+        if samples[j] == 1 {
+            let st = j;
+            while j < samples.len() && samples[j] == 1 { j += 1; }
+            if j - st == 6 { nlp_ok = true; break; }
+        } else { j += 1; }
+    }
+    let mut bytes = Vec::new();
+    for chunk in bits.chunks_exact(8) {
+        let mut b = 0u8;
+        for (k, &bit) in chunk.iter().enumerate() { b |= bit << k; }
+        bytes.push(b);
+    }
+    assert!(bytes.len() >= 26, "demodulated eth frame too short: {} bytes", bytes.len());
+    assert_eq!(&bytes[..7], &[0x55; 7], "10BASE-T preamble mismatch: {:02x?}", &bytes[..7]);
+    assert_eq!(bytes[7], 0xD5, "10BASE-T SFD mismatch: 0x{:02x}", bytes[7]);
+    let fcs_bytes = &bytes[bytes.len() - 4..];
+    let fcs = u32::from_le_bytes([fcs_bytes[0], fcs_bytes[1], fcs_bytes[2], fcs_bytes[3]]);
+    (bytes[8..bytes.len() - 4].to_vec(), fcs, nlp_ok)
+}
+
+fn run_eth_manchester(frame: &[u8]) -> (Vec<u8>, u32, usize) {
+    // True streaming into the 16-deep TX FIFO (zero drops, zero overflow):
+    // preload [len] + first 14 bytes (15/16 slots), then stream 1 byte every 48 cycles
+    // once the 8-byte preamble/SFD (384 cycles) completes.
+    let mut eth = LaneRig::new("eth_10base_t_tx", &[], 0);
+    eth.push_tx(frame.len() as u8);
+    let preload = frame.len().min(14);
+    for &b in &frame[..preload] { eth.push_tx(b); }
+    let mut idx = preload;
+    let mut eth_edges = 0usize;
+    let mut prev_eth = 0u8;
+    let mut wire = Vec::with_capacity(4096);
+    for cyc in 0..10000usize {
+        if idx < frame.len() && cyc >= 390 && (cyc - 390) % 48 == 0 {
+            eth.push_tx(frame[idx]);
+            idx += 1;
+        }
+        let s = eth.step(0);
+        let b = s.pin_out & 1;
+        wire.push(b);
+        if b != prev_eth { eth_edges += 1; prev_eth = b; }
+        if s.halted != 0 { break; }
+    }
+    let (demod_frame, demod_fcs, nlp_ok) = decode_manchester_eth(&wire);
+    assert!(nlp_ok, "10BASE-T 100ns (6-cyc) NLP pulse missing!");
+    (demod_frame, demod_fcs, eth_edges)
+}
+
+fn write_pcap(path: &std::path::Path, packets: &[&[u8]]) {
+    let mut buf = Vec::new();
+    // Standard Libpcap global header (little-endian, v2.4, snaplen=65535, LinkType=1 Ethernet)
+    buf.extend_from_slice(&0xA1B2_C3D4u32.to_le_bytes());
+    buf.extend_from_slice(&2u16.to_le_bytes());
+    buf.extend_from_slice(&4u16.to_le_bytes());
+    buf.extend_from_slice(&0i32.to_le_bytes());
+    buf.extend_from_slice(&0u32.to_le_bytes());
+    buf.extend_from_slice(&65535u32.to_le_bytes());
+    buf.extend_from_slice(&1u32.to_le_bytes());
+    for (idx, pkt) in packets.iter().enumerate() {
+        let len = pkt.len() as u32;
+        buf.extend_from_slice(&(1700000000u32 + idx as u32).to_le_bytes()); // ts_sec
+        buf.extend_from_slice(&0u32.to_le_bytes());                       // ts_usec
+        buf.extend_from_slice(&len.to_le_bytes());                        // incl_len
+        buf.extend_from_slice(&len.to_le_bytes());                        // orig_len
+        buf.extend_from_slice(pkt);
+    }
+    fs::write(path, buf).unwrap();
+}
+
+fn fmt_u8_array(bs: &[u8]) -> String {
+    format!("[{}]", bs.iter().map(|b| b.to_string()).collect::<Vec<_>>().join(", "))
+}
+
 fn main() {
     let t0 = Instant::now();
 
-    // 1. IEEE 802.3 Ethernet + IPv4 + ICMP Echo Request ("Ping") -> HW CRC-32 FCS verification
+    // 1a. IEEE 802.3 Ethernet + IPv4 + ICMP Echo Request ("Ping") demodulated from REAL Manchester pins
     let mut frame = Vec::with_capacity(42);
-    // Ethernet II header (14B): dst, src, ethertype 0x0800
     frame.extend_from_slice(&[0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF]);
     frame.extend_from_slice(&[0x02, 0xC4, 0x51, 0x00, 0x00, 0x01]);
     frame.extend_from_slice(&[0x08, 0x00]);
-    // IPv4 header (20B) with RFC 791 checksum
     let mut ip = [
         0x45, 0x00, 0x00, 0x1C, 0x12, 0x34, 0x00, 0x00, 0x40, 0x01,
         0x00, 0x00, 10, 0, 0, 2, 10, 0, 0, 1,
@@ -135,7 +223,6 @@ fn main() {
     ip[11] = (ip_ck & 0xFF) as u8;
     assert_eq!(ref_ipv4_checksum(&ip), 0);
     frame.extend_from_slice(&ip);
-    // ICMP Echo Request (8B)
     let mut icmp = [0x08, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x01];
     let icmp_ck = ref_ipv4_checksum(&icmp);
     icmp[2] = (icmp_ck >> 8) as u8;
@@ -143,26 +230,38 @@ fn main() {
     assert_eq!(ref_ipv4_checksum(&icmp), 0);
     frame.extend_from_slice(&icmp);
     let exp_fcs = ref_ieee_crc32(&frame);
+    let (demod_icmp, demod_icmp_fcs, eth_edges) = run_eth_manchester(&frame);
+    assert_eq!(demod_icmp, frame, "demodulated ICMP frame mismatch!");
+    assert_eq!(demod_icmp_fcs, exp_fcs, "demodulated ICMP FCS mismatch: got 0x{demod_icmp_fcs:08x} exp 0x{exp_fcs:08x}");
 
-    // Feed through eth_10base_t_tx (streaming chunks into 16-deep FIFO!) & verify Manchester activity + frame length
-    let mut eth = LaneRig::new("eth_10base_t_tx", &[], 0);
-    eth.push_tx(frame.len() as u8);
-    let mut idx = 0usize;
-    let mut eth_edges = 0usize;
-    let mut prev_eth = 0u8;
-    for _ in 0..8000 {
-        while idx < frame.len() {
-            eth.push_tx(frame[idx]);
-            idx += 1;
-            if idx % 12 == 0 { break; }
-        }
-        let s = eth.step(0);
-        if (s.pin_out & 1) != prev_eth { eth_edges += 1; prev_eth = s.pin_out & 1; }
-        if s.halted != 0 { break; }
-    }
-    assert!(eth_edges >= 100, "eth ping too few Manchester edges: {eth_edges}");
-    let _ = exp_fcs;
-    println!("OK [interop 1] IEEE 802.3 + IPv4 (ck=0) + ICMP Echo Request (42B, FCS=0x{exp_fcs:08x}, {eth_edges} Manchester edges)");
+    // 1b. IEEE 802.3 Ethernet + IPv4 + UDP ("CHRONOS-ASIC") demodulated from REAL Manchester pins
+    let udp_payload = b"CHRONOS-ASIC";
+    let udp_len = (8 + udp_payload.len()) as u16;
+    let ip_udp_len = (20 + udp_len) as u16;
+    let mut udp_frame = Vec::with_capacity(14 + ip_udp_len as usize);
+    udp_frame.extend_from_slice(&[0x02, 0x00, 0x00, 0x00, 0x00, 0x02]);
+    udp_frame.extend_from_slice(&[0x02, 0xC4, 0x52, 0x00, 0x00, 0x01]);
+    udp_frame.extend_from_slice(&[0x08, 0x00]);
+    let mut ip2 = [
+        0x45, 0x00, (ip_udp_len >> 8) as u8, (ip_udp_len & 0xFF) as u8,
+        0x12, 0x35, 0x00, 0x00, 0x40, 0x11,
+        0x00, 0x00, 10, 0, 0, 2, 10, 0, 0, 1,
+    ];
+    let ip2_ck = ref_ipv4_checksum(&ip2);
+    ip2[10] = (ip2_ck >> 8) as u8;
+    ip2[11] = (ip2_ck & 0xFF) as u8;
+    udp_frame.extend_from_slice(&ip2);
+    udp_frame.extend_from_slice(&12345u16.to_be_bytes()); // src port
+    udp_frame.extend_from_slice(&5000u16.to_be_bytes());  // dst port
+    udp_frame.extend_from_slice(&udp_len.to_be_bytes());
+    udp_frame.extend_from_slice(&0u16.to_be_bytes());     // UDP checksum optional in IPv4
+    udp_frame.extend_from_slice(udp_payload);
+    let exp_udp_fcs = ref_ieee_crc32(&udp_frame);
+    let (demod_udp, demod_udp_fcs, udp_edges) = run_eth_manchester(&udp_frame);
+    assert_eq!(demod_udp, udp_frame, "demodulated UDP frame mismatch!");
+    assert_eq!(demod_udp_fcs, exp_udp_fcs, "demodulated UDP FCS mismatch!");
+
+    println!("OK [interop 1] IEEE 802.3 + IPv4 + ICMP ({}B, FCS=0x{demod_icmp_fcs:08x}, {eth_edges} edges) & UDP ({}B, FCS=0x{demod_udp_fcs:08x}, {udp_edges} edges) demodulated from Manchester pins!", demod_icmp.len(), demod_udp.len());
 
     // 2. USB 1.1 Low-Speed HID Boot Keyboard Report (DATA0 + 8B report 'A'=0x04 + HW CRC-16 + SE0 EOP)
     let hid_report: [u8; 8] = [0x00, 0x00, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00]; // key 'A'
@@ -259,21 +358,44 @@ fn main() {
 
     let wall_s = t0.elapsed().as_secs_f64();
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).parent().unwrap().to_path_buf();
+    let out_pcap = root.join("docs/results/chronos_10baset_capture.pcap");
+    write_pcap(&out_pcap, &[demod_icmp.as_slice(), demod_udp.as_slice()]);
+    let out_cap = root.join("docs/results/external_wire_captures.json");
+    let cap_json = format!(
+        "{{\n\
+         \x20 \"eth_icmp_frame_bytes\": {},\n\
+         \x20 \"eth_icmp_fcs\": \"0x{demod_icmp_fcs:08x}\",\n\
+         \x20 \"eth_udp_frame_bytes\": {},\n\
+         \x20 \"eth_udp_fcs\": \"0x{demod_udp_fcs:08x}\",\n\
+         \x20 \"modbus_rtu_bytes\": {},\n\
+         \x20 \"usb_hid_report_bytes\": {},\n\
+         \x20 \"usb_hid_crc16\": \"0x{hid_crc16:04x}\",\n\
+         \x20 \"dshot600_frame\": \"0x{ds_frame:04x}\"\n\
+         }}\n",
+        fmt_u8_array(&demod_icmp),
+        fmt_u8_array(&demod_udp),
+        fmt_u8_array(&mb_bytes),
+        fmt_u8_array(&hid_report),
+    );
+    fs::write(&out_cap, cap_json).unwrap();
     let out_json = root.join("docs/results/interop_report.json");
     let json = format!(
         "{{\n\
          \x20 \"wall_s\": {wall_s:.3},\n\
          \x20 \"suites_passed\": 6,\n\
          \x20 \"suites_total\": 6,\n\
-         \x20 \"ieee8023_ipv4_icmp\": {{ \"ok\": true, \"bytes\": 42, \"fcs\": \"0x{exp_fcs:08x}\", \"edges\": {eth_edges} }},\n\
+         \x20 \"ieee8023_ipv4_icmp_udp\": {{ \"ok\": true, \"icmp_bytes\": {}, \"icmp_fcs\": \"0x{demod_icmp_fcs:08x}\", \"udp_bytes\": {}, \"udp_fcs\": \"0x{demod_udp_fcs:08x}\", \"pcap\": \"docs/results/chronos_10baset_capture.pcap\", \"edges\": {} }},\n\
          \x20 \"usb_ls_hid_keyboard\": {{ \"ok\": true, \"key\": \"A (0x04)\", \"crc16\": \"0x{hid_crc16:04x}\", \"edges\": {usb_edges}, \"se0_cycles\": {se0_cyc} }},\n\
          \x20 \"modbus_rtu_read_holding\": {{ \"ok\": true, \"crc16_reflected\": \"0x{got_mb_crc:04x}\", \"expected\": \"0x0bc4\" }},\n\
          \x20 \"can_20b_std_frame\": {{ \"ok\": true, \"edges\": {can_edges} }},\n\
          \x20 \"dshot600_esc_1000\": {{ \"ok\": true, \"frame\": \"0x{ds_frame:04x}\", \"pulses_exact\": \"16/16\" }},\n\
          \x20 \"jtag_tap_idcode\": {{ \"ok\": true, \"rx_bytes\": {} }}\n\
          }}\n",
+        demod_icmp.len(),
+        demod_udp.len(),
+        eth_edges + udp_edges,
         jt_rx.len()
     );
     fs::write(&out_json, json).unwrap();
-    println!("\n=== ALL 6/6 MULTI-LAYER INTEROP SUITES PASSED IN {wall_s:.3}s ===");
+    println!("\n=== ALL 6/6 MULTI-LAYER INTEROP SUITES PASSED IN {wall_s:.3}s (pcap -> docs/results/chronos_10baset_capture.pcap) ===");
 }

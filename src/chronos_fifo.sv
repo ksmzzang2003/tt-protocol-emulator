@@ -5,7 +5,8 @@
 module chronos_fifo #(
     parameter int WIDTH = 8,
     parameter int DEPTH = 8,
-    parameter int PTR_W = $clog2(DEPTH)
+    parameter int PTR_W = $clog2(DEPTH),
+    parameter bit ALLOW_SIMUL_FULL_PUSH = 1
 ) (
     input  wire             clk,
     input  wire             rst_n,
@@ -31,7 +32,7 @@ module chronos_fifo #(
     assign dout  = empty ? {WIDTH{1'b0}} : mem[rd_ptr_q];
 
     wire do_pop  = rd_en && !empty;
-    wire do_push = wr_en && (!full || do_pop);
+    wire do_push = ALLOW_SIMUL_FULL_PUSH ? (wr_en && (!full || do_pop)) : (wr_en && !full);
 
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
@@ -58,7 +59,7 @@ module chronos_fifo #(
     end
 
     always @(posedge clk) begin
-        if (do_push && !clr) begin
+        if (do_push) begin
             mem[wr_ptr_q] <= din;
         end
     end
@@ -84,12 +85,14 @@ module chronos_fifo #(
                 if (empty) assert (dout == {WIDTH{1'b0}});
                 // No underflow
                 if ($past(empty)) assert (!$past(do_pop));
-                // No overflow without simultaneous pop
-                if ($past(full) && !$past(do_pop)) assert (!$past(do_push));
+                // No overflow without simultaneous pop (or ever when ALLOW_SIMUL_FULL_PUSH==0)
+                if ($past(full) && (!ALLOW_SIMUL_FULL_PUSH || !$past(do_pop))) assert (!$past(do_push));
             end
 
             cover (rst_n && full);
-            cover (rst_n && $past(full) && do_push && do_pop);
+            if (ALLOW_SIMUL_FULL_PUSH) begin
+                cover (rst_n && $past(full) && do_push && do_pop);
+            end
             cover (rst_n && $past(cnt_q) == 1 && empty);
         end
     end

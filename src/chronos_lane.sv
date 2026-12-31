@@ -143,14 +143,14 @@ module chronos_lane #(
     wire [7:0] tx_dout;
     wire [FIFO_PTR_W:0] tx_cnt_unused, rx_cnt_unused;
 
-    chronos_fifo #(.WIDTH(8), .DEPTH(FIFO_DEPTH), .PTR_W(FIFO_PTR_W)) u_tx_fifo (
+    chronos_fifo #(.WIDTH(8), .DEPTH(FIFO_DEPTH), .PTR_W(FIFO_PTR_W), .ALLOW_SIMUL_FULL_PUSH(0)) u_tx_fifo (
         .clk(clk), .rst_n(rst_n), .clr(fifo_clr || lane_rst),
         .wr_en(host_tx_we), .din(host_tx_din),
         .rd_en(lane_tx_pop), .dout(tx_dout),
         .full(tx_full), .empty(tx_empty), .count(tx_cnt_unused)
     );
 
-    chronos_fifo #(.WIDTH(8), .DEPTH(FIFO_DEPTH), .PTR_W(FIFO_PTR_W)) u_rx_fifo (
+    chronos_fifo #(.WIDTH(8), .DEPTH(FIFO_DEPTH), .PTR_W(FIFO_PTR_W), .ALLOW_SIMUL_FULL_PUSH(0)) u_rx_fifo (
         .clk(clk), .rst_n(rst_n), .clr(fifo_clr || lane_rst),
         .wr_en(lane_rx_push), .din(lane_rx_din),
         .rd_en(host_rx_re), .dout(host_rx_dout),

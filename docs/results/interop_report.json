@@ -1,8 +1,8 @@
 {
-  "wall_s": 0.007,
+  "wall_s": 0.003,
   "suites_passed": 6,
   "suites_total": 6,
-  "ieee8023_ipv4_icmp": { "ok": true, "bytes": 42, "fcs": "0xb1a8127e", "edges": 284 },
+  "ieee8023_ipv4_icmp_udp": { "ok": true, "icmp_bytes": 42, "icmp_fcs": "0xb1a8127e", "udp_bytes": 54, "udp_fcs": "0x974c4986", "pcap": "docs/results/chronos_10baset_capture.pcap", "edges": 1550 },
   "usb_ls_hid_keyboard": { "ok": true, "key": "A (0x04)", "crc16": "0x70be", "edges": 90, "se0_cycles": 64 },
   "modbus_rtu_read_holding": { "ok": true, "crc16_reflected": "0x0bc4", "expected": "0x0bc4" },
   "can_20b_std_frame": { "ok": true, "edges": 28 },

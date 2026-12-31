@@ -6,7 +6,7 @@
   "clean_total": 32,
   "jitter_1c_ok": 32,
   "jitter_1c_total": 32,
-  "bench_wall_s": 0.383,
+  "bench_wall_s": 0.371,
   "families": {
     "nrz_uart": { "ok": 16, "total": 16 },
     "pwm": { "ok": 16, "total": 16 },
@@ -18,5 +18,5 @@
   "glitch_reject_ok": 64,
   "zero_jitter_hotswap_ok": 64,
   "total_background_edges_monitored": 294832,
-  "seed0_dual_kernel_lean": {"verified":true,"lean_compile_ms":158.88,"leanexport_ms":6091.31,"pluplu_clang_ms":201.65,"aitp_ms":416.01,"total_ms":6867.84}
+  "seed0_dual_kernel_lean": {"verified":true,"lean_compile_ms":199.64,"leanexport_ms":6788.61,"pluplu_clang_ms":220.30,"aitp_ms":452.90,"total_ms":7661.46}
 }

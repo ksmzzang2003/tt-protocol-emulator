@@ -1,0 +1,14 @@
+{
+  "tool": "/usr/sbin/tcpdump + independent Python zlib/CRC checks",
+  "pcap_file": "docs/results/chronos_10baset_capture.pcap",
+  "tcpdump_ok": true,
+  "tcpdump_output": "reading from file /Users/suminkim/tt-protocol-emulator/docs/results/chronos_10baset_capture.pcap, link-type EN10MB (Ethernet)\n07:13:20.000000 02:c4:51:00:00:01 > ff:ff:ff:ff:ff:ff, ethertype IPv4 (0x0800), length 42: (tos 0x0, ttl 64, id 4660, offset 0, flags [none], proto ICMP (1), length 28)\n    10.0.0.2 > 10.0.0.1: ICMP echo request, id 1, seq 1, length 8\n07:13:21.000000 02:c4:52:00:00:01 > 02:00:00:00:00:02, ethertype IPv4 (0x0800), length 54: (tos 0x0, ttl 64, id 4661, offset 0, flags [none], proto UDP (17), length 40)\n    10.0.0.2.12345 > 10.0.0.1.5000: [no cksum] UDP, length 12",
+  "checks": {
+    "eth_ipv4_icmp_tcpdump": "PASS (0 bad cksum, zlib IEEE CRC32 verified)",
+    "eth_ipv4_udp_tcpdump": "PASS (0 bad cksum, zlib IEEE CRC32 verified)",
+    "modbus_rtu_crc16_0xa001": "PASS (0x0bc4)",
+    "usb_ls_hid_crc16": "PASS (0x70be)",
+    "dshot600_xor_csum": "PASS (0x7d0a)"
+  },
+  "all_passed": true
+}

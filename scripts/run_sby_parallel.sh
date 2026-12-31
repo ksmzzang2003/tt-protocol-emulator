@@ -44,6 +44,8 @@ MODULES = [
     "line_rlc_seq",
     "fifo_seq_order",
     "lane_trap_hiz",
+    "isa_rtl_miter",
+    "chip_top_formal",
 ]
 
 def count_tasks(mod: str) -> int:

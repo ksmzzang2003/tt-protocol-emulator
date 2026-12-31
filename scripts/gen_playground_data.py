@@ -131,6 +131,22 @@ def load_json_opt(name: str):
     return None
 
 
+FLAGSHIP_IDS = {
+    "uart_tx", "uart_rx_autobaud",
+    "spi_master_m0", "spi_master_m1", "spi_master_m2", "spi_master_m3", "spi_slave_m0", "qspi_master",
+    "i2c_master", "i2c_slave", "i2c_auto_target",
+    "usb_ls_tx", "usb_ls_rx", "usb_fs_12m_tx",
+    "eth_10base_t_tx", "eth_10base_t_rx", "rmii_100m_rx_match",
+    "can_node", "onewire_master",
+    "modbus_rtu_tx", "modbus_rtu_rx",
+    "ws2812b_tx", "dshot600_tx", "i2s_tx",
+    "swd_master", "jtag_master", "ps2_host",
+    "bridge_spi_rx", "bridge_uart_tx",
+    "understudy_primary", "understudy_shadow",
+    "interposer_rx", "interposer_tx",
+    "wire_capture", "fault_injector",
+}
+
 def main():
     firmwares = []
     for p in sorted(FW_DIR.glob("*.asm")):
@@ -145,6 +161,7 @@ def main():
         clk_m = re.search(r"^\.clock_hz\s+(\d+)", src, re.M)
         firmwares.append({
             "id": name,
+            "flagship": name in FLAGSHIP_IDS,
             "category": classify(name),
             "description": desc,
             "lane": int(lane_m.group(1)) if lane_m else 0,
@@ -180,6 +197,30 @@ def main():
         }
     audit_path = ROOT / "formal/lean/Chronos/Audit.lean"
     lean_thms = sum(1 for ln in audit_path.read_text().splitlines() if ln.startswith("#print axioms ")) if audit_path.is_file() else 359
+    ext_wire_rep = load_json_opt("external_wire_verify.json")
+    postpnr_eq_txt = (RES_DIR / "postpnr_equiv_report.txt").read_text() if (RES_DIR / "postpnr_equiv_report.txt").is_file() else ""
+    postpnr_unproven = 0 if ("0 unproven" in postpnr_eq_txt or "0 are unproven" in postpnr_eq_txt) else -1
+    # Count SBY suites/tasks dynamically from scripts/run_sby_parallel.sh
+    sby_suites, sby_tasks = 17, 45
+    sby_sh = ROOT / "scripts/run_sby_parallel.sh"
+    if sby_sh.is_file():
+        m_mods = re.search(r"MODULES\s*=\s*\[(.*?)\]", sby_sh.read_text(), re.S)
+        if m_mods:
+            mods = re.findall(r'"([^"]+)"', m_mods.group(1))
+            sby_suites = len(mods)
+            sby_tasks = 0
+            for mod in mods:
+                sp = ROOT / f"formal/sby/{mod}.sby"
+                if sp.is_file():
+                    in_t, cnt = False, 0
+                    for raw in sp.read_text().splitlines():
+                        ln = raw.strip()
+                        if ln.startswith("[") and ln.endswith("]"):
+                            in_t = (ln == "[tasks]")
+                            continue
+                        if in_t and ln and not ln.startswith("#"):
+                            cnt += 1
+                    sby_tasks += max(cnt, 1)
     fpga_txt = (RES_DIR / "fpga_synth_report.txt").read_text() if (RES_DIR / "fpga_synth_report.txt").is_file() else ""
 
     def parse_fmax(corner: str, fallback: float) -> float:
@@ -241,7 +282,7 @@ def main():
 
     payload = {
         "chip": {
-            "name": "Chronos-5.1",
+            "name": "Chronos-5.2",
             "top_module": "tt_um_chronos",
             "config": "5L_256x32_F16_2FF_REFL",
             "process": "ihp-sg13cmos5l (130nm 5-metal)",
@@ -252,24 +293,29 @@ def main():
             "dffs": dffs,
             "core_util_pct": core_util,
             "fmax_mhz": {
-                "slow": round(float(metrics_rep.get("timing__clock__fmax__corner:nom_slow_1p08V_125C", parse_fmax("nom_slow_1p08V_125C", 57.59))), 2),
-                "typ": round(float(metrics_rep.get("timing__clock__fmax__corner:nom_typ_1p20V_25C", parse_fmax("nom_typ_1p20V_25C", 94.28))), 2),
-                "fast": round(float(metrics_rep.get("timing__clock__fmax__corner:nom_fast_1p32V_m40C", parse_fmax("nom_fast_1p32V_m40C", 147.03))), 2),
+                "slow": round(float(metrics_rep.get("timing__clock__fmax__corner:nom_slow_1p08V_125C", parse_fmax("nom_slow_1p08V_125C", 59.76))), 2),
+                "typ": round(float(metrics_rep.get("timing__clock__fmax__corner:nom_typ_1p20V_25C", parse_fmax("nom_typ_1p20V_25C", 96.94))), 2),
+                "fast": round(float(metrics_rep.get("timing__clock__fmax__corner:nom_fast_1p32V_m40C", parse_fmax("nom_fast_1p32V_m40C", 150.98))), 2),
             },
             "power_mw_typ": power_mw,
             "wirelength_m": wl_m,
             "vias": vias,
             "drc": drc_cnt,
             "antenna": ant_cnt,
-            "lvs_devices": int(metrics_rep.get("lvs__device_count", 36948)),
-            "lvs_nets": int(metrics_rep.get("lvs__net_count", 36774)),
-            "gl_tests": "8/8 PASS (109,728 cycles in 1.002s)",
+            "lvs_devices": int(metrics_rep.get("lvs__device_count", 36326)),
+            "lvs_nets": int(metrics_rep.get("lvs__net_count", 36206)),
+            "gl_tests": "8/8 PASS (109,728 cycles in 0.851s)",
             "sta_report_excerpt": sta_txt.strip()[:400],
         },
         "benchmarks": {
             "lean_theorems": lean_thms,
-            "sby_tasks": 41,
-            "compliance_suites": "29/29 (108 FWs, 0 edge-only)",
+            "sby_suites": sby_suites,
+            "sby_tasks": sby_tasks,
+            "flagship_count": sum(1 for f in firmwares if f["flagship"]),
+            "archive_count": sum(1 for f in firmwares if not f["flagship"]),
+            "compliance_suites": "29/29 (35 Flagship + 73 Archive = 108 FWs, 0 edge-only)",
+            "postpnr_equiv_unproven": postpnr_unproven if postpnr_eq_txt else None,
+            "external_wire_tcpdump": bool(ext_wire_rep and ext_wire_rep.get("tcpdump_ok")),
             "interop": interop_summary,
             "fpga_synth": fpga_summary,
             "synth_64": synth_rep,
@@ -277,16 +323,7 @@ def main():
             "atlas_proof": atlas_rep,
             "fault_stress": fault_rep,
             "pin_timing_3corner": skew_summary,
-            "cloud_ci": {
-                "run_id": 52779932890,
-                "gds": "PASS",
-                "gl_test": "PASS",
-                "precheck": "PASS",
-                "test": "PASS",
-                "docs": "PASS",
-                "hw_freeze": "PASS",
-                "viewer": "PASS (https://ksmzzang2003.github.io/tt-protocol-emulator/)"
-            },
+            "cloud_ci": None,
             "drand_challenge": {
                 "round": drand_rep["drand_round"],
                 "timestamp_utc": drand_rep["drand_timestamp_utc"],

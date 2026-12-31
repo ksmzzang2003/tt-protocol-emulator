@@ -1,47 +1,52 @@
 window.CHRONOS_DATA = {
   "chip": {
-    "name": "Chronos-5.1",
+    "name": "Chronos-5.2",
     "top_module": "tt_um_chronos",
     "config": "5L_256x32_F16_2FF_REFL",
     "process": "ihp-sg13cmos5l (130nm 5-metal)",
     "tiles": "8x4 (1,724.16 x 710.64 um)",
     "area_mm2": 1.225,
     "sram": "5 x RM_IHPSG13_1P_256x32_c2_bm_bist (40 Kbit / 1,280 words)",
-    "stdcells": 36939,
+    "stdcells": 36317,
     "dffs": 3912,
-    "core_util_pct": 64.6,
+    "core_util_pct": 64.03,
     "fmax_mhz": {
-      "slow": 57.59,
-      "typ": 94.28,
-      "fast": 147.03
+      "slow": 59.76,
+      "typ": 96.94,
+      "fast": 150.98
     },
-    "power_mw_typ": 18.97,
-    "wirelength_m": 2.715,
-    "vias": 317463,
+    "power_mw_typ": 19.84,
+    "wirelength_m": 2.475,
+    "vias": 291356,
     "drc": 0,
     "antenna": 0,
-    "lvs_devices": 36948,
-    "lvs_nets": 36774,
-    "gl_tests": "8/8 PASS (109,728 cycles in 1.002s)",
-    "sta_report_excerpt": "\u250f\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2513\n\u2503 Corner/Clock Name    \u2503 clk      \u2503\n\u2521\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2529\n\u2502 nom_fast_1p32V_m40C  \u2502 147.0333 \u2502\n\u2502 nom_slow_1p08V_125C  \u2502 57.5908  \u2502\n\u2502 nom_typ_1p20V_25C    \u2502 94.2805  \u2502\n\u2502 Worst Corner         \u2502 57.5908  \u2502\n\u2502 Best Corner          \u2502 147.0333 \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518"
+    "lvs_devices": 36326,
+    "lvs_nets": 36206,
+    "gl_tests": "8/8 PASS (109,728 cycles in 0.851s)",
+    "sta_report_excerpt": "\u250f\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2513\n\u2503 Corner/Clock Name    \u2503 clk      \u2503\n\u2521\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2529\n\u2502 nom_fast_1p32V_m40C  \u2502 150.9818 \u2502\n\u2502 nom_slow_1p08V_125C  \u2502 59.7564  \u2502\n\u2502 nom_typ_1p20V_25C    \u2502 96.9408  \u2502\n\u2502 Worst Corner         \u2502 59.7564  \u2502\n\u2502 Best Corner          \u2502 150.9818 \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518"
   },
   "benchmarks": {
     "lean_theorems": 359,
-    "sby_tasks": 41,
-    "compliance_suites": "29/29 (108 FWs, 0 edge-only)",
+    "sby_suites": 17,
+    "sby_tasks": 45,
+    "flagship_count": 35,
+    "archive_count": 73,
+    "compliance_suites": "29/29 (35 Flagship + 73 Archive = 108 FWs, 0 edge-only)",
+    "postpnr_equiv_unproven": null,
+    "external_wire_tcpdump": true,
     "interop": {
       "passed": 6,
       "total": 6,
-      "wall_s": 0.007
+      "wall_s": 0.003
     },
     "fpga_synth": {
       "target": "Lattice ECP5 (Yosys synth_ecp5 -abc9)",
-      "lut4": 14403,
+      "lut4": 13827,
       "ff": 2874,
       "dp16kd": 5,
       "ccu2c": 397,
       "dpr16x4": 20,
-      "time_s": 14.26,
+      "time_s": 15.15,
       "problems": 0,
       "bench_tested": false
     },
@@ -53,7 +58,7 @@ window.CHRONOS_DATA = {
       "clean_total": 32,
       "jitter_1c_ok": 32,
       "jitter_1c_total": 32,
-      "bench_wall_s": 0.383,
+      "bench_wall_s": 0.371,
       "families": {
         "nrz_uart": {
           "ok": 16,
@@ -79,15 +84,15 @@ window.CHRONOS_DATA = {
       "total_background_edges_monitored": 294832,
       "seed0_dual_kernel_lean": {
         "verified": true,
-        "lean_compile_ms": 158.88,
-        "leanexport_ms": 6091.31,
-        "pluplu_clang_ms": 201.65,
-        "aitp_ms": 416.01,
-        "total_ms": 6867.84
+        "lean_compile_ms": 199.64,
+        "leanexport_ms": 6788.61,
+        "pluplu_clang_ms": 220.3,
+        "aitp_ms": 452.9,
+        "total_ms": 7661.46
       }
     },
     "mutation": {
-      "wall_s": 38.86,
+      "wall_s": 41.2,
       "total_mutants": 103,
       "total_killed": 103,
       "kill_rate_pct": 100.0,
@@ -115,7 +120,7 @@ window.CHRONOS_DATA = {
       },
       "lean4_bad_cert_mutant": {
         "killed": true,
-        "ms": 147.7
+        "ms": 156.1
       }
     },
     "atlas_proof": {
@@ -123,7 +128,7 @@ window.CHRONOS_DATA = {
         "lut_states": 262144,
         "rlc_states": 131072,
         "mismatches": 0,
-        "ms": 21.43
+        "ms": 8.36
       },
       "crc32_atlas": {
         "canonical_stds": 16,
@@ -132,7 +137,7 @@ window.CHRONOS_DATA = {
         "reflect_modes": 2,
         "total_bit_steps": 33792,
         "mismatches": 0,
-        "ms": 2.25
+        "ms": 0.86
       },
       "total_checks": 427008,
       "total_mismatches": 0,
@@ -142,7 +147,7 @@ window.CHRONOS_DATA = {
       "total_cases": 2500,
       "total_passed": 2500,
       "pass_rate_pct": 100.0,
-      "wall_s": 0.843,
+      "wall_s": 0.824,
       "categories": {
         "od_contention_stuck_low": {
           "passed": 400,
@@ -178,264 +183,255 @@ window.CHRONOS_DATA = {
     "pin_timing_3corner": {
       "slow": {
         "pvt": "1.08 V, 125 \u00b0C (SS)",
-        "fmax_mhz": 57.5908,
-        "power_mw_total": 15.055,
-        "setup_clk_skew_ps": 946.65,
-        "hold_clk_skew_ps": -744.33,
+        "fmax_mhz": 59.7564,
+        "power_mw_total": 15.75,
+        "setup_clk_skew_ps": 520.86,
+        "hold_clk_skew_ps": -490.81,
         "bus_skew_0p039pf": {
           "uo_out": {
             "count": 8,
-            "rise_min_ps": 2414.57,
-            "rise_max_ps": 3178.39,
-            "rise_skew_ps": 763.82,
-            "fall_min_ps": 2387.67,
-            "fall_max_ps": 3118.66,
-            "fall_skew_ps": 730.99
+            "rise_min_ps": 2020.6,
+            "rise_max_ps": 3442.44,
+            "rise_skew_ps": 1421.84,
+            "fall_min_ps": 1993.65,
+            "fall_max_ps": 3282.32,
+            "fall_skew_ps": 1288.67
           },
           "uio_out": {
             "count": 8,
-            "rise_min_ps": 2414.66,
-            "rise_max_ps": 2697.49,
-            "rise_skew_ps": 282.83,
-            "fall_min_ps": 2387.8,
-            "fall_max_ps": 2637.67,
-            "fall_skew_ps": 249.87
+            "rise_min_ps": 2020.2,
+            "rise_max_ps": 3383.27,
+            "rise_skew_ps": 1363.07,
+            "fall_min_ps": 1993.08,
+            "fall_max_ps": 3224.87,
+            "fall_skew_ps": 1231.79
           },
           "uio_oe": {
             "count": 8,
-            "rise_min_ps": 2426.88,
-            "rise_max_ps": 3418.03,
-            "rise_skew_ps": 991.15,
-            "fall_min_ps": 2399.81,
-            "fall_max_ps": 3332.89,
-            "fall_skew_ps": 933.08
+            "rise_min_ps": 2034.84,
+            "rise_max_ps": 3401.64,
+            "rise_skew_ps": 1366.8,
+            "fall_min_ps": 2007.97,
+            "fall_max_ps": 3240.17,
+            "fall_skew_ps": 1232.2
           },
           "all_24_outputs": {
             "count": 24,
-            "rise_min_ps": 2414.57,
-            "rise_max_ps": 3418.03,
-            "rise_skew_ps": 1003.46,
-            "fall_min_ps": 2387.67,
-            "fall_max_ps": 3332.89,
-            "fall_skew_ps": 945.22
+            "rise_min_ps": 2020.2,
+            "rise_max_ps": 3442.44,
+            "rise_skew_ps": 1422.24,
+            "fall_min_ps": 1993.08,
+            "fall_max_ps": 3282.32,
+            "fall_skew_ps": 1289.24
           }
         },
         "bus_skew_0p108pf": {
           "uo_out": {
             "count": 8,
-            "rise_min_ps": 2713.71,
-            "rise_max_ps": 3479.08,
-            "rise_skew_ps": 765.37,
-            "fall_min_ps": 2642.16,
-            "fall_max_ps": 3375.64,
-            "fall_skew_ps": 733.48
+            "rise_min_ps": 2319.72,
+            "rise_max_ps": 3739.78,
+            "rise_skew_ps": 1420.06,
+            "fall_min_ps": 2248.14,
+            "fall_max_ps": 3537.42,
+            "fall_skew_ps": 1289.28
           },
           "uio_out": {
             "count": 8,
-            "rise_min_ps": 2713.8,
-            "rise_max_ps": 2996.66,
-            "rise_skew_ps": 282.86,
-            "fall_min_ps": 2642.29,
-            "fall_max_ps": 2892.16,
-            "fall_skew_ps": 249.87
+            "rise_min_ps": 2319.32,
+            "rise_max_ps": 3680.69,
+            "rise_skew_ps": 1361.37,
+            "fall_min_ps": 2247.57,
+            "fall_max_ps": 3480.03,
+            "fall_skew_ps": 1232.46
           },
           "uio_oe": {
             "count": 8,
-            "rise_min_ps": 2726.05,
-            "rise_max_ps": 3717.99,
-            "rise_skew_ps": 991.94,
-            "fall_min_ps": 2654.3,
-            "fall_max_ps": 3589.67,
-            "fall_skew_ps": 935.37
+            "rise_min_ps": 2333.98,
+            "rise_max_ps": 3698.96,
+            "rise_skew_ps": 1364.98,
+            "fall_min_ps": 2262.45,
+            "fall_max_ps": 3495.24,
+            "fall_skew_ps": 1232.79
           },
           "all_24_outputs": {
             "count": 24,
-            "rise_min_ps": 2713.71,
-            "rise_max_ps": 3717.99,
-            "rise_skew_ps": 1004.28,
-            "fall_min_ps": 2642.16,
-            "fall_max_ps": 3589.67,
-            "fall_skew_ps": 947.51
+            "rise_min_ps": 2319.32,
+            "rise_max_ps": 3739.78,
+            "rise_skew_ps": 1420.46,
+            "fall_min_ps": 2247.57,
+            "fall_max_ps": 3537.42,
+            "fall_skew_ps": 1289.85
           }
         }
       },
       "typ": {
         "pvt": "1.20 V, 25 \u00b0C (TT)",
-        "fmax_mhz": 94.2805,
-        "power_mw_total": 18.967,
-        "setup_clk_skew_ps": 888.66,
-        "hold_clk_skew_ps": -686.0,
+        "fmax_mhz": 96.9408,
+        "power_mw_total": 19.839,
+        "setup_clk_skew_ps": 487.29,
+        "hold_clk_skew_ps": -364.38,
         "bus_skew_0p039pf": {
           "uo_out": {
             "count": 8,
-            "rise_min_ps": 1672.58,
-            "rise_max_ps": 2292.0,
-            "rise_skew_ps": 619.42,
-            "fall_min_ps": 1648.29,
-            "fall_max_ps": 2242.89,
-            "fall_skew_ps": 594.6
+            "rise_min_ps": 1320.42,
+            "rise_max_ps": 2326.51,
+            "rise_skew_ps": 1006.09,
+            "fall_min_ps": 1296.09,
+            "fall_max_ps": 2190.55,
+            "fall_skew_ps": 894.46
           },
           "uio_out": {
             "count": 8,
-            "rise_min_ps": 1671.78,
-            "rise_max_ps": 1917.42,
-            "rise_skew_ps": 245.64,
-            "fall_min_ps": 1647.59,
-            "fall_max_ps": 1880.74,
-            "fall_skew_ps": 233.15
+            "rise_min_ps": 1320.14,
+            "rise_max_ps": 2268.81,
+            "rise_skew_ps": 948.67,
+            "fall_min_ps": 1295.69,
+            "fall_max_ps": 2133.71,
+            "fall_skew_ps": 838.02
           },
           "uio_oe": {
             "count": 8,
-            "rise_min_ps": 1680.07,
-            "rise_max_ps": 2449.84,
-            "rise_skew_ps": 769.77,
-            "fall_min_ps": 1655.64,
-            "fall_max_ps": 2375.8,
-            "fall_skew_ps": 720.16
+            "rise_min_ps": 1330.63,
+            "rise_max_ps": 2275.72,
+            "rise_skew_ps": 945.09,
+            "fall_min_ps": 1306.5,
+            "fall_max_ps": 2140.1,
+            "fall_skew_ps": 833.6
           },
           "all_24_outputs": {
             "count": 24,
-            "rise_min_ps": 1671.78,
-            "rise_max_ps": 2449.84,
-            "rise_skew_ps": 778.06,
-            "fall_min_ps": 1647.59,
-            "fall_max_ps": 2375.8,
-            "fall_skew_ps": 728.21
+            "rise_min_ps": 1320.14,
+            "rise_max_ps": 2326.51,
+            "rise_skew_ps": 1006.37,
+            "fall_min_ps": 1295.69,
+            "fall_max_ps": 2190.55,
+            "fall_skew_ps": 894.86
           }
         },
         "bus_skew_0p108pf": {
           "uo_out": {
             "count": 8,
-            "rise_min_ps": 1863.82,
-            "rise_max_ps": 2484.48,
-            "rise_skew_ps": 620.66,
-            "fall_min_ps": 1800.76,
-            "fall_max_ps": 2397.7,
-            "fall_skew_ps": 596.94
+            "rise_min_ps": 1511.67,
+            "rise_max_ps": 2517.6,
+            "rise_skew_ps": 1005.93,
+            "fall_min_ps": 1448.55,
+            "fall_max_ps": 2344.22,
+            "fall_skew_ps": 895.67
           },
           "uio_out": {
             "count": 8,
-            "rise_min_ps": 1863.02,
-            "rise_max_ps": 2108.64,
-            "rise_skew_ps": 245.62,
-            "fall_min_ps": 1800.06,
-            "fall_max_ps": 2033.21,
-            "fall_skew_ps": 233.15
+            "rise_min_ps": 1511.39,
+            "rise_max_ps": 2459.91,
+            "rise_skew_ps": 948.52,
+            "fall_min_ps": 1448.15,
+            "fall_max_ps": 2287.43,
+            "fall_skew_ps": 839.28
           },
           "uio_oe": {
             "count": 8,
-            "rise_min_ps": 1871.3,
-            "rise_max_ps": 2641.55,
-            "rise_skew_ps": 770.25,
-            "fall_min_ps": 1808.11,
-            "fall_max_ps": 2530.58,
-            "fall_skew_ps": 722.47
+            "rise_min_ps": 1521.87,
+            "rise_max_ps": 2466.81,
+            "rise_skew_ps": 944.94,
+            "fall_min_ps": 1458.96,
+            "fall_max_ps": 2293.73,
+            "fall_skew_ps": 834.77
           },
           "all_24_outputs": {
             "count": 24,
-            "rise_min_ps": 1863.02,
-            "rise_max_ps": 2641.55,
-            "rise_skew_ps": 778.53,
-            "fall_min_ps": 1800.06,
-            "fall_max_ps": 2530.58,
-            "fall_skew_ps": 730.52
+            "rise_min_ps": 1511.39,
+            "rise_max_ps": 2517.6,
+            "rise_skew_ps": 1006.21,
+            "fall_min_ps": 1448.15,
+            "fall_max_ps": 2344.22,
+            "fall_skew_ps": 896.07
           }
         }
       },
       "fast": {
         "pvt": "1.32 V, -40 \u00b0C (FF)",
-        "fmax_mhz": 147.0333,
-        "power_mw_total": 23.615,
-        "setup_clk_skew_ps": 839.4,
-        "hold_clk_skew_ps": -639.4,
+        "fmax_mhz": 150.9818,
+        "power_mw_total": 24.681,
+        "setup_clk_skew_ps": 483.95,
+        "hold_clk_skew_ps": -294.06,
         "bus_skew_0p039pf": {
           "uo_out": {
             "count": 8,
-            "rise_min_ps": 1234.66,
-            "rise_max_ps": 1764.73,
-            "rise_skew_ps": 530.07,
-            "fall_min_ps": 1223.46,
-            "fall_max_ps": 1741.01,
-            "fall_skew_ps": 517.55
+            "rise_min_ps": 908.64,
+            "rise_max_ps": 1661.64,
+            "rise_skew_ps": 753.0,
+            "fall_min_ps": 897.42,
+            "fall_max_ps": 1591.78,
+            "fall_skew_ps": 694.36
           },
           "uio_out": {
             "count": 8,
-            "rise_min_ps": 1233.12,
-            "rise_max_ps": 1478.89,
-            "rise_skew_ps": 245.77,
-            "fall_min_ps": 1221.97,
-            "fall_max_ps": 1469.89,
-            "fall_skew_ps": 247.92
+            "rise_min_ps": 908.42,
+            "rise_max_ps": 1599.53,
+            "rise_skew_ps": 691.11,
+            "fall_min_ps": 897.11,
+            "fall_max_ps": 1530.47,
+            "fall_skew_ps": 633.36
           },
           "uio_oe": {
             "count": 8,
-            "rise_min_ps": 1238.94,
-            "rise_max_ps": 1873.78,
-            "rise_skew_ps": 634.84,
-            "fall_min_ps": 1227.65,
-            "fall_max_ps": 1841.34,
-            "fall_skew_ps": 613.69
+            "rise_min_ps": 916.77,
+            "rise_max_ps": 1601.28,
+            "rise_skew_ps": 684.51,
+            "fall_min_ps": 905.68,
+            "fall_max_ps": 1531.94,
+            "fall_skew_ps": 626.26
           },
           "all_24_outputs": {
             "count": 24,
-            "rise_min_ps": 1233.12,
-            "rise_max_ps": 1873.78,
-            "rise_skew_ps": 640.66,
-            "fall_min_ps": 1221.97,
-            "fall_max_ps": 1841.34,
-            "fall_skew_ps": 619.37
+            "rise_min_ps": 908.42,
+            "rise_max_ps": 1661.64,
+            "rise_skew_ps": 753.22,
+            "fall_min_ps": 897.11,
+            "fall_max_ps": 1591.78,
+            "fall_skew_ps": 694.67
           }
         },
         "bus_skew_0p108pf": {
           "uo_out": {
             "count": 8,
-            "rise_min_ps": 1356.15,
-            "rise_max_ps": 1887.78,
-            "rise_skew_ps": 531.63,
-            "fall_min_ps": 1325.54,
-            "fall_max_ps": 1845.19,
-            "fall_skew_ps": 519.65
+            "rise_min_ps": 1030.13,
+            "rise_max_ps": 1783.45,
+            "rise_skew_ps": 753.32,
+            "fall_min_ps": 999.5,
+            "fall_max_ps": 1695.5,
+            "fall_skew_ps": 696.0
           },
           "uio_out": {
             "count": 8,
-            "rise_min_ps": 1354.61,
-            "rise_max_ps": 1600.38,
-            "rise_skew_ps": 245.77,
-            "fall_min_ps": 1324.05,
-            "fall_max_ps": 1571.97,
-            "fall_skew_ps": 247.92
+            "rise_min_ps": 1029.91,
+            "rise_max_ps": 1721.38,
+            "rise_skew_ps": 691.47,
+            "fall_min_ps": 999.19,
+            "fall_max_ps": 1634.21,
+            "fall_skew_ps": 635.02
           },
           "uio_oe": {
             "count": 8,
-            "rise_min_ps": 1360.43,
-            "rise_max_ps": 1996.72,
-            "rise_skew_ps": 636.29,
-            "fall_min_ps": 1329.73,
-            "fall_max_ps": 1945.56,
-            "fall_skew_ps": 615.83
+            "rise_min_ps": 1038.26,
+            "rise_max_ps": 1723.05,
+            "rise_skew_ps": 684.79,
+            "fall_min_ps": 1007.76,
+            "fall_max_ps": 1635.73,
+            "fall_skew_ps": 627.97
           },
           "all_24_outputs": {
             "count": 24,
-            "rise_min_ps": 1354.61,
-            "rise_max_ps": 1996.72,
-            "rise_skew_ps": 642.11,
-            "fall_min_ps": 1324.05,
-            "fall_max_ps": 1945.56,
-            "fall_skew_ps": 621.51
+            "rise_min_ps": 1029.91,
+            "rise_max_ps": 1783.45,
+            "rise_skew_ps": 753.54,
+            "fall_min_ps": 999.19,
+            "fall_max_ps": 1695.5,
+            "fall_skew_ps": 696.31
           }
         }
       }
     },
-    "cloud_ci": {
-      "run_id": 52779932890,
-      "gds": "PASS",
-      "gl_test": "PASS",
-      "precheck": "PASS",
-      "test": "PASS",
-      "docs": "PASS",
-      "hw_freeze": "PASS",
-      "viewer": "PASS (https://ksmzzang2003.github.io/tt-protocol-emulator/)"
-    },
+    "cloud_ci": null,
     "drand_challenge": {
       "round": 6776025,
       "timestamp_utc": "2026-12-31T10:09:30+00:00",
@@ -555,6 +551,7 @@ window.CHRONOS_DATA = {
   "firmwares": [
     {
       "id": "ads1115_i2c",
+      "flagship": false,
       "category": "Display / Sensor / Mem / Auth",
       "description": "ADS1115 I2C 16-Bit ADC Config Write \u2014 Strictly Open-Drain (SDA/SCL)",
       "lane": 1,
@@ -570,6 +567,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "apa102_tx",
+      "flagship": false,
       "category": "Audio / Display / LED",
       "description": "APA102 / DotStar 2-Wire RGB LED TX \u2014 32b Start Frame + LED Frames + 32b End Frame",
       "lane": 2,
@@ -585,6 +583,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "arinc429_tx",
+      "flagship": false,
       "category": "Automotive / Avionics / Space",
       "description": "ARINC 429 Avionics Bipolar Return-to-Zero (BRZ) TX \u2014 32-bit Word",
       "lane": 0,
@@ -600,6 +599,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "biss_c_master",
+      "flagship": false,
       "category": "Industrial / Fieldbus / Telecom",
       "description": "BiSS-C Absolute Encoder Master \u2014 MA Clock + SLO Data RX Capture",
       "lane": 1,
@@ -615,6 +615,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "bridge_spi_rx",
+      "flagship": true,
       "category": "Safety / Bridge / Meta",
       "description": "On-Chip Zero-Host Bridge (Lane 1): SPI Slave Mode 0 -> Crossbar -> Lane 0",
       "lane": 1,
@@ -625,6 +626,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "bridge_uart_tx",
+      "flagship": true,
       "category": "Safety / Bridge / Meta",
       "description": "On-Chip Zero-Host Bridge (Lane 0): Crossbar <- Lane 1 -> 1 Mbaud UART TX 8N1",
       "lane": 0,
@@ -635,6 +637,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "bus_arbiter_2l",
+      "flagship": false,
       "category": "Timing / LFSR / Meta",
       "description": "2-Lane Hardware Bus Arbiter Meta-Protocol \u2014 Grants Access via Event + Mailbox",
       "lane": 0,
@@ -650,6 +653,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "can_fd_tx",
+      "flagship": false,
       "category": "Automotive / Industrial",
       "description": "CAN-FD Dual-Rate Frame TX \u2014 Slow Arbitration (40c) + Fast BRS Data Phase (10c)",
       "lane": 3,
@@ -669,6 +673,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "can_node",
+      "flagship": true,
       "category": "Automotive / Industrial",
       "description": "CAN 2.0B Standard 11-bit Frame TX \u2014 1 Mbps @ 60 MHz (60 cycles/bit exact!)",
       "lane": 3,
@@ -684,6 +689,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "can_rx",
+      "flagship": false,
       "category": "Automotive / Industrial",
       "description": "CAN 2.0B Frame RX \u2014 SOF Sync + Bit Sample + Inline CRC-15 (poly=0x4599) + ACK Slot",
       "lane": 3,
@@ -699,6 +705,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "cc_link_tx",
+      "flagship": false,
       "category": "Industrial / Fieldbus / Telecom",
       "description": "CC-Link Industrial Fieldbus TX \u2014 HDLC-style Flag + Inline CRC-16/CCITT",
       "lane": 4,
@@ -714,6 +721,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "crsf_tx",
+      "flagship": false,
       "category": "Consumer / Home / RC / IR",
       "description": "TBS Crossfire (CRSF) RC Link TX \u2014 8N1 + Inline CRC-8/DVB-S2 (poly=0xD5)",
       "lane": 1,
@@ -729,6 +737,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "dali_tx",
+      "flagship": false,
       "category": "Automotive / Industrial",
       "description": "IEC 62386 DALI Forward Frame TX \u2014 Manchester Bi-Phase (Start + Addr + Data + Stop)",
       "lane": 3,
@@ -744,6 +753,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "dcf77_tx",
+      "flagship": false,
       "category": "Timing / LFSR / Meta",
       "description": "DCF77 German Time-Signal AM Carrier TX \u2014 0=100ms drop (16c), 1=200ms drop (32c)",
       "lane": 0,
@@ -759,6 +769,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "dht22_master",
+      "flagship": false,
       "category": "Power / Sensor",
       "description": "DHT22 Single-Wire Open-Drain Sensor Master \u2014 Request + Response Pulse-Width Capture",
       "lane": 3,
@@ -774,6 +785,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "diff_manchester_tx",
+      "flagship": false,
       "category": "High-Speed / Net",
       "description": "IEEE 802.5 Differential Manchester (Token Ring) TX \u2014 Transition-Based Clock Encoding",
       "lane": 1,
@@ -789,6 +801,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "dmx512_tx",
+      "flagship": false,
       "category": "Automotive / Industrial",
       "description": "DMX512 Lighting Frame TX \u2014 Break + Mark-After-Break (MAB) + 250 kbaud 8N2 Slots",
       "lane": 4,
@@ -804,6 +817,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "dshot600_tx",
+      "flagship": true,
       "category": "Motor / IR / Control",
       "description": "DShot600 Drone ESC Frame TX \u2014 16-bit (11b Throttle + 1b Telem + 4b XOR CRC) @ 600 kbps",
       "lane": 4,
@@ -831,6 +845,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "dsmx_tx",
+      "flagship": false,
       "category": "Consumer / Home / RC / IR",
       "description": "Spektrum DSMX Satellite RC Receiver TX \u2014 8N1 (16c/bit exact @ 60 MHz)",
       "lane": 3,
@@ -846,6 +861,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "e1_hdb3_tx",
+      "flagship": false,
       "category": "Industrial / Fieldbus / Telecom",
       "description": "ITU-T E1 HDB3 Bipolar Line-Code TX (Positive/Negative Rail Pair)",
       "lane": 2,
@@ -861,6 +877,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "eth_10base_t_rx",
+      "flagship": true,
       "category": "High-Speed / Net",
       "description": "10BASE-T Ethernet Manchester RX \u2014 10 Mbps @ 60 MHz (6 cyc/bit, \u00b11 cyc jitter tolerant!)",
       "lane": 2,
@@ -871,6 +888,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "eth_10base_t_tx",
+      "flagship": true,
       "category": "High-Speed / Net",
       "description": "10BASE-T Ethernet Manchester TX \u2014 10 Mbps @ 60 MHz (6 cycles/bit = 3 cyc/half-bit exact!)",
       "lane": 2,
@@ -890,6 +908,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "fault_injector",
+      "flagship": true,
       "category": "Safety / Bridge / Meta",
       "description": "Programmable Fault & Margin Injector (UART 8N1 + configurable bit timing & XOR flip)",
       "lane": 1,
@@ -905,6 +924,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "flexray_tx",
+      "flagship": false,
       "category": "Automotive / Avionics / Space",
       "description": "FlexRay Automotive Dual-Channel Frame TX \u2014 TSS + BSS + 8-bit Payload",
       "lane": 2,
@@ -920,6 +940,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "hart_fsk_tx",
+      "flagship": false,
       "category": "Industrial / Fieldbus / Telecom",
       "description": "HART FSK Bell-202 Modulator TX \u2014 Mark (1200 Hz) / Space (2200 Hz) Carrier",
       "lane": 1,
@@ -935,6 +956,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "hd44780_4bit",
+      "flagship": false,
       "category": "Display / Sensor / Mem / Auth",
       "description": "HD44780 Character LCD 4-Bit Parallel Nibble Strobe TX",
       "lane": 3,
@@ -950,6 +972,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "hdlc_rx",
+      "flagship": false,
       "category": "Automotive / Industrial",
       "description": "HDLC / PPP Frame RX \u2014 0x7E Flag Sync + 5-Ones Unstuffing + RX FIFO",
       "lane": 3,
@@ -960,6 +983,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "hdlc_tx",
+      "flagship": false,
       "category": "Automotive / Industrial",
       "description": "HDLC / PPP Frame TX \u2014 0x7E Flag + 5-Ones Bit-Stuffing + Inline CRC-16/CCITT (poly=0x1021)",
       "lane": 2,
@@ -975,6 +999,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "hdmi_cec_tx",
+      "flagship": false,
       "category": "Storage / AV",
       "description": "HDMI-CEC Open-Drain Single-Wire Block TX \u2014 Start Bit + 8 Data + EOM + ACK",
       "lane": 1,
@@ -990,6 +1015,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "hx711_rx",
+      "flagship": false,
       "category": "Display / Sensor / Mem / Auth",
       "description": "HX711 24-Bit Load-Cell ADC Reader \u2014 3-Byte Clocked Read + Gain Select Pulse",
       "lane": 0,
@@ -1005,6 +1031,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "i2c_auto_target",
+      "flagship": true,
       "category": "Core Serial",
       "description": "Autonomous Host-Disconnected I2C Target (Open-Drain, CSR_PIN_RECLAIM=1 Ready)",
       "lane": 1,
@@ -1020,6 +1047,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "i2c_master",
+      "flagship": true,
       "category": "Core Serial",
       "description": "I2C Fast-Mode Master (400 kHz @ 60 MHz) \u2014 Strictly Open-Drain!",
       "lane": 0,
@@ -1039,6 +1067,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "i2c_slave",
+      "flagship": true,
       "category": "Core Serial",
       "description": "I2C Fast-Mode Slave \u2014 Strictly Open-Drain!",
       "lane": 0,
@@ -1049,6 +1078,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "i2s_tx",
+      "flagship": true,
       "category": "Audio / Display / LED",
       "description": "Philips I2S Stereo Audio Master TX \u2014 7.5 MHz BCLK @ 60 MHz (8 cycles/bit exact!)",
       "lane": 1,
@@ -1064,6 +1094,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "ibus_tx",
+      "flagship": false,
       "category": "Consumer / Home / RC / IR",
       "description": "FlySky i-BUS RC Telemetry TX \u2014 8N1 + 16-bit Inverted Additive Checksum",
       "lane": 2,
@@ -1079,6 +1110,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "interposer_rx",
+      "flagship": true,
       "category": "Safety / Bridge / Meta",
       "description": "Zero-Host Active Bus Interposer / Firewall \u2014 RX Front-End",
       "lane": 0,
@@ -1089,6 +1121,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "interposer_tx",
+      "flagship": true,
       "category": "Safety / Bridge / Meta",
       "description": "Zero-Host Active Bus Interposer / Firewall \u2014 TX Back-End",
       "lane": 1,
@@ -1104,6 +1137,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "irig_b_tx",
+      "flagship": false,
       "category": "Timing / LFSR / Meta",
       "description": "IRIG-B Aerospace Timecode PWM TX \u2014 Marker (40c), One (25c), Zero (10c)",
       "lane": 1,
@@ -1119,6 +1153,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "iso9141_kline",
+      "flagship": false,
       "category": "Automotive / Avionics / Space",
       "description": "ISO 9141-2 K-Line OBD-II Diagnostic Open-Drain TX \u2014 8N1 (30c/bit exact)",
       "lane": 2,
@@ -1134,6 +1169,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "j1708_tx",
+      "flagship": false,
       "category": "Automotive / Avionics / Space",
       "description": "SAE J1708 Heavy-Duty Vehicle Bus TX \u2014 RS-485 8N1 (20c/bit exact @ 60 MHz)",
       "lane": 1,
@@ -1149,6 +1185,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "j1850_vpw_tx",
+      "flagship": false,
       "category": "Automotive / Industrial",
       "description": "SAE J1850 VPW (Variable Pulse Width) Frame TX \u2014 SOF + Data + CRC-8 (poly=0x1D)",
       "lane": 0,
@@ -1164,6 +1201,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "jtag_master",
+      "flagship": true,
       "category": "Debug / HID",
       "description": "IEEE 1149.1 JTAG TAP Master \u2014 7.5 MHz TCK @ 60 MHz (8 cycles/bit exact!)",
       "lane": 0,
@@ -1179,6 +1217,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "knx_tp_tx",
+      "flagship": false,
       "category": "Industrial / Fieldbus / Telecom",
       "description": "KNX TP1 Twisted-Pair TX \u2014 Active Dominant Pulse (1/3 bit) + Idle Recessive",
       "lane": 2,
@@ -1194,6 +1233,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "lin_break_detect",
+      "flagship": false,
       "category": "Automotive / Industrial",
       "description": "LIN 2.x Break + Sync Field Detector \u2014 Measures dominant break width -> RX FIFO",
       "lane": 4,
@@ -1209,6 +1249,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "lin_commander",
+      "flagship": false,
       "category": "Automotive / Industrial",
       "description": "LIN 2.x Commander \u2014 13-bit Break + Sync (0x55) + PID + Payload + Classic Checksum",
       "lane": 0,
@@ -1228,6 +1269,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "lin_responder",
+      "flagship": false,
       "category": "Automotive / Industrial",
       "description": "LIN 2.x Responder \u2014 Break detect + 0x55 Auto-Baud + PID capture -> RX FIFO",
       "lane": 1,
@@ -1238,6 +1280,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "m_bus_tx",
+      "flagship": false,
       "category": "Industrial / Fieldbus / Telecom",
       "description": "EN 13757-2 M-Bus Wired Master TX \u2014 8E1 Current-Loop Mark/Space",
       "lane": 0,
@@ -1253,6 +1296,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "max7219_tx",
+      "flagship": false,
       "category": "Display / Sensor / Mem / Auth",
       "description": "MAX7219 8x8 LED Matrix Driver TX \u2014 16-bit Frame (Addr + Data) + CS Latch",
       "lane": 0,
@@ -1268,6 +1312,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "mdio_c22_master",
+      "flagship": false,
       "category": "High-Speed / Net",
       "description": "IEEE 802.3 Clause 22 MDIO Master \u2014 Preamble + ST/OP/PHYAD/REGAD + TA + 16-bit Data",
       "lane": 3,
@@ -1283,6 +1328,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "microwire_93c46",
+      "flagship": false,
       "category": "Display / Sensor / Mem / Auth",
       "description": "MICROWIRE 93C46 Serial EEPROM Master TX \u2014 Active-High CS + Start Bit + Cmd",
       "lane": 2,
@@ -1298,6 +1344,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "midi_tx",
+      "flagship": false,
       "category": "Audio / Display / LED",
       "description": "MIDI 31.25 kbaud 8N1 Serial TX (Scaled 100 cyc/bit exact @ 60 MHz for fast verification)",
       "lane": 0,
@@ -1313,6 +1360,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "mil1553_bc",
+      "flagship": false,
       "category": "Automotive / Industrial",
       "description": "MIL-STD-1553B Bus Controller TX \u2014 3-Bit Command Sync + 16-Bit Diff Manchester + Odd Parity",
       "lane": 0,
@@ -1332,6 +1380,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "modbus_rtu_rx",
+      "flagship": true,
       "category": "Automotive / Industrial",
       "description": "Modbus RTU Frame RX \u2014 8N1 + Inline Hardware CRC-16/Modbus Check (trap 0xB1 on bad CRC)",
       "lane": 1,
@@ -1342,6 +1391,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "modbus_rtu_tx",
+      "flagship": true,
       "category": "Automotive / Industrial",
       "description": "Modbus RTU Frame TX \u2014 8N1 + Inline Hardware CRC-16/Modbus (poly=0x8005, seed=0xFFFF)",
       "lane": 0,
@@ -1357,6 +1407,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "nec_ir_rx",
+      "flagship": false,
       "category": "Motor / IR / Control",
       "description": "NEC Infrared Protocol RX \u2014 Edge-Delta Pulse-Distance Decoder",
       "lane": 1,
@@ -1367,6 +1418,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "nec_ir_tx",
+      "flagship": false,
       "category": "Motor / IR / Control",
       "description": "NEC Infrared Protocol TX \u2014 32-bit Pulse-Distance Frame (addr, ~addr, cmd, ~cmd)",
       "lane": 0,
@@ -1382,6 +1434,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "nmea0183_tx",
+      "flagship": false,
       "category": "Automotive / Avionics / Space",
       "description": "NMEA 0183 Marine GPS Sentence TX \u2014 8N1 with XOR Checksum appended",
       "lane": 0,
@@ -1397,6 +1450,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "onewire_master",
+      "flagship": true,
       "category": "Core Serial",
       "description": "Dallas/Maxim 1-Wire Master \u2014 Strictly Open-Drain!",
       "lane": 0,
@@ -1412,6 +1466,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "opentherm_tx",
+      "flagship": false,
       "category": "Consumer / Home / RC / IR",
       "description": "OpenTherm Boiler Control TX \u2014 32-bit Manchester + Even Parity",
       "lane": 3,
@@ -1427,6 +1482,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "pps_sync_gen",
+      "flagship": false,
       "category": "Timing / LFSR / Meta",
       "description": "Precision 1-PPS Timing Reference Pulse Generator \u2014 N-Pulse Exact Train",
       "lane": 2,
@@ -1442,6 +1498,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "prbs7_lfsr_tx",
+      "flagship": false,
       "category": "Timing / LFSR / Meta",
       "description": "PRBS-7 BERT Pseudorandom Pattern Generator TX \u2014 Inline HW LFSR (x^7+x^6+1)",
       "lane": 3,
@@ -1457,6 +1514,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "profibus_dp_tx",
+      "flagship": false,
       "category": "Industrial / Fieldbus / Telecom",
       "description": "PROFIBUS-DP Fieldbus TX \u2014 RS-485 8E1 (even parity) + DE transceiver enable",
       "lane": 0,
@@ -1472,6 +1530,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "proto_bridge_lin_uart",
+      "flagship": false,
       "category": "Timing / LFSR / Meta",
       "description": "Zero-Host LIN->UART Protocol Bridge \u2014 Crossbar Forwarder (Lane 1 side)",
       "lane": 1,
@@ -1487,6 +1546,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "ps2_host",
+      "flagship": true,
       "category": "Debug / HID",
       "description": "PS/2 Keyboard/Mouse Host RX \u2014 Strictly Open-Drain!",
       "lane": 0,
@@ -1502,6 +1562,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "psi5_rx",
+      "flagship": false,
       "category": "Automotive / Avionics / Space",
       "description": "PSI5 Automotive Airbag Sensor Manchester RX \u2014 Captures 8-bit frame -> RX FIFO",
       "lane": 0,
@@ -1517,6 +1578,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "qi_ask_tx",
+      "flagship": false,
       "category": "Power / Sensor",
       "description": "Qi Wireless Power ASK/BMC Packet TX \u2014 11-Bit Preamble + Payload + XOR Checksum",
       "lane": 2,
@@ -1532,6 +1594,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "qspi_master",
+      "flagship": true,
       "category": "Core Serial",
       "description": "Quad SPI (QSPI) 4-bit Master \u2014 60 Mbps (15 MHz \u00d7 4) @ 60 MHz (4 cycles/nibble exact)",
       "lane": 0,
@@ -1547,6 +1610,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "quad_enc_rx",
+      "flagship": false,
       "category": "Motor / IR / Control",
       "description": "AB Quadrature Rotary Encoder Decoder",
       "lane": 1,
@@ -1557,6 +1621,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "rc5_ir_tx",
+      "flagship": false,
       "category": "Consumer / Home / RC / IR",
       "description": "Philips RC-5 Infrared Remote TX \u2014 Bi-Phase Manchester (14-bit frame)",
       "lane": 0,
@@ -1572,6 +1637,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "rc6_ir_tx",
+      "flagship": false,
       "category": "Consumer / Home / RC / IR",
       "description": "Philips RC-6 Infrared Remote TX \u2014 Leader Pulse + Bi-Phase Manchester",
       "lane": 1,
@@ -1587,6 +1653,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "rmii_100m_rx_match",
+      "flagship": true,
       "category": "Other",
       "description": "100 Mb/s RMII Ethernet Header Matcher @ 50 MHz (2 bits/clock exact!)",
       "lane": 0,
@@ -1602,6 +1669,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "rs485_tx_de",
+      "flagship": false,
       "category": "Industrial / Fieldbus / Telecom",
       "description": "RS-485 Half-Duplex TX with Automatic DE/RE Turnaround Envelope",
       "lane": 0,
@@ -1617,6 +1685,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "sbus_rx",
+      "flagship": false,
       "category": "Consumer / Home / RC / IR",
       "description": "Futaba SBUS Inverted RC Receiver RX \u2014 Captures 8E2 (inverted polarity) bytes",
       "lane": 0,
@@ -1632,6 +1701,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "sd_spi_cmd",
+      "flagship": false,
       "category": "Storage / AV",
       "description": "SD Card SPI-Mode 48-Bit Command TX + Inline Hardware CRC-7 (poly=0x09)",
       "lane": 0,
@@ -1647,6 +1717,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "sent_tx",
+      "flagship": false,
       "category": "Automotive / Industrial",
       "description": "SAE J2716 SENT Sensor Frame TX \u2014 Calibration(56t) + Status + 6 Nibbles + Inline CRC-4",
       "lane": 2,
@@ -1662,6 +1733,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "servo_pwm_tx",
+      "flagship": false,
       "category": "Motor / IR / Control",
       "description": "RC Servo Precision PWM Generator \u2014 10-cycle Tick Resolution",
       "lane": 4,
@@ -1677,6 +1749,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "sk6812_rgbw_tx",
+      "flagship": false,
       "category": "Display / Sensor / Mem / Auth",
       "description": "SK6812 RGBW 4-Channel Smart LED TX \u2014 32-bit GRBW (T0H=18c, T1H=36c, T=75c)",
       "lane": 2,
@@ -1692,6 +1765,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "smbus_pec",
+      "flagship": false,
       "category": "Automotive / Industrial",
       "description": "SMBus Write-Byte with Inline PEC (CRC-8 poly=0x07, seed=0x00) \u2014 Open-Drain!",
       "lane": 2,
@@ -1707,6 +1781,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "sony_sirc_tx",
+      "flagship": false,
       "category": "Motor / IR / Control",
       "description": "Sony SIRC 12-Bit Infrared Protocol TX \u2014 Pulse-Width Modulation",
       "lane": 2,
@@ -1722,6 +1797,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "spacewire_ds_tx",
+      "flagship": false,
       "category": "Automotive / Avionics / Space",
       "description": "SpaceWire (ECSS-E-ST-50-12C) Data-Strobe (DS) Link TX",
       "lane": 1,
@@ -1737,6 +1813,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "spdif_tx",
+      "flagship": false,
       "category": "Audio / Display / LED",
       "description": "S/PDIF Bi-Phase Mark Code (BMC) Audio Subframe TX \u2014 Preamble + 8b Sample + Even Parity",
       "lane": 1,
@@ -1752,6 +1829,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "spi_flash_read",
+      "flagship": false,
       "category": "Core Serial",
       "description": "JEDEC SPI Flash Read (0x03) \u2014 CS_N + 0x03 + 24-bit Addr + N-byte RX Stream",
       "lane": 4,
@@ -1767,6 +1845,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "spi_master_m0",
+      "flagship": true,
       "category": "Core Serial",
       "description": "SPI Master Mode 0 (CPOL=0, CPHA=0) \u2014 15 MHz SCLK @ 60 MHz (4 cycles/bit exact)",
       "lane": 1,
@@ -1782,6 +1861,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "spi_master_m1",
+      "flagship": true,
       "category": "Core Serial",
       "description": "SPI Master Mode 1 (CPOL=0, CPHA=1) \u2014 15 MHz SCLK @ 60 MHz (4 cycles/bit exact)",
       "lane": 1,
@@ -1797,6 +1877,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "spi_master_m2",
+      "flagship": true,
       "category": "Core Serial",
       "description": "SPI Master Mode 2 (CPOL=1, CPHA=0) \u2014 15 MHz SCLK @ 60 MHz (4 cycles/bit exact)",
       "lane": 1,
@@ -1812,6 +1893,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "spi_master_m3",
+      "flagship": true,
       "category": "Core Serial",
       "description": "SPI Master Mode 3 (CPOL=1, CPHA=1) \u2014 15 MHz SCLK @ 60 MHz (4 cycles/bit exact)",
       "lane": 1,
@@ -1827,6 +1909,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "spi_slave_m0",
+      "flagship": true,
       "category": "Core Serial",
       "description": "SPI Slave Mode 0 (CPOL=0, CPHA=0)",
       "lane": 1,
@@ -1837,6 +1920,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "ssi_encoder_rx",
+      "flagship": false,
       "category": "Industrial / Fieldbus / Telecom",
       "description": "SSI (Synchronous Serial Interface) Gray-Code Encoder Reader \u2014 2 Bytes",
       "lane": 2,
@@ -1852,6 +1936,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "step_dir_tx",
+      "flagship": false,
       "category": "Motor / IR / Control",
       "description": "CNC Step/Dir Deterministic Pulse Train Generator",
       "lane": 2,
@@ -1867,6 +1952,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "swcan_tx",
+      "flagship": false,
       "category": "Automotive / Avionics / Space",
       "description": "Single-Wire CAN (GMLAN SWCAN) TX \u2014 SOF + Data + Inline CRC-15 (OD clamped)",
       "lane": 3,
@@ -1882,6 +1968,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "swd_master",
+      "flagship": true,
       "category": "Debug / HID",
       "description": "ARM Serial Wire Debug (SWD) Master \u2014 7.5 MHz SWCLK @ 60 MHz (8 cyc/bit exact!)",
       "lane": 0,
@@ -1897,6 +1984,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "swi_atsha_tx",
+      "flagship": false,
       "category": "Display / Sensor / Mem / Auth",
       "description": "Microchip ATSHA204A Single-Wire Crypto Auth TX \u2014 Open-Drain Pulse Encoding",
       "lane": 3,
@@ -1912,6 +2000,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "t1_ami_tx",
+      "flagship": false,
       "category": "Industrial / Fieldbus / Telecom",
       "description": "DS1/T1 Alternate Mark Inversion (AMI) Bipolar TX",
       "lane": 3,
@@ -1927,6 +2016,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "tm1637_tx",
+      "flagship": false,
       "category": "Audio / Display / LED",
       "description": "TM1637 2-Wire Open-Drain LED Display TX \u2014 Start + Bytes (LSB-First) + ACK + Stop",
       "lane": 3,
@@ -1942,6 +2032,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "uart_9n1_tx",
+      "flagship": false,
       "category": "Core Serial",
       "description": "9-Bit Multiprocessor UART TX (9N1, RS-485 Address-Mark Wakeup)",
       "lane": 0,
@@ -1957,6 +2048,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "uart_rx_autobaud",
+      "flagship": true,
       "category": "Core Serial",
       "description": "UART 8N1 Auto-Baud RX \u2014 tracks \u00b13% clock drift (58..62 cyc/bit @ 60 MHz)",
       "lane": 0,
@@ -1967,6 +2059,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "uart_tx",
+      "flagship": true,
       "category": "Core Serial",
       "description": "UART 8N1 TX \u2014 1 Mbaud @ 60 MHz (60 cycles/bit exact)",
       "lane": 0,
@@ -1982,6 +2075,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "understudy_primary",
+      "flagship": true,
       "category": "Safety / Bridge / Meta",
       "description": "Chronos Understudy \u2014 Primary Transmitter (Open-Drain UART-style 8N1 + XOR checksum)",
       "lane": 0,
@@ -1997,6 +2091,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "understudy_shadow",
+      "flagship": true,
       "category": "Safety / Bridge / Meta",
       "description": "Chronos Understudy \u2014 Silent Shadow Failover Engine (Open-Drain!)",
       "lane": 1,
@@ -2012,6 +2107,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "usb_fs_12m_tx",
+      "flagship": true,
       "category": "High-Speed / Net",
       "description": "USB 1.1 Full-Speed 12 Mb/s TX @ 48 MHz (4 cycles/bit exact!)",
       "lane": 1,
@@ -2031,6 +2127,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "usb_ls_rx",
+      "flagship": true,
       "category": "High-Speed / Net",
       "description": "USB 1.1 Low-Speed RX \u2014 1.5 Mbps @ 48 MHz (32 cyc/bit, edge-locked \u00b11.5%+ drift!)",
       "lane": 0,
@@ -2041,6 +2138,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "usb_ls_tx",
+      "flagship": true,
       "category": "High-Speed / Net",
       "description": "USB 1.1 Low-Speed TX \u2014 1.5 Mbps @ 48 MHz (32 cycles/bit exact!)",
       "lane": 0,
@@ -2060,6 +2158,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "vga_sync_gen",
+      "flagship": false,
       "category": "Audio / Display / LED",
       "description": "VGA HSYNC/VSYNC Cycle-Exact Timing Generator (scaled 1:10 line timing for fast sim)",
       "lane": 0,
@@ -2075,6 +2174,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "wiegand_tx",
+      "flagship": false,
       "category": "Automotive / Industrial",
       "description": "Wiegand-26 Access Control Dual-Wire TX \u2014 D0/D1 Active-Low Pulses",
       "lane": 1,
@@ -2094,6 +2194,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "wire_capture",
+      "flagship": true,
       "category": "Safety / Bridge / Meta",
       "description": "Universal Wire Edge-Delta Capture Sniffer (powers Unknown-Protocol Auto-Synthesizer)",
       "lane": 0,
@@ -2104,6 +2205,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "ws2801_tx",
+      "flagship": false,
       "category": "Display / Sensor / Mem / Auth",
       "description": "WS2801 2-Wire RGB LED Strip TX \u2014 Clocked 24-bit GRB + Latch Low Pause",
       "lane": 1,
@@ -2119,6 +2221,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "ws2812b_tx",
+      "flagship": true,
       "category": "Audio / Display / LED",
       "description": "WS2812B 800 kHz RGB LED Driver \u2014 60 MHz (75 cycles/bit exact!)",
       "lane": 4,
@@ -2146,6 +2249,7 @@ window.CHRONOS_DATA = {
     },
     {
       "id": "x10_tx",
+      "flagship": false,
       "category": "Consumer / Home / RC / IR",
       "description": "X10 Powerline Home Automation TX \u2014 Complementary Pulse-Burst Encoding",
       "lane": 2,
