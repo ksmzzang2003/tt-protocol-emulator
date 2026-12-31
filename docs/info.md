@@ -24,7 +24,7 @@ This file is used to generate your project datasheet.
 - **Rust SSOT (`isa_spec`, `chronos_asm`, `chronos_golden`, `chronos_fw`, `chronos_synth`, `chronos_dsl`)** with **105 assembled protocol firmwares** (`82` added strictly post-freeze with zero RTL edits; all fitting in `<= 256` words).
 - **Verilator 5.055 C++20↔Rust-FFI:** 1,024,000-cycle lockstep fuzzing (`0` mismatches), 50k X-pessimism test, **28/28 behavioral BFM compliance suites (105 firmwares)**, **64/64 blind capture→infer→synth→hot-swap runs**, **2,500/2,500 planted-fault stress cases**, **exhaustive `426,816`-state LUT16/RLC/CRC Atlas proof**, and **8/8 post-P&R gate-level tests**.
 - **Formal & proof-carrying certificates:** 8/8 SymbiYosys proofs (`aiger rIC3` unbounded + `smtbmc bitwuzla`), 6/6 + 2 EQY RTL-to-SG13CMOS5L-Gate equivalence proofs, **63/63 (`100.0%`) mutation testing**, structural CDC/reset audit PASS, and **220 audited Lean 4.38 theorems** (`0` forbidden axioms) independently re-checked by `pluplu-clang` and `aitp`.
-- **Official Tiny Tapeout Cloud CI (`run 52779932890`):** `gds` ✅, `gl_test` ✅, `precheck` ✅, `test` ✅, `docs` ✅, `Hardware Freeze Check` ✅.
+- **Official Tiny Tapeout Cloud CI (`run 52779932890`):** **4/4 ALL GREEN** — `gds` ✅, `gl_test` ✅, `precheck` ✅, `viewer` ✅ ([Live 3D GDS Viewer](https://ksmzzang2003.github.io/tt-protocol-emulator/)), plus `test` ✅, `docs` ✅, and `Hardware Freeze Check` ✅.
 
 ## How to test
 

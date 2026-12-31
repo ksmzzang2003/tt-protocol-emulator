@@ -1,9 +1,16 @@
 # Chronos-5 (`tt_um_chronos`) — Formally Verified Protocol Emulator ASIC
 
+[![gds](https://github.com/ksmzzang2003/tt-protocol-emulator/actions/workflows/gds.yaml/badge.svg?branch=cmos5l)](https://github.com/ksmzzang2003/tt-protocol-emulator/actions/workflows/gds.yaml)
+[![test](https://github.com/ksmzzang2003/tt-protocol-emulator/actions/workflows/test.yaml/badge.svg?branch=cmos5l)](https://github.com/ksmzzang2003/tt-protocol-emulator/actions/workflows/test.yaml)
+[![docs](https://github.com/ksmzzang2003/tt-protocol-emulator/actions/workflows/docs.yaml/badge.svg?branch=cmos5l)](https://github.com/ksmzzang2003/tt-protocol-emulator/actions/workflows/docs.yaml)
+[![Hardware Freeze Check](https://github.com/ksmzzang2003/tt-protocol-emulator/actions/workflows/hw_freeze.yaml/badge.svg?branch=cmos5l)](https://github.com/ksmzzang2003/tt-protocol-emulator/actions/workflows/hw_freeze.yaml)
+
+**Live Interactive 3D GDS Viewer:** https://ksmzzang2003.github.io/tt-protocol-emulator/
+
 **Tiny Tapeout × Jane Street Protocol Emulator ASIC Competition**  
 **Target Process:** IHP 130 nm CMOS5L (`ihp-sg13cmos5l`, 5-metal stack; signal routing `Metal2..Metal4`)  
 **Allocation:** `8×4` Tiny Tapeout tiles (`1,724.16 × 710.64 µm`, `1.225 mm²` die)  
-**Status:** **Signed off, Cloud CI Verified & Hardware-Frozen** (`phase7-grandslam-v1`) — 17/17 silicon SHA-256 frozen · Official TT Cloud CI `gds` ✅ / `gl_test` ✅ / `precheck` ✅ · **105 Firmwares (`82` post-freeze, `0` RTL edits)** · **`220` Dual-Kernel Lean 4 Theorems** · **`426,816`-state Atlas Proof** · **`2,500/2,500` Fault Stress** · **`63/63` Mutants** · **8/8 Post-P&R GL Sim** · **Silicon-Verified C99 & MicroPython SDKs**
+**Status:** **Signed off, 4/4 Cloud CI ALL GREEN & Hardware-Frozen** (`phase7-grandslam-v1`) — 17/17 silicon SHA-256 frozen · Official TT Cloud CI `gds` ✅ / `gl_test` ✅ / `precheck` ✅ / `viewer` ✅ · **105 Firmwares (`82` post-freeze, `0` RTL edits)** · **`220` Dual-Kernel Lean 4 Theorems** · **`426,816`-state Atlas Proof** · **`2,500/2,500` Fault Stress** · **`63/63` Mutants** · **8/8 Post-P&R GL Sim** · **Silicon-Verified C99 & MicroPython SDKs**
 
 ![Chronos-5 8x4 GDSII Layout](docs/chronos5_gds_layout.png)
 
@@ -23,7 +30,7 @@
 | **Netgen LVS** | **PASS (0 errors)** | `31,516 == 31,516` devices, `31,300 == 31,300` nets, circuits match uniquely |
 | **Post-P&R Gate-Level Simulation** | **8/8 PASS (`0.739 s`)** | Native ARM64 Verilator 5.055 on `tt_submission/tt_um_chronos.v` (`109,728` cycles, `148.41 kcycles/s`) incl. **Live Hot-Swap (0c jitter)**, **Trap Hi-Z**, & **5-Lane Real-Protocol Zoo** |
 | **Formal Proofs & Verification** | **100% GREEN** | Lean 4.38 (**`220` audited thms**, `pluplu-clang` **`392.5 ms`** + `aitp` **`732.4 ms`**, 0 forbidden axioms), `8/8` SBY (`rIC3`/`bitwuzla`), `6/6 + 2` EQY, **`28/28` BFM suites (`105` firmwares)**, **`426,816`-state Line/CRC Atlas**, **`2,500/2,500` fault stress**, **`63/63` mutants (`100.0%`)**, CDC audit **PASS**, live `drand` round `#6773764` **PASS** |
-| **Toolchain, SDKs & Cloud CI** | **ALL GREEN** | **`chronos_synth`** (`64/64` blind seeds), **`chronos_dsl`** (`6/6` `.cdsl`), [**Cycle-Accurate Browser Playground**](docs/playground/index.html), [**Silicon-Verified C99 & MicroPython SDKs**](host/), Official TT Cloud CI (`gds` ✅ `gl_test` ✅ `precheck` ✅ `test` ✅ `docs` ✅ `hw-freeze` ✅), [`WRITEUP.md`](WRITEUP.md), [`AI_USAGE.md`](AI_USAGE.md) |
+| **Toolchain, SDKs & Cloud CI** | **ALL GREEN** | **`chronos_synth`** (`64/64` blind seeds), **`chronos_dsl`** (`6/6` `.cdsl`), [**Cycle-Accurate Browser Playground**](docs/playground/index.html) (browser-verified), [**Silicon-Verified C99 & MicroPython SDKs**](host/), Official TT Cloud CI **4/4** (`gds` ✅ `gl_test` ✅ `precheck` ✅ `viewer` ✅ + `test` ✅ `docs` ✅ `hw-freeze` ✅), [Live 3D GDS Viewer](https://ksmzzang2003.github.io/tt-protocol-emulator/), [`WRITEUP.md`](WRITEUP.md), [`AI_USAGE.md`](AI_USAGE.md) |
 
 Raw machine-readable signoff reports live in [`docs/results/`](docs/results/).
 

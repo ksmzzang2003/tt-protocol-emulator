@@ -209,7 +209,7 @@ def main():
                 "test": "PASS",
                 "docs": "PASS",
                 "hw_freeze": "PASS",
-                "viewer": "404 (enable GitHub Pages when repo is public)"
+                "viewer": "PASS (https://ksmzzang2003.github.io/tt-protocol-emulator/)"
             },
             "drand_challenge": {
                 "round": drand_rep["drand_round"],

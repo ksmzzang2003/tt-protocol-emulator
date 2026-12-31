@@ -28,7 +28,7 @@ window.CHRONOS_DATA = {
   "benchmarks": {
     "synth_64": {
       "seeds_tested": 64,
-      "bench_wall_s": 0.452,
+      "bench_wall_s": 0.447,
       "families": {
         "nrz_uart": {
           "ok": 16,
@@ -54,15 +54,15 @@ window.CHRONOS_DATA = {
       "total_background_edges_monitored": 294861,
       "seed0_dual_kernel_lean": {
         "verified": true,
-        "lean_compile_ms": 137.85,
-        "leanexport_ms": 6358.92,
-        "pluplu_clang_ms": 211.18,
-        "aitp_ms": 454.83,
-        "total_ms": 7162.77
+        "lean_compile_ms": 159.46,
+        "leanexport_ms": 7107.37,
+        "pluplu_clang_ms": 243.43,
+        "aitp_ms": 557.75,
+        "total_ms": 8068.01
       }
     },
     "mutation": {
-      "wall_s": 17.47,
+      "wall_s": 23.39,
       "total_mutants": 63,
       "total_killed": 63,
       "kill_rate_pct": 100.0,
@@ -85,7 +85,7 @@ window.CHRONOS_DATA = {
       },
       "lean4_bad_cert_mutant": {
         "killed": true,
-        "ms": 150.5
+        "ms": 168.5
       }
     },
     "atlas_proof": {
@@ -93,7 +93,7 @@ window.CHRONOS_DATA = {
         "lut_states": 262144,
         "rlc_states": 131072,
         "mismatches": 0,
-        "ms": 8.41
+        "ms": 9.12
       },
       "crc32_atlas": {
         "canonical_stds": 13,
@@ -101,7 +101,7 @@ window.CHRONOS_DATA = {
         "widths_covered": 32,
         "total_bit_steps": 33600,
         "mismatches": 0,
-        "ms": 0.88
+        "ms": 0.96
       },
       "total_checks": 426816,
       "total_mismatches": 0,
@@ -111,7 +111,7 @@ window.CHRONOS_DATA = {
       "total_cases": 2500,
       "total_passed": 2500,
       "pass_rate_pct": 100.0,
-      "wall_s": 0.877,
+      "wall_s": 0.848,
       "categories": {
         "od_contention_stuck_low": {
           "passed": 400,
@@ -152,7 +152,7 @@ window.CHRONOS_DATA = {
       "test": "PASS",
       "docs": "PASS",
       "hw_freeze": "PASS",
-      "viewer": "404 (enable GitHub Pages when repo is public)"
+      "viewer": "PASS (https://ksmzzang2003.github.io/tt-protocol-emulator/)"
     },
     "drand_challenge": {
       "round": 6773764,
