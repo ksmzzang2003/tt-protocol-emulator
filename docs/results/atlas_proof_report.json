@@ -1,9 +1,9 @@
 {
   "line_unit_atlas": {
-    "lut_states": 262144,
+    "lut_states": 524288,
     "rlc_states": 131072,
     "mismatches": 0,
-    "ms": 8.36
+    "ms": 18.06
   },
   "crc32_atlas": {
     "canonical_stds": 16,
@@ -12,9 +12,9 @@
     "reflect_modes": 2,
     "total_bit_steps": 33792,
     "mismatches": 0,
-    "ms": 0.86
+    "ms": 2.11
   },
-  "total_checks": 427008,
+  "total_checks": 689152,
   "total_mismatches": 0,
   "all_passed": true
 }

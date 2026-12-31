@@ -4,4 +4,8 @@ import Chronos.Timing
 import Chronos.Architecture
 import Chronos.DatapathProofs
 import Chronos.BranchingProtocol
+import Chronos.CellForge
+import Chronos.NCOProof
+import Chronos.Machine
+import Chronos.SuperOpt
 import Chronos.FirmwareCerts

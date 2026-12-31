@@ -42,6 +42,10 @@ CATEGORIES = {
     "dali": "Automotive / Industrial",
     "dshot": "Motor / IR / Control",
     "servo": "Motor / IR / Control",
+    "mlt3": "Mealy4 / Meta-Lane",
+    "ami_t1": "Mealy4 / Meta-Lane",
+    "deglitch": "Mealy4 / Meta-Lane",
+    "meta_self": "Mealy4 / Meta-Lane",
     "quad_enc": "Motor / IR / Control",
     "step_dir": "Motor / IR / Control",
     "nec_ir": "Motor / IR / Control",
@@ -145,6 +149,7 @@ FLAGSHIP_IDS = {
     "understudy_primary", "understudy_shadow",
     "interposer_rx", "interposer_tx",
     "wire_capture", "fault_injector",
+    "mlt3_100basetx_tx", "ami_t1_4state_tx", "deglitch_rx", "meta_self_synth",
 }
 
 def main():
@@ -195,13 +200,15 @@ def main():
             }
             for k, v in skew_rep["corners"].items()
         }
+    cellforge_rep = load_json_opt("cellforge_benchmark.json")
+    superopt_rep = load_json_opt("superopt_report.json")
     audit_path = ROOT / "formal/lean/Chronos/Audit.lean"
-    lean_thms = sum(1 for ln in audit_path.read_text().splitlines() if ln.startswith("#print axioms ")) if audit_path.is_file() else 359
+    lean_thms = sum(1 for ln in audit_path.read_text().splitlines() if ln.startswith("#print axioms ")) if audit_path.is_file() else 436
     ext_wire_rep = load_json_opt("external_wire_verify.json")
     postpnr_eq_txt = (RES_DIR / "postpnr_equiv_report.txt").read_text() if (RES_DIR / "postpnr_equiv_report.txt").is_file() else ""
     postpnr_unproven = 0 if ("0 unproven" in postpnr_eq_txt or "0 are unproven" in postpnr_eq_txt) else -1
     # Count SBY suites/tasks dynamically from scripts/run_sby_parallel.sh
-    sby_suites, sby_tasks = 17, 45
+    sby_suites, sby_tasks = 18, 48
     sby_sh = ROOT / "scripts/run_sby_parallel.sh"
     if sby_sh.is_file():
         m_mods = re.search(r"MODULES\s*=\s*\[(.*?)\]", sby_sh.read_text(), re.S)
@@ -282,9 +289,9 @@ def main():
 
     payload = {
         "chip": {
-            "name": "Chronos-5.2",
+            "name": "Chronos-6",
             "top_module": "tt_um_chronos",
-            "config": "5L_256x32_F16_2FF_REFL",
+            "config": "5L_256x32_F16_2FF_REFL_M4_META",
             "process": "ihp-sg13cmos5l (130nm 5-metal)",
             "tiles": "8x4 (1,724.16 x 710.64 um)",
             "area_mm2": 1.225,
@@ -293,18 +300,18 @@ def main():
             "dffs": dffs,
             "core_util_pct": core_util,
             "fmax_mhz": {
-                "slow": round(float(metrics_rep.get("timing__clock__fmax__corner:nom_slow_1p08V_125C", parse_fmax("nom_slow_1p08V_125C", 59.76))), 2),
-                "typ": round(float(metrics_rep.get("timing__clock__fmax__corner:nom_typ_1p20V_25C", parse_fmax("nom_typ_1p20V_25C", 96.94))), 2),
-                "fast": round(float(metrics_rep.get("timing__clock__fmax__corner:nom_fast_1p32V_m40C", parse_fmax("nom_fast_1p32V_m40C", 150.98))), 2),
+                "slow": round(float(metrics_rep.get("timing__clock__fmax__corner:nom_slow_1p08V_125C", parse_fmax("nom_slow_1p08V_125C", 58.47))), 2),
+                "typ": round(float(metrics_rep.get("timing__clock__fmax__corner:nom_typ_1p20V_25C", parse_fmax("nom_typ_1p20V_25C", 94.40))), 2),
+                "fast": round(float(metrics_rep.get("timing__clock__fmax__corner:nom_fast_1p32V_m40C", parse_fmax("nom_fast_1p32V_m40C", 146.67))), 2),
             },
             "power_mw_typ": power_mw,
             "wirelength_m": wl_m,
             "vias": vias,
             "drc": drc_cnt,
             "antenna": ant_cnt,
-            "lvs_devices": int(metrics_rep.get("lvs__device_count", 36326)),
-            "lvs_nets": int(metrics_rep.get("lvs__net_count", 36206)),
-            "gl_tests": "8/8 PASS (109,728 cycles in 0.851s)",
+            "lvs_devices": int(metrics_rep.get("lvs__device_count", 36513)),
+            "lvs_nets": int(metrics_rep.get("lvs__net_count", 36307)),
+            "gl_tests": "9/9 PASS (132,144 cycles in 0.946s)",
             "sta_report_excerpt": sta_txt.strip()[:400],
         },
         "benchmarks": {
@@ -313,7 +320,9 @@ def main():
             "sby_tasks": sby_tasks,
             "flagship_count": sum(1 for f in firmwares if f["flagship"]),
             "archive_count": sum(1 for f in firmwares if not f["flagship"]),
-            "compliance_suites": "29/29 (35 Flagship + 73 Archive = 108 FWs, 0 edge-only)",
+            "compliance_suites": "30/30 (39 Flagship + 73 Archive = 112 FWs, 0 edge-only)",
+            "cellforge": cellforge_rep,
+            "superopt": superopt_rep,
             "postpnr_equiv_unproven": postpnr_unproven if postpnr_eq_txt else None,
             "external_wire_tcpdump": bool(ext_wire_rep and ext_wire_rep.get("tcpdump_ok")),
             "interop": interop_summary,

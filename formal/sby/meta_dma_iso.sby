@@ -1,0 +1,28 @@
+[tasks]
+bmc
+prove
+cover
+
+[options]
+bmc: mode bmc
+bmc: depth 20
+prove: mode prove
+prove: depth 12
+cover: mode cover
+cover: depth 20
+
+[engines]
+bmc: smtbmc bitwuzla
+prove: aiger rIC3
+cover: smtbmc bitwuzla
+
+[script]
+read -formal -sv -I. chronos_host_spi.sv meta_dma_iso_wrap.sv
+prep -top meta_dma_iso_wrap
+async2sync
+setundef -zero
+
+[files]
+../../src/chronos_isa_defs.svh
+../../src/chronos_host_spi.sv
+wrappers/meta_dma_iso_wrap.sv

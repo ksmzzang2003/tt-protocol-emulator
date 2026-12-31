@@ -8,6 +8,8 @@ members = [
     "crates/chronos_synth",
     "crates/chronos_dsl",
     "crates/chronos_wasm",
+    "crates/chronos_cellforge",
+    "crates/chronos_superopt",
     "sim",
 ]
 

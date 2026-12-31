@@ -10,6 +10,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "chronos_cellforge"
+version = "0.1.0"
+
+[[package]]
 name = "chronos_dsl"
 version = "0.1.0"
 dependencies = [
@@ -42,6 +46,14 @@ dependencies = [
  "chronos_fw",
  "chronos_golden",
  "chronos_synth",
+ "isa_spec",
+]
+
+[[package]]
+name = "chronos_superopt"
+version = "0.1.0"
+dependencies = [
+ "chronos_fw",
  "isa_spec",
 ]
 

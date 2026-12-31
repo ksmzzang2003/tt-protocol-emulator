@@ -281,6 +281,74 @@ fn main() {
     assert_eq!(l4_byte, 0x42, "lane4 FIFO add1 mismatch: got 0x{l4_byte:02x}");
     println!("OK [chip test 3] 5-lane concurrent execution + xbar + FIFO DMA + OD safety verified!");
 
+    // Test 5: Zero-Host Autonomous On-Chip Meta-Lane Self-Synthesis & Live Hot-Swap!
+    // Lane 0 runs `meta_self_synth` (measures ui_in[3], dynamically writes 3-word program
+    // to Lane 1 SRAM via XBAR dst=5/6/7, atomically restarts Lane 1 with CS_N=1 forever!).
+    // Peer Lanes 2 & 3 run periodic oscillators — verify 0-cycle jitter throughout!
+    let mut bfm5 = HostSpiBfm::new(4);
+    let p_meta = assemble(include_str!("../../../firmware/meta_self_synth.asm")).unwrap();
+    // Lane 2 osc: pin_set 1 [4] (5c high), pin_set 0 [4] (5c) + jmp 0 (1c) = 6c low
+    let p_osc2 = assemble("pin_set 1 [4]\npin_set 0 [4]\njmp 0\n").unwrap();
+    // Lane 3 osc: pin_set 1 [6] (7c high), pin_set 0 [6] (7c) + jmp 0 (1c) = 8c low
+    let p_osc3 = assemble("pin_set 1 [6]\npin_set 0 [6]\njmp 0\n").unwrap();
+    bfm5.write_sram(0, 0, &p_meta.words);
+    bfm5.write_sram(2, 0, &p_osc2.words);
+    bfm5.write_sram(3, 0, &p_osc3.words);
+    // Start Lanes 0, 2, 3 (Lane 1 stays completely blank & halted!)
+    bfm5.write_csr(CSR_LANE_RUN_MASK, 0x0D);
+
+    let measure_runs = |trace: &[u8]| -> Vec<(u8, usize)> {
+        let mut r: Vec<(u8, usize)> = Vec::new();
+        for &b in trace {
+            if let Some(last) = r.last_mut() {
+                if last.0 == b { last.1 += 1; continue; }
+            }
+            r.push((b, 1));
+        }
+        r
+    };
+
+    // Keep Host SPI CS_N = 1 (ui_in[0] = 1, SCK=0, MOSI=0) for ENTIRE test!
+    let mut l1_a = Vec::new();
+    let mut l2_tr = Vec::new();
+    let mut l3_tr = Vec::new();
+    for c in 0..320usize {
+        let ext_bit = if (c % 12) < 6 { 1u8 } else { 0u8 };
+        let o = bfm5.tick(0x01 | (ext_bit << 3));
+        l1_a.push((o.uo_out >> 3) & 1);
+        l2_tr.push((o.uo_out >> 4) & 1);
+        l3_tr.push((o.uo_out >> 5) & 1);
+    }
+    let runs1_a = measure_runs(&l1_a);
+    let has_6_6 = runs1_a.windows(4).any(|w| w[0].0 == 1 && w[0].1 == 6 && w[1].0 == 0 && w[1].1 == 6 && w[2].0 == 1 && w[2].1 == 6 && w[3].0 == 0 && w[3].1 == 6);
+    assert!(has_6_6, "Meta-Lane Phase A (T=12c) did not emit exact 6c/6c on Lane 1: {runs1_a:?}");
+
+    // Phase B: Switch external stimulus to T=20c (10c high, 10c low) with ZERO SPI activity!
+    let mut l1_b = Vec::new();
+    for c in 0..400usize {
+        let ext_bit = if (c % 20) < 10 { 1u8 } else { 0u8 };
+        let o = bfm5.tick(0x01 | (ext_bit << 3));
+        l1_b.push((o.uo_out >> 3) & 1);
+        l2_tr.push((o.uo_out >> 4) & 1);
+        l3_tr.push((o.uo_out >> 5) & 1);
+    }
+    let runs1_b = measure_runs(&l1_b);
+    let has_10_10 = runs1_b.windows(4).any(|w| w[0].0 == 1 && w[0].1 == 10 && w[1].0 == 0 && w[1].1 == 10 && w[2].0 == 1 && w[2].1 == 10 && w[3].0 == 0 && w[3].1 == 10);
+    assert!(has_10_10, "Meta-Lane Phase B (T=20c) did not hot-swap Lane 1 to exact 10c/10c: {runs1_b:?}");
+
+    // Assert 0-cycle jitter on BOTH peer Lanes 2 (5c H / 6c L) & 3 (7c H / 8c L) across entire run!
+    let r2 = measure_runs(&l2_tr);
+    let r3 = measure_runs(&l3_tr);
+    for &(v, w) in r2.iter().skip(2).take(r2.len().saturating_sub(3)) {
+        let exp = if v == 1 { 5 } else { 6 };
+        assert_eq!(w, exp, "Peer Lane 2 jitter during Meta-Lane hot-swap! got {w}c exp {exp}c (val={v})");
+    }
+    for &(v, w) in r3.iter().skip(2).take(r3.len().saturating_sub(3)) {
+        let exp = if v == 1 { 7 } else { 8 };
+        assert_eq!(w, exp, "Peer Lane 3 jitter during Meta-Lane hot-swap! got {w}c exp {exp}c (val={v})");
+    }
+    println!("OK [chip test 5] Zero-Host Autonomous Meta-Lane Self-Synthesis (T=12c->20c, CS_N=1, Lane 2/3 jitter=0c)!");
+
     // Test 4: Full-chip 5-lane Verilator throughput benchmark
     const BENCH_CYC: u64 = 500_000;
     let t0 = Instant::now();

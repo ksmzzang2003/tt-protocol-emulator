@@ -1,6 +1,6 @@
 # Chronos-5 2,500-Case Planted-Fault Stress Report
 
-Executed **2,500 seeded fault-injection and protocol-perturbation scenarios** directly on frozen native ARM64 Verilated `chronos_lane` / 5-lane `tt_um_chronos` silicon in **`0.824 s`** (`3036 cases/s`).
+Executed **2,500 seeded fault-injection and protocol-perturbation scenarios** directly on frozen native ARM64 Verilated `chronos_lane` / 5-lane `tt_um_chronos` silicon in **`0.832 s`** (`3006 cases/s`).
 
 | Fault Category | Passed | Total | Pass Rate |
 | :--- | :---: | :---: | :---: |

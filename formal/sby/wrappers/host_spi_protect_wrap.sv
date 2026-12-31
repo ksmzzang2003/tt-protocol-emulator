@@ -59,7 +59,10 @@ module host_spi_protect_wrap (
         .tx_we(tx_we),
         .tx_din(tx_din),
         .rx_re(rx_re),
-        .rx_dout_flat(rx_dout_flat)
+        .rx_dout_flat(rx_dout_flat),
+        .meta_valid(1'b0),
+        .meta_port(2'd0),
+        .meta_data(16'd0)
     );
 
     reg f_past_valid = 1'b0;

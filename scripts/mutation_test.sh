@@ -47,7 +47,7 @@ CLASS_A = [
     ("A09", "xbar_drop_evt0_set",             "chronos_xbar",       "chronos_xbar.sv",       "(evt_latched & ~clr_or) | set_or", "(evt_latched & ~clr_or)"),
     ("A10", "xbar_wrong_rst_valid",           "chronos_xbar",       "chronos_xbar.sv",       "in_valid    <= {N_LANES{1'b0}};", "in_valid    <= {N_LANES{1'b1}};"),
     ("A11", "crc32_drop_width_mask",          "chronos_crc32",      "chronos_crc32.sv",      "{lfsr_in[30:0], 1'b0} & width_mask", "{lfsr_in[30:0], 1'b0}"),
-    ("A12", "crc32_flip_fb_branch",           "chronos_crc32",      "chronos_crc32.sv",      "fb_m ? (shifted_m ^ poly_m) : shifted_m", "fb_m ? shifted_m : (shifted_m ^ poly_m)"),
+    ("A12", "crc32_flip_fb_branch",           "chronos_crc32",      "chronos_crc32.sv",      "shifted ^ ({32{fb}} & poly_m)", "shifted ^ ({32{~fb}} & poly_m)"),
     ("A13", "line_unit_rlc_wrap_at_7",        "chronos_line_unit",  "chronos_line_unit.sv",  "(rlc_cnt == 3'd7) ? 3'd7 : (rlc_cnt + 3'd1)", "(rlc_cnt + 3'd1)"),
     ("A14", "line_unit_clear_sticky_hit",     "chronos_line_unit",  "chronos_line_unit.sv",  "(rlc_hit || (match && (inc_cnt >= rlc_thresh)))", "(match && (inc_cnt >= rlc_thresh))"),
     ("A15", "lane_trap_keep_pin_oe",          "chronos_lane",       "chronos_lane.sv",       "if (trapped) begin\n            // Fail-safe: trapped lane strictly releases ALL pins to hi-Z!\n            next_out_c = 8'd0;\n            next_oe_c  = 8'd0;", "if (trapped) begin\n            next_out_c = 8'hFF;\n            next_oe_c  = 8'hFF;"),
@@ -137,7 +137,7 @@ int main(int argc, char** argv) {
     Verilated::commandArgs(argc, argv);
     Vchronos_line_unit d;
     // NRZI LUT 0x0009: prev=0, in=0 -> toggle to 1
-    d.lut16 = 0x0009; d.prev_state = 0; d.in_bit = 0; d.rlc_en = 1; d.rlc_target = 1; d.rlc_thresh = 3; d.rlc_cnt = 2; d.rlc_hit = 0; d.eval();
+    d.lut16 = 0x0009; d.state_hi = 0; d.prev_state = 0; d.in_bit = 0; d.rlc_en = 1; d.rlc_target = 1; d.rlc_thresh = 3; d.rlc_cnt = 2; d.rlc_hit = 0; d.eval();
     if (d.out_bit != 1 || d.next_prev != 1 || d.next_rlc_cnt != 0 || d.next_rlc_hit != 0) return 1;
     // Match -> inc to 3 -> rlc_hit!
     d.in_bit = 1; d.eval();
@@ -333,14 +333,14 @@ TBS = {
 
 CLASS_B = [
     # CRC32 (5)
-    ("B01", "crc32_skip_poly_xor",       "chronos_crc32",      "chronos_crc32.sv",      "fb_m ? (shifted_m ^ poly_m) : shifted_m", "shifted_m"),
-    ("B02", "crc32_invert_msb_fb",       "chronos_crc32",      "chronos_crc32.sv",      "msb_tap ^ in_bit", "msb_tap & in_bit"),
+    ("B01", "crc32_skip_poly_xor",       "chronos_crc32",      "chronos_crc32.sv",      "shifted ^ ({32{fb}} & poly_m)", "shifted"),
+    ("B02", "crc32_invert_msb_fb",       "chronos_crc32",      "chronos_crc32.sv",      "(reflect ? lfsr_in[0] : lfsr_in[width_m1]) ^ in_bit", "(reflect ? lfsr_in[0] : lfsr_in[width_m1]) & in_bit"),
     ("B03", "crc32_drop_shift",          "chronos_crc32",      "chronos_crc32.sv",      "{lfsr_in[30:0], 1'b0}", "lfsr_in"),
     ("B04", "crc32_offby1_mask",         "chronos_crc32",      "chronos_crc32.sv",      "b[4:0] <= width_m1", "b[4:0] < width_m1"),
-    ("B05", "crc32_ignore_in_bit",       "chronos_crc32",      "chronos_crc32.sv",      "msb_tap ^ in_bit", "msb_tap"),
+    ("B05", "crc32_ignore_in_bit",       "chronos_crc32",      "chronos_crc32.sv",      "(reflect ? lfsr_in[0] : lfsr_in[width_m1]) ^ in_bit", "(reflect ? lfsr_in[0] : lfsr_in[width_m1])"),
     # Line Unit (5)
-    ("B06", "line_invert_out_bit",       "chronos_line_unit",  "chronos_line_unit.sv",  "lut16[lut_idx]", "~lut16[lut_idx]"),
-    ("B07", "line_swap_lut_idx",         "chronos_line_unit",  "chronos_line_unit.sv",  "{2'b00, prev_state, in_bit}", "{2'b00, in_bit, prev_state}"),
+    ("B06", "line_invert_out_bit",       "chronos_line_unit",  "chronos_line_unit.sv",  "lut16[{1'b0, lut_idx}]", "~lut16[{1'b0, lut_idx}]"),
+    ("B07", "line_swap_lut_idx",         "chronos_line_unit",  "chronos_line_unit.sv",  "{mealy4_en ? state_hi : 1'b0, prev_state, in_bit}", "{mealy4_en ? state_hi : 1'b0, in_bit, prev_state}"),
     ("B08", "line_rlc_no_reset_miss",    "chronos_line_unit",  "chronos_line_unit.sv",  "match ? inc_cnt : 3'd0", "match ? inc_cnt : rlc_cnt"),
     ("B09", "line_rlc_gt_vs_ge_thresh",  "chronos_line_unit",  "chronos_line_unit.sv",  "inc_cnt >= rlc_thresh", "inc_cnt > rlc_thresh"),
     ("B10", "line_rlc_ignore_en",        "chronos_line_unit",  "chronos_line_unit.sv",  "!rlc_en ? rlc_cnt :", "1'b0 ? rlc_cnt :"),
@@ -715,7 +715,7 @@ SRAM_256  = root / "test" / "sram_model" / "RM_IHPSG13_1P_256x32_c2_bm_bist.v"
 CLASS_D = [
     ("D01", "lane_drop_crc_reflect_latch",    "chronos_lane",       "chronos_lane.sv",       "crc_reflect_q  <= imm9[5];",                                        "crc_reflect_q  <= 1'b0;"),
     ("D02", "lane_break_crc_refl_shift",      "chronos_lane",       "chronos_crc32.sv",      "{1'b0, lfsr_m[31:1]}",                                              "{lfsr_m[30:0], 1'b0}"),
-    ("D03", "lane_force_crc_msb_mode",        "chronos_lane",       "chronos_crc32.sv",      "reflect ? out_r : out_m",                                           "out_m"),
+    ("D03", "lane_force_crc_msb_mode",        "chronos_lane",       "chronos_crc32.sv",      "reflect ? {1'b0, lfsr_m[31:1]} : ({lfsr_in[30:0], 1'b0} & width_mask)", "({lfsr_in[30:0], 1'b0} & width_mask)"),
     ("D04", "lane_shrink_fifo_depth_to_8",    "chronos_lane",       "chronos_lane.sv",       "parameter int FIFO_DEPTH = 16,",                                    "parameter int FIFO_DEPTH = 8,"),
     ("D05", "pin_drop_ui_2ff_stage",          "chronos_pin_matrix", "chronos_pin_matrix.sv", "ui_sync_q   <= ui_sync1_q;",                                        "ui_sync_q   <= ui_in;"),
     ("D06", "pin_drop_uio_2ff_stage",         "chronos_pin_matrix", "chronos_pin_matrix.sv", "uio_sync_q  <= uio_sync1_q;",                                       "uio_sync_q  <= uio_in;"),

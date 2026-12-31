@@ -838,4 +838,63 @@ theorem i2c_auto_ack_exact : execCycles i2c_auto_ack = 2 := by decide
 theorem i2c_auto_ack_zeroDrift : ZeroDriftBitLoop i2c_auto_ack 2 :=
   zeroDrift_of_exact_body i2c_auto_ack_exact
 
+def mlt3_step : Program :=
+  [ { op := .opShiftOut, delay := 0 }
+  , { op := .opMov, delay := 0 }
+  , { op := .opAluI, delay := 0 }
+  , { op := .opBrCond, delay := 0 }
+  ]
+theorem mlt3_step_exact : execCycles mlt3_step = 4 := by decide
+theorem mlt3_step_zeroDrift : ZeroDriftBitLoop mlt3_step 4 :=
+  zeroDrift_of_exact_body mlt3_step_exact
+
+def mlt3_hi : Program :=
+  [ { op := .opPinOp, delay := 2 }
+  , { op := .opJmp, delay := 0 }
+  ]
+theorem mlt3_hi_exact : execCycles mlt3_hi = 4 := by decide
+theorem mlt3_hi_zeroDrift : ZeroDriftBitLoop mlt3_hi 4 :=
+  zeroDrift_of_exact_body mlt3_hi_exact
+
+def mlt3_lo : Program :=
+  [ { op := .opPinOp, delay := 2 }
+  , { op := .opNopWait, delay := 0 }
+  ]
+theorem mlt3_lo_exact : execCycles mlt3_lo = 4 := by decide
+theorem mlt3_lo_zeroDrift : ZeroDriftBitLoop mlt3_lo 4 :=
+  zeroDrift_of_exact_body mlt3_lo_exact
+
+def ami_4state_step : Program :=
+  [ { op := .opShiftOut, delay := 0 }
+  , { op := .opMov, delay := 0 }
+  , { op := .opAluI, delay := 0 }
+  , { op := .opBrCond, delay := 0 }
+  ]
+theorem ami_4state_step_exact : execCycles ami_4state_step = 4 := by decide
+theorem ami_4state_step_zeroDrift : ZeroDriftBitLoop ami_4state_step 4 :=
+  zeroDrift_of_exact_body ami_4state_step_exact
+
+def ami_4state_hi : Program :=
+  [ { op := .opPinOp, delay := 2 }
+  , { op := .opJmp, delay := 0 }
+  ]
+theorem ami_4state_hi_exact : execCycles ami_4state_hi = 4 := by decide
+theorem ami_4state_hi_zeroDrift : ZeroDriftBitLoop ami_4state_hi 4 :=
+  zeroDrift_of_exact_body ami_4state_hi_exact
+
+def ami_4state_lo : Program :=
+  [ { op := .opPinOp, delay := 2 }
+  , { op := .opNopWait, delay := 0 }
+  ]
+theorem ami_4state_lo_exact : execCycles ami_4state_lo = 4 := by decide
+theorem ami_4state_lo_zeroDrift : ZeroDriftBitLoop ami_4state_lo 4 :=
+  zeroDrift_of_exact_body ami_4state_lo_exact
+
+def deglitch_smp : Program :=
+  [ { op := .opShiftIn, delay := 1 }
+  ]
+theorem deglitch_smp_exact : execCycles deglitch_smp = 2 := by decide
+theorem deglitch_smp_zeroDrift : ZeroDriftBitLoop deglitch_smp 2 :=
+  zeroDrift_of_exact_body deglitch_smp_exact
+
 end Chronos.FirmwareCerts

@@ -708,8 +708,143 @@ int main(int argc, char** argv) {
     std::printf("OK [GL test 8] 5-lane real-protocol zoo (UART='C', SPI=0xA5, WS2812B=8/8 exact, I2C OD=0/%d edges, DShot600=8/8 exact 38/75c)!\n",
                 i2c_edges);
 
+    // =====================================================================
+    // GL Test 9: Zero-Host Autonomous On-Chip Meta-Lane Self-Synthesis &
+    //            Live Hot-Swap (T=12c -> T=20c, CS_N=1, Lane 2/3 jitter=0c)
+    // =====================================================================
+    constexpr uint8_t OP_ALU_R   = 0x5;
+    constexpr uint8_t OP_BR_COND = 0xC;
+    constexpr uint8_t REG_R3     = 3;
+    constexpr uint8_t REG_DELTA  = 6;
+
+    h.reset(8);
+    h.write_csr(CSR_LANE_RUN_MASK, 0x00);
+    h.write_csr(CSR_LANE_RESET_MASK, 0x1F);
+    h.write_csr(CSR_LANE_RESET_MASK, 0x00);
+
+    // Exact machine-word image of `firmware/meta_self_synth.asm` on Lane 0
+    std::vector<uint32_t> meta_fw = {
+        /* 0  */ enc(OP_ALU_I,    0, REG_R3,  0,         false, 0, 0, 9),      // movl r3, 9
+        /* 1  */ enc(OP_ALU_I,    0, REG_R0,  0,         false, 0, 0, 0),      // movl r0, 0
+        /* 2  */ enc(OP_MOV,      0, REG_OSR, REG_R0,    false, 0, 0, 0),      // mov osr, r0
+        /* 3  */ enc(OP_NOP_WAIT, 4, 0,       0,         false, 0, 0, 2),      // loop: wait_edge 2, 0
+        /* 4  */ enc(OP_NOP_WAIT, 4, 0,       0,         false, 0, 0, 10),     // wait_edge 2, 1
+        /* 5  */ enc(OP_MOV,      0, REG_R0,  REG_DELTA, false, 0, 0, 0),      // mov r0, DELTA
+        /* 6  */ enc(OP_ALU_I,    7, REG_R0,  0,         false, 0, 0, 3),      // cmpi r0, 3
+        /* 7  */ enc(OP_BR_COND,  2, 0,       0,         false, 0, 0, 3),      // bc loop
+        /* 8  */ enc(OP_MOV,      0, REG_R1,  REG_OSR,   false, 0, 0, 0),      // mov r1, osr
+        /* 9  */ enc(OP_ALU_R,    7, REG_R0,  REG_R1,    false, 0, 0, 0),      // cmp r0, r1
+        /* 10 */ enc(OP_BR_COND,  0, 0,       0,         false, 0, 0, 3),      // bz loop
+        /* 11 */ enc(OP_MOV,      0, REG_OSR, REG_R0,    false, 0, 0, 0),      // mov osr, r0
+        /* 12 */ enc(OP_MOV,      0, REG_R1,  REG_R0,    false, 0, 0, 0),      // mov r1, r0
+        /* 13 */ enc(OP_ALU_I,    3, REG_R1,  0,         false, 0, 0, 1),      // subi r1, 1
+        /* 14 */ enc(OP_MOV,      0, REG_R2,  REG_R1,    false, 0, 0, 0),      // mov r2, r1
+        /* 15 */ enc(OP_ALU_I,    3, REG_R2,  0,         false, 0, 0, 1),      // subi r2, 1
+        /* 16 */ enc(OP_ALU_R,    5, REG_R1,  REG_R3,    false, 0, 0, 0),      // shl r1, r3
+        /* 17 */ enc(OP_ALU_I,    5, REG_R1,  0,         false, 0, 0, 1),      // ori r1, 1
+        /* 18 */ enc(OP_ALU_R,    5, REG_R2,  REG_R3,    false, 0, 0, 0),      // shl r2, r3
+        /* 19 */ enc(OP_ALU_I,    0, REG_R0,  0,         false, 0, 0, 0x40),   // movl r0, 0x40
+        /* 20 */ enc(OP_ALU_I,    1, REG_R0,  0,         false, 0, 0, 0x10),   // movh r0, 0x10
+        /* 21 */ enc(OP_FIFO_OP,  4, 0,       REG_R0,    false, 0, 0, 5),      // xbar_send 5, r0 (halt L1)
+        /* 22 */ enc(OP_ALU_I,    0, REG_R0,  0,         false, 0, 0, 0x02),   // movl r0, 0x02
+        /* 23 */ enc(OP_ALU_I,    1, REG_R0,  0,         false, 0, 0, 0x20),   // movh r0, 0x20
+        /* 24 */ enc(OP_FIFO_OP,  4, 0,       REG_R0,    false, 0, 0, 5),      // xbar_send 5, r0 (rst=1)
+        /* 25 */ enc(OP_ALU_I,    0, REG_R0,  0,         false, 0, 0, 0x00),   // movl r0, 0x00
+        /* 26 */ enc(OP_ALU_I,    1, REG_R0,  0,         false, 0, 0, 0x20),   // movh r0, 0x20
+        /* 27 */ enc(OP_FIFO_OP,  4, 0,       REG_R0,    false, 0, 0, 5),      // xbar_send 5, r0 (rst=0)
+        /* 28 */ enc(OP_ALU_I,    0, REG_R0,  0,         false, 0, 0, 0x00),   // movl r0, 0x00
+        /* 29 */ enc(OP_ALU_I,    1, REG_R0,  0,         false, 0, 0, 0x01),   // movh r0, 0x01
+        /* 30 */ enc(OP_FIFO_OP,  4, 0,       REG_R0,    false, 0, 0, 5),      // xbar_send 5, r0 (L1, addr 0)
+        /* 31 */ enc(OP_FIFO_OP,  4, 0,       REG_R1,    false, 0, 0, 6),      // xbar_send 6, r1 (w0 lo)
+        /* 32 */ enc(OP_ALU_I,    0, REG_R0,  0,         false, 0, 0, 0x00),   // movl r0, 0x00
+        /* 33 */ enc(OP_ALU_I,    1, REG_R0,  0,         false, 0, 0, 0x10),   // movh r0, 0x10
+        /* 34 */ enc(OP_FIFO_OP,  4, 0,       REG_R0,    false, 0, 0, 7),      // xbar_send 7, r0 (commit w0)
+        /* 35 */ enc(OP_FIFO_OP,  4, 0,       REG_R2,    false, 0, 0, 6),      // xbar_send 6, r2 (w1 lo)
+        /* 36 */ enc(OP_FIFO_OP,  4, 0,       REG_R0,    false, 0, 0, 7),      // xbar_send 7, r0 (commit w1)
+        /* 37 */ enc(OP_ALU_I,    0, REG_R0,  0,         false, 0, 0, 0x00),   // movl r0, 0x00
+        /* 38 */ enc(OP_FIFO_OP,  4, 0,       REG_R0,    false, 0, 0, 6),      // xbar_send 6, r0 (w2 lo)
+        /* 39 */ enc(OP_ALU_I,    1, REG_R0,  0,         false, 0, 0, 0xB0),   // movh r0, 0xB0
+        /* 40 */ enc(OP_FIFO_OP,  4, 0,       REG_R0,    false, 0, 0, 7),      // xbar_send 7, r0 (commit w2)
+        /* 41 */ enc(OP_ALU_I,    0, REG_R0,  0,         false, 0, 0, 0x02),   // movl r0, 0x02
+        /* 42 */ enc(OP_ALU_I,    1, REG_R0,  0,         false, 0, 0, 0x10),   // movh r0, 0x10
+        /* 43 */ enc(OP_FIFO_OP,  4, 0,       REG_R0,    false, 0, 0, 5),      // xbar_send 5, r0 (start L1)
+        /* 44 */ enc(OP_JMP,      0, 0,       0,         false, 0, 0, 3),      // jmp loop
+    };
+    std::vector<uint32_t> m_osc2 = {
+        enc(OP_PIN_OP, 0, 0, 0, false, 0, 4, 1), // 5c H
+        enc(OP_PIN_OP, 0, 0, 0, false, 0, 4, 0), // 5c + 1c jmp = 6c L
+        enc(OP_JMP,    0, 0, 0, false, 0, 0, 0),
+    };
+    std::vector<uint32_t> m_osc3 = {
+        enc(OP_PIN_OP, 0, 0, 0, false, 0, 6, 1), // 7c H
+        enc(OP_PIN_OP, 0, 0, 0, false, 0, 6, 0), // 7c + 1c jmp = 8c L
+        enc(OP_JMP,    0, 0, 0, false, 0, 0, 0),
+    };
+    h.write_sram(0, 0, meta_fw);
+    h.write_sram(2, 0, m_osc2);
+    h.write_sram(3, 0, m_osc3);
+    // Start Lanes 0, 2, 3 ONLY (Lane 1 stays blank & halted!)
+    h.write_csr(CSR_LANE_RUN_MASK, 0x0D);
+
+    auto make_runs = [](const std::vector<uint8_t>& tr) {
+        std::vector<std::pair<uint8_t, int>> out;
+        for (uint8_t b : tr) {
+            if (!out.empty() && out.back().first == b) out.back().second++;
+            else out.push_back({b, 1});
+        }
+        return out;
+    };
+
+    // Host SPI CS_N = 1 (ui_in[0]=1, SCK=0, MOSI=0) for ENTIRE test!
+    std::vector<uint8_t> ml1_a, ml1_b, ml2_tr, ml3_tr;
+    for (int c = 0; c < 320; ++c) {
+        uint8_t ext = ((c % 12) < 6) ? 1U : 0U;
+        ChipOut o = h.tick(static_cast<uint8_t>(0x01U | (ext << 3)));
+        ml1_a.push_back((o.uo_out >> 3) & 1U);
+        ml2_tr.push_back((o.uo_out >> 4) & 1U);
+        ml3_tr.push_back((o.uo_out >> 5) & 1U);
+    }
+    auto mr1a = make_runs(ml1_a);
+    bool got_6_6 = false;
+    for (size_t i = 0; i + 3 < mr1a.size(); ++i) {
+        if (mr1a[i].first == 1 && mr1a[i].second == 6 &&
+            mr1a[i+1].first == 0 && mr1a[i+1].second == 6 &&
+            mr1a[i+2].first == 1 && mr1a[i+2].second == 6 &&
+            mr1a[i+3].first == 0 && mr1a[i+3].second == 6) got_6_6 = true;
+    }
+    CHECK(got_6_6, "GL Test 9 Phase A: Lane 1 did not autonomously synthesize exact 6c/6c (T=12c)");
+
+    for (int c = 0; c < 400; ++c) {
+        uint8_t ext = ((c % 20) < 10) ? 1U : 0U;
+        ChipOut o = h.tick(static_cast<uint8_t>(0x01U | (ext << 3)));
+        ml1_b.push_back((o.uo_out >> 3) & 1U);
+        ml2_tr.push_back((o.uo_out >> 4) & 1U);
+        ml3_tr.push_back((o.uo_out >> 5) & 1U);
+    }
+    auto mr1b = make_runs(ml1_b);
+    bool got_10_10 = false;
+    for (size_t i = 0; i + 3 < mr1b.size(); ++i) {
+        if (mr1b[i].first == 1 && mr1b[i].second == 10 &&
+            mr1b[i+1].first == 0 && mr1b[i+1].second == 10 &&
+            mr1b[i+2].first == 1 && mr1b[i+2].second == 10 &&
+            mr1b[i+3].first == 0 && mr1b[i+3].second == 10) got_10_10 = true;
+    }
+    CHECK(got_10_10, "GL Test 9 Phase B: Lane 1 did not autonomously hot-swap to exact 10c/10c (T=20c)");
+
+    auto mr2 = make_runs(ml2_tr);
+    auto mr3 = make_runs(ml3_tr);
+    for (size_t i = 2; i + 1 < mr2.size(); ++i) {
+        int exp = mr2[i].first ? 5 : 6;
+        CHECK(mr2[i].second == exp, "GL Test 9 Peer Lane 2 jitter: got %dc exp %dc", mr2[i].second, exp);
+    }
+    for (size_t i = 2; i + 1 < mr3.size(); ++i) {
+        int exp = mr3[i].first ? 7 : 8;
+        CHECK(mr3[i].second == exp, "GL Test 9 Peer Lane 3 jitter: got %dc exp %dc", mr3[i].second, exp);
+    }
+    std::printf("OK [GL test 9] Zero-Host Autonomous Meta-Lane Self-Synthesis (T=12c->20c, CS_N=1, Lane 2/3 jitter=0c)!\n");
+
     auto dt = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
-    std::printf("\n=== ALL 8 POST-P&R GATE-LEVEL TESTS PASSED (%llu cycles in %.3fs = %.2f kcycles/s) ===\n",
+    std::printf("\n=== ALL 9 POST-P&R GATE-LEVEL TESTS PASSED (%llu cycles in %.3fs = %.2f kcycles/s) ===\n",
                 static_cast<unsigned long long>(h.total_cycles),
                 dt,
                 (static_cast<double>(h.total_cycles) / dt) / 1e3);

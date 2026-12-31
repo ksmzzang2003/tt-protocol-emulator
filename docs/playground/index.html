@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chronos-5.2 Interactive Silicon Playground (Real Rust WASM)</title>
+<title>Chronos-6 Interactive Silicon Playground (Real Rust WASM)</title>
 <style>
   :root {
     --bg: #0b0f17;
@@ -103,22 +103,22 @@
 <body>
 <header>
   <div>
-    <h1><span>Chronos-5.2</span> Interactive Silicon Playground</h1>
-    <div style="font-size:12px;color:var(--muted)">Tiny Tapeout × Jane Street Protocol Emulator ASIC · <code>tt_um_chronos</code> · <code>ihp-sg13cmos5l</code> 8×4 tiles · Real Rust WASM</div>
+    <h1><span>Chronos-6</span> Interactive Silicon Playground</h1>
+    <div style="font-size:12px;color:var(--muted)">Tiny Tapeout × Jane Street Protocol Emulator ASIC · <code>tt_um_chronos</code> · <code>ihp-sg13cmos5l</code> 8×4 tiles · Real Rust WASM (4-State Mealy + Meta-Lane)</div>
   </div>
   <div class="badges">
     <span class="badge ok">HW-Frozen 17/17 SHA-256</span>
     <span class="badge ok">0 DRC / 0 Ant / 0 LVS</span>
-    <span class="badge ok">59.76–150.98 MHz</span>
-    <span class="badge ok" id="hdr-fw-count">35 Flagships (+73 Archive)</span>
-    <span class="badge ok" id="hdr-lean-count">359 Lean Thms</span>
-    <span class="badge ok" id="hdr-sby-count">45 SBY Tasks</span>
+    <span class="badge ok">58.47–146.67 MHz</span>
+    <span class="badge ok" id="hdr-fw-count">39 Flagships (+73 Archive)</span>
+    <span class="badge ok" id="hdr-lean-count">436 Lean Thms</span>
+    <span class="badge ok" id="hdr-sby-count">48 SBY Tasks</span>
     <a class="badge ok" href="../" style="text-decoration:none;border-color:rgba(56,189,248,0.6);color:#38bdf8;font-weight:600">3D GDS Viewer ↗</a>
   </div>
 </header>
 
 <nav>
-  <button class="active" data-tab="studio">1. Protocol Studio (35 Flagships)</button>
+  <button class="active" data-tab="studio">1. Protocol Studio (39 Flagships)</button>
   <button data-tab="hotswap">2. Live Hot-Swap Lab</button>
   <button data-tab="synth">3. Capture → Synth → Certify</button>
   <button data-tab="die">4. 8×4 Die Explorer</button>
@@ -130,10 +130,10 @@
     <div class="grid2">
       <div class="card">
         <div class="row" style="justify-content:space-between;margin-bottom:6px">
-          <h2 style="margin:0">Firmware Portfolio (<span id="fw-shown">35</span>)</h2>
+          <h2 style="margin:0">Firmware Portfolio (<span id="fw-shown">39</span>)</h2>
           <div class="row" style="gap:4px">
-            <button class="btn" id="btn-tier-flagship" style="padding:4px 8px;font-size:11px">Flagships (35)</button>
-            <button class="btn alt" id="btn-tier-all" style="padding:4px 8px;font-size:11px">All Archive (108)</button>
+            <button class="btn" id="btn-tier-flagship" style="padding:4px 8px;font-size:11px">Flagships (39)</button>
+            <button class="btn alt" id="btn-tier-all" style="padding:4px 8px;font-size:11px">All Archive (112)</button>
           </div>
         </div>
         <input id="fw-search" placeholder="Search protocol (uart, can, dshot, lin, smbus…)" />
@@ -211,7 +211,7 @@
   <!-- TAB 4: 8x4 DIE EXPLORER -->
   <section id="tab-die" class="tab">
     <div class="card">
-      <h2>Chronos-5.2 8×4 Physical Die Explorer (<code>ihp-sg13cmos5l</code>, 1,724.16 × 710.64 µm)</h2>
+      <h2>Chronos-6 8×4 Physical Die Explorer (<code>ihp-sg13cmos5l</code>, 1,724.16 × 710.64 µm)</h2>
       <div class="stats-grid" id="die-stats"></div>
       <div class="die-wrap">
         <img src="../chronos5_gds_layout.png" alt="Chronos-5 8x4 GDS Layout" />
@@ -285,7 +285,7 @@ if (btnFlag && btnAll) {
   btnAll.onclick = () => { showOnlyFlagship = false; btnAll.classList.remove('alt'); btnFlag.classList.add('alt'); renderList(document.getElementById('fw-search').value); };
 }
 
-// Real Rust WebAssembly Chronos-5.1 engine (`chronos_asm` + `chronos_golden::Lane`)
+// Real Rust WebAssembly Chronos-6 engine (`chronos_asm` + `chronos_golden::Lane` w/ 4-state LUT16)
 function parseNumJS(tok) {
   if (!tok) return 0;
   const s = tok.replace(/_/g, '');

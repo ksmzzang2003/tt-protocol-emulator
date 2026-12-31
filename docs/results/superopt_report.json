@@ -1,0 +1,35 @@
+{
+"pass1_delay_sideset_fusion": {
+"verified_cases": 5,
+"sram_reduction_per_fusion_pct": 50.0,
+"lean_theorems": 10
+},
+"pass2_const_materialization": {
+"naive_total_words": 19,
+"opt_total_words": 15,
+"saved_words": 4,
+"savings_pct": 21.05,
+"constants": [
+    {"name": "zero", "value": "0x0000", "naive_words": 1, "opt_words": 1, "saved_words": 0, "sequence": "MOVL R0, 0x000"},
+    {"name": "byte_mask", "value": "0x00FF", "naive_words": 1, "opt_words": 1, "saved_words": 0, "sequence": "MOVL R0, 0x0FF"},
+    {"name": "imm9_max", "value": "0x01FF", "naive_words": 1, "opt_words": 1, "saved_words": 0, "sequence": "MOVL R0, 0x1FF"},
+    {"name": "mlt3_lut16", "value": "0x7866", "naive_words": 2, "opt_words": 2, "saved_words": 0, "sequence": "MOVL R0, 0x066; MOVH R0, 0x078"},
+    {"name": "ami_lut16", "value": "0x3CAA", "naive_words": 2, "opt_words": 2, "saved_words": 0, "sequence": "MOVL R0, 0x0AA; MOVH R0, 0x03C"},
+    {"name": "maj3_lut16", "value": "0xAAE8", "naive_words": 2, "opt_words": 2, "saved_words": 0, "sequence": "MOVL R0, 0x0E8; MOVH R0, 0x0AA"},
+    {"name": "modbus_poly", "value": "0xA001", "naive_words": 2, "opt_words": 2, "saved_words": 0, "sequence": "MOVL R0, 0x001; MOVH R0, 0x0A0"},
+    {"name": "msb_mask", "value": "0x8000", "naive_words": 2, "opt_words": 1, "saved_words": 1, "sequence": "MOVH R0, 0x080"},
+    {"name": "hi_byte_mask", "value": "0xFF00", "naive_words": 2, "opt_words": 1, "saved_words": 1, "sequence": "SUBI R0, 0x100"},
+    {"name": "neg_511_wrap", "value": "0xFE01", "naive_words": 2, "opt_words": 1, "saved_words": 1, "sequence": "SUBI R0, 0x1FF"},
+    {"name": "all_ones", "value": "0xFFFF", "naive_words": 2, "opt_words": 1, "saved_words": 1, "sequence": "SUBI R0, 0x001"}
+    ]
+},
+"pass3_portfolio_scan": {
+"firmwares_scanned": 112,
+"total_sram_words": 3019,
+"fusible_pin_nop_pairs": 0,
+"hits": [
+
+    ]
+},
+"total_lean_theorems": 21
+}

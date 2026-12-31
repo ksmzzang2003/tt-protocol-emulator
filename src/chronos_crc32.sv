@@ -2,7 +2,8 @@
 `default_nettype none
 
 // Universal 1..32-bit programmable GF(2) LFSR / CRC single-bit step.
-// Supports MSB-first (reflect=0: USB CRC5/16, Ethernet CRC32, CAN CRC15, SD CRC7)
+// Factored single-XOR architecture (Chronos-6): shares one 32-bit XOR/AND path
+// across MSB-first (reflect=0: USB CRC5/16, Ethernet CRC32, CAN CRC15, SD CRC7)
 // and LSB-first reflected (reflect=1: Modbus RTU 0xA001, Maxim 1-Wire 0x8C, IEEE 0xEDB88320).
 module chronos_crc32 (
     input  wire [31:0] lfsr_in,
@@ -20,21 +21,14 @@ module chronos_crc32 (
             width_mask[b] = (b[4:0] <= width_m1);
         end
     end
-    wire [31:0] poly_m    = poly & width_mask;
 
-    // MSB-first (left-shift) path
-    wire        msb_tap   = lfsr_in[width_m1];
-    wire        fb_m      = msb_tap ^ in_bit;
-    wire [31:0] shifted_m = {lfsr_in[30:0], 1'b0} & width_mask;
-    wire [31:0] out_m     = fb_m ? (shifted_m ^ poly_m) : shifted_m;
+    wire [31:0] poly_m  = poly & width_mask;
+    wire [31:0] lfsr_m  = lfsr_in & width_mask;
+    wire        fb      = (reflect ? lfsr_in[0] : lfsr_in[width_m1]) ^ in_bit;
+    wire [31:0] shifted = reflect ? {1'b0, lfsr_m[31:1]} : ({lfsr_in[30:0], 1'b0} & width_mask);
 
-    // LSB-first reflected (right-shift) path — native Modbus 0xA001 / Maxim 0x8C / IEEE 0xEDB88320!
-    wire [31:0] lfsr_m    = lfsr_in & width_mask;
-    wire        fb_r      = lfsr_in[0] ^ in_bit;
-    wire [31:0] shifted_r = {1'b0, lfsr_m[31:1]};
-    wire [31:0] out_r     = fb_r ? (shifted_r ^ poly_m) : shifted_r;
-
-    assign lfsr_out = reflect ? out_r : out_m;
+    // Single shared 32-bit polynomial XOR plane (cuts duplicate MSB+refl trees)
+    assign lfsr_out = shifted ^ ({32{fb}} & poly_m);
 
 `ifdef FORMAL
     always @(*) begin

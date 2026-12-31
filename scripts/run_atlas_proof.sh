@@ -20,24 +20,30 @@ int main(int argc, char** argv) {
     auto t0 = std::chrono::steady_clock::now();
     Vchronos_line_unit dut;
 
-    // 1. Exhaustive 262,144-state LUT16 proof: all 65,536 LUT16s x prev(0..1) x in_bit(0..1)
+    // 1. Exhaustive 524,288-state 4-state Mealy LUT16 proof:
+    //    all 65,536 LUT16s x state_hi(0..1) x prev(0..1) x in_bit(0..1)
     uint64_t lut_checks = 0;
     dut.rlc_en = 0; dut.rlc_target = 0; dut.rlc_thresh = 0; dut.rlc_cnt = 0; dut.rlc_hit = 0;
     for (uint32_t lut = 0; lut < 65536; ++lut) {
         dut.lut16 = static_cast<uint16_t>(lut);
-        for (uint8_t prev = 0; prev < 2; ++prev) {
-            for (uint8_t inb = 0; inb < 2; ++inb) {
-                dut.prev_state = prev;
-                dut.in_bit = inb;
-                dut.eval();
-                uint8_t idx = static_cast<uint8_t>((prev << 1) | inb);
-                uint8_t exp = static_cast<uint8_t>((lut >> idx) & 1U);
-                if (dut.out_bit != exp || dut.next_prev != exp) {
-                    std::fprintf(stderr, "FAIL LUT16=0x%04x prev=%u in=%u got=%u/%u exp=%u\n",
-                                 lut, prev, inb, dut.out_bit, dut.next_prev, exp);
-                    return 1;
+        uint8_t mealy4 = (lut & 0xFFF0U) != 0;
+        for (uint8_t shi = 0; shi < 2; ++shi) {
+            for (uint8_t prev = 0; prev < 2; ++prev) {
+                for (uint8_t inb = 0; inb < 2; ++inb) {
+                    dut.state_hi = shi;
+                    dut.prev_state = prev;
+                    dut.in_bit = inb;
+                    dut.eval();
+                    uint8_t idx = static_cast<uint8_t>(((mealy4 ? shi : 0) << 2) | (prev << 1) | inb);
+                    uint8_t exp_out = static_cast<uint8_t>((lut >> idx) & 1U);
+                    uint8_t exp_s1 = mealy4 ? static_cast<uint8_t>((lut >> (8 + idx)) & 1U) : 0;
+                    if (dut.out_bit != exp_out || dut.next_prev != exp_out || dut.next_state_hi != exp_s1) {
+                        std::fprintf(stderr, "FAIL LUT16=0x%04x s1=%u prev=%u in=%u got=%u/%u/%u exp=%u/%u\n",
+                                     lut, shi, prev, inb, dut.out_bit, dut.next_prev, dut.next_state_hi, exp_out, exp_s1);
+                        return 1;
+                    }
+                    lut_checks++;
                 }
-                lut_checks++;
             }
         }
     }

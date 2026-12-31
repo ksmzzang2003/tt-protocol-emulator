@@ -51,7 +51,12 @@ module chronos_host_spi #(
     output reg  [N_LANES-1:0]  tx_we,
     output reg  [7:0]          tx_din,
     output reg  [N_LANES-1:0]  rx_re,
-    input  wire [N_LANES*8-1:0] rx_dout_flat
+    input  wire [N_LANES*8-1:0] rx_dout_flat,
+
+    // Autonomous on-chip Meta-Lane DMA interface (XBAR dst = 5, 6, 7; Host SPI always has priority)
+    input  wire                meta_valid,
+    input  wire [1:0]          meta_port,
+    input  wire [15:0]         meta_data
 );
     `include "chronos_isa_defs.svh"
 
@@ -143,7 +148,13 @@ module chronos_host_spi #(
         endcase
     end
 
-    wire sel_lane_running = |(run_mask & (5'b00001 << sel_lane));
+    wire sel_lane_running  = |(run_mask & (5'b00001 << sel_lane));
+
+    // Meta-Lane autonomous DMA registers (27 FFs total)
+    reg [2:0]        meta_lane_q;
+    reg [ADDR_W-1:0] meta_addr_q;
+    reg [15:0]       meta_lo_q;
+    wire meta_lane_running = |(run_mask & (5'b00001 << meta_lane_q));
 
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
@@ -174,6 +185,9 @@ module chronos_host_spi #(
             tx_we         <= {N_LANES{1'b0}};
             tx_din        <= 8'd0;
             rx_re         <= {N_LANES{1'b0}};
+            meta_lane_q   <= 3'd0;
+            meta_addr_q   <= {ADDR_W{1'b0}};
+            meta_lo_q     <= 16'd0;
         end else begin
             global_cyc  <= global_cyc + 16'd1;
             cs_sync_q   <= {cs_sync_q[0], spi_cs_n};
@@ -186,8 +200,9 @@ module chronos_host_spi #(
             tx_we   <= {N_LANES{1'b0}};
             rx_re   <= {N_LANES{1'b0}};
 
-            // Auto-increment SRAM address AFTER the 1-cycle sram_we strobe commits!
-            if (|sram_we) begin
+            // Auto-increment Host SPI SRAM address only when Host SPI is active
+            // (Meta-Lane advances meta_addr_q independently on commit).
+            if (cs_active && (|sram_we)) begin
                 sram_addr <= sram_addr + 8'd1;
             end
 
@@ -205,6 +220,45 @@ module chronos_host_spi #(
                 wbyte_q     <= 2'd0;
                 tx_reload_q <= 1'b0;
                 spi_miso    <= 1'b0;
+
+                // Autonomous Meta-Lane DMA when Host SPI CS_N is deasserted (strict Host priority)
+                if (meta_valid) begin
+                    case (meta_port)
+                        2'd0: begin // dst=5: META_CTRL
+                            case (meta_data[15:12])
+                                4'h0: begin // Set target lane & start SRAM addr
+                                    meta_lane_q <= meta_data[10:8];
+                                    meta_addr_q <= meta_data[7:0];
+                                end
+                                4'h1: begin // Atomic run_mask update: clear[9:5], set[4:0]
+                                    run_mask <= (run_mask & ~meta_data[9:5]) | meta_data[4:0];
+                                end
+                                4'h2: begin // Atomic lane_rst_mask update
+                                    lane_rst_mask <= meta_data[4:0];
+                                end
+                                4'h3: begin // Push byte meta_data[7:0] into target lane meta_data[10:8] TX FIFO
+                                    if (meta_data[10:8] < N_LANES[2:0]) begin
+                                        tx_din <= meta_data[7:0];
+                                        tx_we  <= (5'b00001 << meta_data[10:8]);
+                                    end
+                                end
+                                default: begin end
+                            endcase
+                        end
+                        2'd1: begin // dst=6: META_LO (latch lower 16 bits)
+                            meta_lo_q <= meta_data;
+                        end
+                        2'd2: begin // dst=7: META_HI_COMMIT (write 32-bit word to HALTED target lane SRAM)
+                            if (meta_lane_q < N_LANES[2:0] && !meta_lane_running) begin
+                                sram_addr   <= meta_addr_q;
+                                sram_din    <= {meta_data, meta_lo_q};
+                                sram_we     <= (5'b00001 << meta_lane_q);
+                                meta_addr_q <= meta_addr_q + 8'd1;
+                            end
+                        end
+                        default: begin end
+                    endcase
+                end
             end else begin
                 if (sck_fall) begin
                     if (tx_reload_q) begin
@@ -350,10 +404,11 @@ module chronos_host_spi #(
                 assert (run_mask == {N_LANES{1'b0}});
                 assert (pin_reclaim == 1'b0);
             end else begin
-                // Unbounded safety #1: NEVER write SRAM while target lane is running!
+                // Unbounded safety #1: NEVER write SRAM while target lane is running (Host SPI OR Meta-Lane)!
                 assert ((sram_we & $past(run_mask)) == {N_LANES{1'b0}});
-                // Unbounded safety #2: NEVER write SRAM when synchronized CS_N is deasserted!
-                if (!$past(cs_active)) assert (sram_we == {N_LANES{1'b0}});
+                // Unbounded safety #2: NEVER write SRAM unless CS_N active OR Meta-Lane commit port active!
+                if (!$past(cs_active) && !($past(meta_valid) && $past(meta_port) == 2'd2))
+                    assert (sram_we == {N_LANES{1'b0}});
             end
             cover (rst_n && cs_active && sck_rise);
             cover (rst_n && state_q == ST_ARG0);

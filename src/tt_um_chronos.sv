@@ -53,6 +53,9 @@ module tt_um_chronos (
     wire [N_LANES-1:0]   xbar_in_ack;
     wire [N_LANES-1:0]   xbar_in_valid;
     wire [N_LANES*16-1:0] xbar_in_data_flat;
+    wire                 meta_valid;
+    wire [1:0]           meta_port;
+    wire [15:0]          meta_data;
 
     // Pin matrix wires
     wire [N_LANES*8-1:0] lane_pin_in_flat;
@@ -86,7 +89,10 @@ module tt_um_chronos (
         .tx_we(tx_we),
         .tx_din(tx_din),
         .rx_re(rx_re),
-        .rx_dout_flat(rx_dout_flat)
+        .rx_dout_flat(rx_dout_flat),
+        .meta_valid(meta_valid),
+        .meta_port(meta_port),
+        .meta_data(meta_data)
     );
 
     chronos_xbar #(.N_LANES(N_LANES)) u_xbar (
@@ -100,7 +106,10 @@ module tt_um_chronos (
         .out_data_flat(xbar_out_data_flat),
         .in_ack(xbar_in_ack),
         .in_valid(xbar_in_valid),
-        .in_data_flat(xbar_in_data_flat)
+        .in_data_flat(xbar_in_data_flat),
+        .meta_valid(meta_valid),
+        .meta_port(meta_port),
+        .meta_data(meta_data)
     );
 
     chronos_pin_matrix #(.N_LANES(N_LANES)) u_pin_matrix (

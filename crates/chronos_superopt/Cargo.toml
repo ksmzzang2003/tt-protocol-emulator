@@ -1,0 +1,8 @@
+[package]
+name = "chronos_superopt"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+isa_spec = { path = "../isa_spec" }
+chronos_fw = { path = "../chronos_fw" }

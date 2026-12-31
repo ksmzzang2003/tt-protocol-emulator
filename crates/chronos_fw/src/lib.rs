@@ -574,6 +574,11 @@ pub const ALL_FIRMWARES: &[FirmwareEntry] = &[
     FirmwareEntry { id: "rmii_100m_rx_match", tier: "Post-Freeze (100M)", clock_label: "50 MHz", rate_label: "100 Mb/s RMII RX", features: "2b/clk dibit ingest, 4B header matcher -> HIT pin", source: include_str!("../../../firmware/rmii_100m_rx_match.asm") },
     FirmwareEntry { id: "usb_fs_12m_tx", tier: "Post-Freeze (USB-FS)", clock_label: "48 MHz", rate_label: "12 Mb/s USB-FS TX", features: "4c/bit exact NRZI LUT16 + RLC6 + CRC16 + 8c SE0", source: include_str!("../../../firmware/usb_fs_12m_tx.asm") },
     FirmwareEntry { id: "i2c_auto_target", tier: "Post-Freeze (Auto)", clock_label: "60 MHz", rate_label: "Autonomous I2C", features: "Host-disconnected OD target (CSR_PIN_RECLAIM=1)", source: include_str!("../../../firmware/i2c_auto_target.asm") },
+    // Chronos-6 Showcase Flagships (+4 firmwares -> 112 total, 39 Tier 1 flagships)
+    FirmwareEntry { id: "mlt3_100basetx_tx", tier: "Tier 1 (Mealy4)", clock_label: "60 MHz", rate_label: "100BASE-TX MLT-3", features: "4-state Mealy LUT16=0x7866, exact 8c/bit, 2-bit phase", source: include_str!("../../../firmware/mlt3_100basetx_tx.asm") },
+    FirmwareEntry { id: "ami_t1_4state_tx", tier: "Tier 1 (Mealy4)", clock_label: "60 MHz", rate_label: "T1 Bipolar AMI", features: "4-state Mealy LUT16=0x3CAA, alternating mark polarity", source: include_str!("../../../firmware/ami_t1_4state_tx.asm") },
+    FirmwareEntry { id: "deglitch_rx", tier: "Tier 1 (Mealy4)", clock_label: "60 MHz", rate_label: "Maj3 Deglitch RX", features: "4-state Mealy LUT16=0xAAE8, 1c HW glitch rejection", source: include_str!("../../../firmware/deglitch_rx.asm") },
+    FirmwareEntry { id: "meta_self_synth", tier: "Tier 1 (Meta)", clock_label: "60 MHz", rate_label: "Zero-Host Synth", features: "Autonomous XBAR dst=5/6/7 SRAM DMA & live hot-swap", source: include_str!("../../../firmware/meta_self_synth.asm") },
 ];
 
 pub fn find_firmware(id: &str) -> &'static FirmwareEntry {
@@ -607,9 +612,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn all_108_firmwares_assemble_fit_256_and_pass_static_timing() {
+    fn all_112_firmwares_assemble_fit_256_and_pass_static_timing() {
         let all = assemble_all();
-        assert_eq!(all.len(), 108);
+        assert_eq!(all.len(), 112);
         for (fw, prog) in all {
             assert!(
                 !prog.words.is_empty() && prog.words.len() <= 256,

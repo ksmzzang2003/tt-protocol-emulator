@@ -22,7 +22,12 @@ module chronos_xbar #(
     // Stream mailbox outputs to lanes
     input  wire [N_LANES-1:0]    in_ack,
     output reg  [N_LANES-1:0]    in_valid,
-    output wire [N_LANES*16-1:0] in_data_flat
+    output wire [N_LANES*16-1:0] in_data_flat,
+
+    // Virtual Meta-Lane destinations (dst = 5, 6, 7 -> autonomous SRAM DMA & hot-swap)
+    output wire                  meta_valid,
+    output wire [1:0]            meta_port,
+    output wire [15:0]           meta_data
 );
     reg [15:0] data_q [0:N_LANES-1];
     reg [7:0]  set_or;
@@ -68,6 +73,32 @@ module chronos_xbar #(
             assign win_data[g] = sel_data;
         end
     endgenerate
+
+    // Combinational virtual Meta-Lane arbiter (dst = 5 -> port 0, 6 -> port 1, 7 -> port 2)
+    // Highest-index lane wins on simultaneous write (same priority rule as lanes 0..4).
+    wire [N_LANES-1:0] meta_hit;
+    genvar ms;
+    generate
+        for (ms = 0; ms < N_LANES; ms = ms + 1) begin : g_meta_src
+            assign meta_hit[ms] = out_valid[ms] && (out_dst_flat[ms*3 +: 3] >= 3'd5);
+        end
+    endgenerate
+
+    assign meta_valid = |meta_hit;
+    reg [2:0]  meta_sub_c;
+    reg [15:0] meta_data_c;
+    always @(*) begin
+        casez (meta_hit)
+            5'b1????: begin meta_sub_c = out_dst_flat[4*3 +: 3] - 3'd5; meta_data_c = out_data_flat[4*16 +: 16]; end
+            5'b01???: begin meta_sub_c = out_dst_flat[3*3 +: 3] - 3'd5; meta_data_c = out_data_flat[3*16 +: 16]; end
+            5'b001??: begin meta_sub_c = out_dst_flat[2*3 +: 3] - 3'd5; meta_data_c = out_data_flat[2*16 +: 16]; end
+            5'b0001?: begin meta_sub_c = out_dst_flat[1*3 +: 3] - 3'd5; meta_data_c = out_data_flat[1*16 +: 16]; end
+            5'b00001: begin meta_sub_c = out_dst_flat[0*3 +: 3] - 3'd5; meta_data_c = out_data_flat[0*16 +: 16]; end
+            default:  begin meta_sub_c = 3'd0;                          meta_data_c = 16'd0; end
+        endcase
+    end
+    assign meta_port = meta_sub_c[1:0];
+    assign meta_data = meta_data_c;
 
     integer d;
     always @(posedge clk or negedge rst_n) begin

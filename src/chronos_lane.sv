@@ -85,6 +85,7 @@ module chronos_lane #(
     reg [5:0]        isr_cnt_q;
     reg [15:0]       lut16_q;
     reg              line_prev_q;
+    reg              line_s1_q;
     reg              rlc_en_q;
     reg              rlc_target_q;
     reg [2:0]        rlc_thresh_q;
@@ -324,11 +325,13 @@ module chronos_lane #(
                        (op == OP_SHIFT_IN) ? sel_pin_in : shf_out_bit;
     wire        line_out_bit;
     wire        line_next_prev;
+    wire        line_next_s1;
     wire [2:0]  line_next_rlc_cnt;
     wire        line_next_rlc_hit;
 
     chronos_line_unit u_line (
         .lut16(lut16_q),
+        .state_hi(line_s1_q),
         .prev_state(line_prev_q),
         .in_bit(line_in_bit),
         .rlc_en(rlc_en_q),
@@ -338,6 +341,7 @@ module chronos_lane #(
         .rlc_hit(rlc_hit_q),
         .out_bit(line_out_bit),
         .next_prev(line_next_prev),
+        .next_state_hi(line_next_s1),
         .next_rlc_cnt(line_next_rlc_cnt),
         .next_rlc_hit(line_next_rlc_hit)
     );
@@ -582,7 +586,7 @@ module chronos_lane #(
                         SUB_MOV_BREV16: wb_val = bitrev16(rs_val);
                         SUB_MOV_LD_CYC: wb_val = global_cyc;
                         SUB_MOV_LD_NCO: wb_val = nco_acc_q;
-                        SUB_MOV_LD_RLC: wb_val = {13'd0, rlc_cnt_q};
+                        SUB_MOV_LD_RLC: wb_val = {11'd0, line_s1_q, rlc_hit_q, rlc_cnt_q};
                         default:        wb_val = deadline_q;
                     endcase
                 end
@@ -747,6 +751,7 @@ module chronos_lane #(
             isr_cnt_q       <= 6'd0;
             lut16_q         <= 16'h000A;
             line_prev_q     <= 1'b0;
+            line_s1_q       <= 1'b0;
             rlc_en_q        <= 1'b0;
             rlc_target_q    <= 1'b1;
             rlc_thresh_q    <= 3'd6;
@@ -800,6 +805,7 @@ module chronos_lane #(
             flag_arb_q     <= 1'b0;
             rlc_cnt_q      <= 3'd0;
             rlc_hit_q      <= 1'b0;
+            line_s1_q      <= 1'b0;
             pin_out        <= 8'd0;
             pin_oe         <= 8'd0;
             halted         <= 1'b0;
@@ -861,6 +867,7 @@ module chronos_lane #(
                                 if (!sel_pin_oe && !sel_pin_in) flag_arb_q <= 1'b1;
                             end else if (sub == SUB_PIN_XFORM) begin
                                 line_prev_q <= line_next_prev;
+                                line_s1_q   <= line_next_s1;
                                 rlc_cnt_q   <= line_next_rlc_cnt;
                                 rlc_hit_q   <= line_next_rlc_hit;
                             end
@@ -881,6 +888,7 @@ module chronos_lane #(
                                     osr_q       <= osr_sh1;
                                     osr_cnt_q   <= (osr_cnt_q > 5'd0) ? (osr_cnt_q - 5'd1) : 5'd0;
                                     line_prev_q <= line_next_prev;
+                                    line_s1_q   <= line_next_s1;
                                     rlc_cnt_q   <= line_next_rlc_cnt;
                                     rlc_hit_q   <= line_next_rlc_hit;
                                     if (sub == SUB_SHF_LUT_CRC) lfsr_q <= crc_next;
@@ -913,6 +921,7 @@ module chronos_lane #(
                                     if (isr_cnt_q < 6'd32) isr_cnt_q <= isr_cnt_q + 6'd1;
                                     if (sub == SUB_SHF_LUT || sub == SUB_SHF_LUT_CRC) begin
                                         line_prev_q <= line_next_prev;
+                                        line_s1_q   <= line_next_s1;
                                         rlc_cnt_q   <= line_next_rlc_cnt;
                                         rlc_hit_q   <= line_next_rlc_hit;
                                     end
@@ -927,6 +936,7 @@ module chronos_lane #(
                                 SUB_SHF_RLC_CLR: begin
                                     rlc_cnt_q <= 3'd0;
                                     rlc_hit_q <= 1'b0;
+                                    line_s1_q <= 1'b0;
                                 end
                                 default: begin end
                             endcase
@@ -975,7 +985,10 @@ module chronos_lane #(
 
                         OP_CFG_LANE: begin
                             case (sub)
-                                SUB_CFG_LUT: lut16_q <= imm9[8] ? rs_val : {7'd0, imm9};
+                                SUB_CFG_LUT: begin
+                                    lut16_q   <= imm9[8] ? rs_val : {7'd0, imm9};
+                                    line_s1_q <= 1'b0;
+                                end
                                 SUB_CFG_RLC: begin
                                     rlc_thresh_q <= imm9[2:0];
                                     rlc_target_q <= imm9[3];

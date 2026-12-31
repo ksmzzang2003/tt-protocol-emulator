@@ -1,52 +1,242 @@
 window.CHRONOS_DATA = {
   "chip": {
-    "name": "Chronos-5.2",
+    "name": "Chronos-6",
     "top_module": "tt_um_chronos",
-    "config": "5L_256x32_F16_2FF_REFL",
+    "config": "5L_256x32_F16_2FF_REFL_M4_META",
     "process": "ihp-sg13cmos5l (130nm 5-metal)",
     "tiles": "8x4 (1,724.16 x 710.64 um)",
     "area_mm2": 1.225,
     "sram": "5 x RM_IHPSG13_1P_256x32_c2_bm_bist (40 Kbit / 1,280 words)",
-    "stdcells": 36317,
-    "dffs": 3912,
-    "core_util_pct": 64.03,
+    "stdcells": 36504,
+    "dffs": 4004,
+    "core_util_pct": 64.71,
     "fmax_mhz": {
-      "slow": 59.76,
-      "typ": 96.94,
-      "fast": 150.98
+      "slow": 58.47,
+      "typ": 94.4,
+      "fast": 146.67
     },
-    "power_mw_typ": 19.84,
-    "wirelength_m": 2.475,
-    "vias": 291356,
+    "power_mw_typ": 20.01,
+    "wirelength_m": 2.43,
+    "vias": 293306,
     "drc": 0,
     "antenna": 0,
-    "lvs_devices": 36326,
-    "lvs_nets": 36206,
-    "gl_tests": "8/8 PASS (109,728 cycles in 0.851s)",
-    "sta_report_excerpt": "\u250f\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2513\n\u2503 Corner/Clock Name    \u2503 clk      \u2503\n\u2521\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2529\n\u2502 nom_fast_1p32V_m40C  \u2502 150.9818 \u2502\n\u2502 nom_slow_1p08V_125C  \u2502 59.7564  \u2502\n\u2502 nom_typ_1p20V_25C    \u2502 96.9408  \u2502\n\u2502 Worst Corner         \u2502 59.7564  \u2502\n\u2502 Best Corner          \u2502 150.9818 \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518"
+    "lvs_devices": 36513,
+    "lvs_nets": 36307,
+    "gl_tests": "9/9 PASS (132,144 cycles in 0.946s)",
+    "sta_report_excerpt": "\u250f\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2513\n\u2503 Corner/Clock Name    \u2503 clk      \u2503\n\u2521\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2529\n\u2502 nom_fast_1p32V_m40C  \u2502 146.6651 \u2502\n\u2502 nom_slow_1p08V_125C  \u2502 58.4737  \u2502\n\u2502 nom_typ_1p20V_25C    \u2502 94.3969  \u2502\n\u2502 Worst Corner         \u2502 58.4737  \u2502\n\u2502 Best Corner          \u2502 146.6651 \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518"
   },
   "benchmarks": {
-    "lean_theorems": 359,
-    "sby_suites": 17,
-    "sby_tasks": 45,
-    "flagship_count": 35,
+    "lean_theorems": 436,
+    "sby_suites": 18,
+    "sby_tasks": 48,
+    "flagship_count": 39,
     "archive_count": 73,
-    "compliance_suites": "29/29 (35 Flagship + 73 Archive = 108 FWs, 0 edge-only)",
+    "compliance_suites": "30/30 (39 Flagship + 73 Archive = 112 FWs, 0 edge-only)",
+    "cellforge": {
+      "pdk": "ihp-sg13cmos5l (slow_1p08V_125C.lib)",
+      "kernels": [
+        {
+          "kernel": "od_trap_out",
+          "abc_cells": 2,
+          "abc_area_um2": 14.5152,
+          "cellforge_cells": 2,
+          "cellforge_area_um2": 14.5152,
+          "area_delta_pct": 0.0,
+          "sat_equiv_pass": true
+        },
+        {
+          "kernel": "od_trap_oe",
+          "abc_cells": 1,
+          "abc_area_um2": 9.072,
+          "cellforge_cells": 1,
+          "cellforge_area_um2": 9.072,
+          "area_delta_pct": 0.0,
+          "sat_equiv_pass": true
+        },
+        {
+          "kernel": "maj3",
+          "abc_cells": 3,
+          "abc_area_um2": 23.5872,
+          "cellforge_cells": 3,
+          "cellforge_area_um2": 23.5872,
+          "area_delta_pct": 0.0,
+          "sat_equiv_pass": true
+        },
+        {
+          "kernel": "crc_slice",
+          "abc_cells": 3,
+          "abc_area_um2": 39.9168,
+          "cellforge_cells": 3,
+          "cellforge_area_um2": 39.9168,
+          "area_delta_pct": 0.0,
+          "sat_equiv_pass": true
+        },
+        {
+          "kernel": "rlc_hit",
+          "abc_cells": 2,
+          "abc_area_um2": 18.144,
+          "cellforge_cells": 2,
+          "cellforge_area_um2": 18.144,
+          "area_delta_pct": 0.0,
+          "sat_equiv_pass": true
+        },
+        {
+          "kernel": "sub_borrow",
+          "abc_cells": 3,
+          "abc_area_um2": 23.5872,
+          "cellforge_cells": 3,
+          "cellforge_area_um2": 23.5872,
+          "area_delta_pct": 0.0,
+          "sat_equiv_pass": true
+        }
+      ],
+      "totals": {
+        "abc_cells": 14,
+        "abc_area_um2": 128.8224,
+        "cellforge_cells": 14,
+        "cellforge_area_um2": 128.8224,
+        "area_delta_pct": 0.0,
+        "all_sat_equiv_pass": true
+      },
+      "macro_crc32_factored": {
+        "unfactored_cells": 351,
+        "unfactored_area_um2": 3392.7768,
+        "factored_cells": 222,
+        "factored_area_um2": 2363.8608,
+        "cell_delta": -129,
+        "cell_delta_pct": -36.75,
+        "area_delta_um2": -1028.916,
+        "area_delta_pct": -30.33,
+        "chip_4lane_cell_delta": -516,
+        "chip_4lane_area_delta_um2": -4115.664,
+        "sat_equiv_pass": true
+      }
+    },
+    "superopt": {
+      "pass1_delay_sideset_fusion": {
+        "verified_cases": 5,
+        "sram_reduction_per_fusion_pct": 50.0,
+        "lean_theorems": 10
+      },
+      "pass2_const_materialization": {
+        "naive_total_words": 19,
+        "opt_total_words": 15,
+        "saved_words": 4,
+        "savings_pct": 21.05,
+        "constants": [
+          {
+            "name": "zero",
+            "value": "0x0000",
+            "naive_words": 1,
+            "opt_words": 1,
+            "saved_words": 0,
+            "sequence": "MOVL R0, 0x000"
+          },
+          {
+            "name": "byte_mask",
+            "value": "0x00FF",
+            "naive_words": 1,
+            "opt_words": 1,
+            "saved_words": 0,
+            "sequence": "MOVL R0, 0x0FF"
+          },
+          {
+            "name": "imm9_max",
+            "value": "0x01FF",
+            "naive_words": 1,
+            "opt_words": 1,
+            "saved_words": 0,
+            "sequence": "MOVL R0, 0x1FF"
+          },
+          {
+            "name": "mlt3_lut16",
+            "value": "0x7866",
+            "naive_words": 2,
+            "opt_words": 2,
+            "saved_words": 0,
+            "sequence": "MOVL R0, 0x066; MOVH R0, 0x078"
+          },
+          {
+            "name": "ami_lut16",
+            "value": "0x3CAA",
+            "naive_words": 2,
+            "opt_words": 2,
+            "saved_words": 0,
+            "sequence": "MOVL R0, 0x0AA; MOVH R0, 0x03C"
+          },
+          {
+            "name": "maj3_lut16",
+            "value": "0xAAE8",
+            "naive_words": 2,
+            "opt_words": 2,
+            "saved_words": 0,
+            "sequence": "MOVL R0, 0x0E8; MOVH R0, 0x0AA"
+          },
+          {
+            "name": "modbus_poly",
+            "value": "0xA001",
+            "naive_words": 2,
+            "opt_words": 2,
+            "saved_words": 0,
+            "sequence": "MOVL R0, 0x001; MOVH R0, 0x0A0"
+          },
+          {
+            "name": "msb_mask",
+            "value": "0x8000",
+            "naive_words": 2,
+            "opt_words": 1,
+            "saved_words": 1,
+            "sequence": "MOVH R0, 0x080"
+          },
+          {
+            "name": "hi_byte_mask",
+            "value": "0xFF00",
+            "naive_words": 2,
+            "opt_words": 1,
+            "saved_words": 1,
+            "sequence": "SUBI R0, 0x100"
+          },
+          {
+            "name": "neg_511_wrap",
+            "value": "0xFE01",
+            "naive_words": 2,
+            "opt_words": 1,
+            "saved_words": 1,
+            "sequence": "SUBI R0, 0x1FF"
+          },
+          {
+            "name": "all_ones",
+            "value": "0xFFFF",
+            "naive_words": 2,
+            "opt_words": 1,
+            "saved_words": 1,
+            "sequence": "SUBI R0, 0x001"
+          }
+        ]
+      },
+      "pass3_portfolio_scan": {
+        "firmwares_scanned": 112,
+        "total_sram_words": 3019,
+        "fusible_pin_nop_pairs": 0,
+        "hits": []
+      },
+      "total_lean_theorems": 21
+    },
     "postpnr_equiv_unproven": null,
     "external_wire_tcpdump": true,
     "interop": {
       "passed": 6,
       "total": 6,
-      "wall_s": 0.003
+      "wall_s": 0.008
     },
     "fpga_synth": {
       "target": "Lattice ECP5 (Yosys synth_ecp5 -abc9)",
-      "lut4": 13827,
-      "ff": 2874,
+      "lut4": 14203,
+      "ff": 2966,
       "dp16kd": 5,
-      "ccu2c": 397,
+      "ccu2c": 401,
       "dpr16x4": 20,
-      "time_s": 15.15,
+      "time_s": 14.53,
       "problems": 0,
       "bench_tested": false
     },
@@ -58,7 +248,7 @@ window.CHRONOS_DATA = {
       "clean_total": 32,
       "jitter_1c_ok": 32,
       "jitter_1c_total": 32,
-      "bench_wall_s": 0.371,
+      "bench_wall_s": 0.383,
       "families": {
         "nrz_uart": {
           "ok": 16,
@@ -84,15 +274,15 @@ window.CHRONOS_DATA = {
       "total_background_edges_monitored": 294832,
       "seed0_dual_kernel_lean": {
         "verified": true,
-        "lean_compile_ms": 199.64,
-        "leanexport_ms": 6788.61,
-        "pluplu_clang_ms": 220.3,
-        "aitp_ms": 452.9,
-        "total_ms": 7661.46
+        "lean_compile_ms": 179.73,
+        "leanexport_ms": 6126.94,
+        "pluplu_clang_ms": 220.91,
+        "aitp_ms": 416.46,
+        "total_ms": 6944.03
       }
     },
     "mutation": {
-      "wall_s": 41.2,
+      "wall_s": 38.3,
       "total_mutants": 103,
       "total_killed": 103,
       "kill_rate_pct": 100.0,
@@ -120,15 +310,15 @@ window.CHRONOS_DATA = {
       },
       "lean4_bad_cert_mutant": {
         "killed": true,
-        "ms": 156.1
+        "ms": 154.9
       }
     },
     "atlas_proof": {
       "line_unit_atlas": {
-        "lut_states": 262144,
+        "lut_states": 524288,
         "rlc_states": 131072,
         "mismatches": 0,
-        "ms": 8.36
+        "ms": 18.06
       },
       "crc32_atlas": {
         "canonical_stds": 16,
@@ -137,9 +327,9 @@ window.CHRONOS_DATA = {
         "reflect_modes": 2,
         "total_bit_steps": 33792,
         "mismatches": 0,
-        "ms": 0.86
+        "ms": 2.11
       },
-      "total_checks": 427008,
+      "total_checks": 689152,
       "total_mismatches": 0,
       "all_passed": true
     },
@@ -147,7 +337,7 @@ window.CHRONOS_DATA = {
       "total_cases": 2500,
       "total_passed": 2500,
       "pass_rate_pct": 100.0,
-      "wall_s": 0.824,
+      "wall_s": 0.832,
       "categories": {
         "od_contention_stuck_low": {
           "passed": 400,
@@ -183,250 +373,250 @@ window.CHRONOS_DATA = {
     "pin_timing_3corner": {
       "slow": {
         "pvt": "1.08 V, 125 \u00b0C (SS)",
-        "fmax_mhz": 59.7564,
-        "power_mw_total": 15.75,
-        "setup_clk_skew_ps": 520.86,
-        "hold_clk_skew_ps": -490.81,
+        "fmax_mhz": 58.4737,
+        "power_mw_total": 15.887,
+        "setup_clk_skew_ps": 630.92,
+        "hold_clk_skew_ps": -497.15,
         "bus_skew_0p039pf": {
           "uo_out": {
             "count": 8,
-            "rise_min_ps": 2020.6,
-            "rise_max_ps": 3442.44,
-            "rise_skew_ps": 1421.84,
-            "fall_min_ps": 1993.65,
-            "fall_max_ps": 3282.32,
-            "fall_skew_ps": 1288.67
+            "rise_min_ps": 2055.98,
+            "rise_max_ps": 2545.82,
+            "rise_skew_ps": 489.84,
+            "fall_min_ps": 2028.65,
+            "fall_max_ps": 2497.64,
+            "fall_skew_ps": 468.99
           },
           "uio_out": {
             "count": 8,
-            "rise_min_ps": 2020.2,
-            "rise_max_ps": 3383.27,
-            "rise_skew_ps": 1363.07,
-            "fall_min_ps": 1993.08,
-            "fall_max_ps": 3224.87,
-            "fall_skew_ps": 1231.79
+            "rise_min_ps": 2084.68,
+            "rise_max_ps": 2175.38,
+            "rise_skew_ps": 90.7,
+            "fall_min_ps": 2058.2,
+            "fall_max_ps": 2134.42,
+            "fall_skew_ps": 76.22
           },
           "uio_oe": {
             "count": 8,
-            "rise_min_ps": 2034.84,
-            "rise_max_ps": 3401.64,
-            "rise_skew_ps": 1366.8,
-            "fall_min_ps": 2007.97,
-            "fall_max_ps": 3240.17,
-            "fall_skew_ps": 1232.2
+            "rise_min_ps": 2082.05,
+            "rise_max_ps": 2700.15,
+            "rise_skew_ps": 618.1,
+            "fall_min_ps": 2055.51,
+            "fall_max_ps": 2636.45,
+            "fall_skew_ps": 580.94
           },
           "all_24_outputs": {
             "count": 24,
-            "rise_min_ps": 2020.2,
-            "rise_max_ps": 3442.44,
-            "rise_skew_ps": 1422.24,
-            "fall_min_ps": 1993.08,
-            "fall_max_ps": 3282.32,
-            "fall_skew_ps": 1289.24
+            "rise_min_ps": 2055.98,
+            "rise_max_ps": 2700.15,
+            "rise_skew_ps": 644.17,
+            "fall_min_ps": 2028.65,
+            "fall_max_ps": 2636.45,
+            "fall_skew_ps": 607.8
           }
         },
         "bus_skew_0p108pf": {
           "uo_out": {
             "count": 8,
-            "rise_min_ps": 2319.72,
-            "rise_max_ps": 3739.78,
-            "rise_skew_ps": 1420.06,
-            "fall_min_ps": 2248.14,
-            "fall_max_ps": 3537.42,
-            "fall_skew_ps": 1289.28
+            "rise_min_ps": 2355.12,
+            "rise_max_ps": 2846.72,
+            "rise_skew_ps": 491.6,
+            "fall_min_ps": 2283.13,
+            "fall_max_ps": 2754.59,
+            "fall_skew_ps": 471.46
           },
           "uio_out": {
             "count": 8,
-            "rise_min_ps": 2319.32,
-            "rise_max_ps": 3680.69,
-            "rise_skew_ps": 1361.37,
-            "fall_min_ps": 2247.57,
-            "fall_max_ps": 3480.03,
-            "fall_skew_ps": 1232.46
+            "rise_min_ps": 2383.83,
+            "rise_max_ps": 2474.52,
+            "rise_skew_ps": 90.69,
+            "fall_min_ps": 2312.68,
+            "fall_max_ps": 2388.9,
+            "fall_skew_ps": 76.22
           },
           "uio_oe": {
             "count": 8,
-            "rise_min_ps": 2333.98,
-            "rise_max_ps": 3698.96,
-            "rise_skew_ps": 1364.98,
-            "fall_min_ps": 2262.45,
-            "fall_max_ps": 3495.24,
-            "fall_skew_ps": 1232.79
+            "rise_min_ps": 2381.18,
+            "rise_max_ps": 3000.75,
+            "rise_skew_ps": 619.57,
+            "fall_min_ps": 2310.0,
+            "fall_max_ps": 2893.44,
+            "fall_skew_ps": 583.44
           },
           "all_24_outputs": {
             "count": 24,
-            "rise_min_ps": 2319.32,
-            "rise_max_ps": 3739.78,
-            "rise_skew_ps": 1420.46,
-            "fall_min_ps": 2247.57,
-            "fall_max_ps": 3537.42,
-            "fall_skew_ps": 1289.85
+            "rise_min_ps": 2355.12,
+            "rise_max_ps": 3000.75,
+            "rise_skew_ps": 645.63,
+            "fall_min_ps": 2283.13,
+            "fall_max_ps": 2893.44,
+            "fall_skew_ps": 610.31
           }
         }
       },
       "typ": {
         "pvt": "1.20 V, 25 \u00b0C (TT)",
-        "fmax_mhz": 96.9408,
-        "power_mw_total": 19.839,
-        "setup_clk_skew_ps": 487.29,
-        "hold_clk_skew_ps": -364.38,
+        "fmax_mhz": 94.3969,
+        "power_mw_total": 20.007,
+        "setup_clk_skew_ps": 456.61,
+        "hold_clk_skew_ps": -372.35,
         "bus_skew_0p039pf": {
           "uo_out": {
             "count": 8,
-            "rise_min_ps": 1320.42,
-            "rise_max_ps": 2326.51,
-            "rise_skew_ps": 1006.09,
-            "fall_min_ps": 1296.09,
-            "fall_max_ps": 2190.55,
-            "fall_skew_ps": 894.46
+            "rise_min_ps": 1348.6,
+            "rise_max_ps": 1733.25,
+            "rise_skew_ps": 384.65,
+            "fall_min_ps": 1323.9,
+            "fall_max_ps": 1691.38,
+            "fall_skew_ps": 367.48
           },
           "uio_out": {
             "count": 8,
-            "rise_min_ps": 1320.14,
-            "rise_max_ps": 2268.81,
-            "rise_skew_ps": 948.67,
-            "fall_min_ps": 1295.69,
-            "fall_max_ps": 2133.71,
-            "fall_skew_ps": 838.02
+            "rise_min_ps": 1364.39,
+            "rise_max_ps": 1467.48,
+            "rise_skew_ps": 103.09,
+            "fall_min_ps": 1340.42,
+            "fall_max_ps": 1430.45,
+            "fall_skew_ps": 90.03
           },
           "uio_oe": {
             "count": 8,
-            "rise_min_ps": 1330.63,
-            "rise_max_ps": 2275.72,
-            "rise_skew_ps": 945.09,
-            "fall_min_ps": 1306.5,
-            "fall_max_ps": 2140.1,
-            "fall_skew_ps": 833.6
+            "rise_min_ps": 1363.55,
+            "rise_max_ps": 1845.35,
+            "rise_skew_ps": 481.8,
+            "fall_min_ps": 1339.57,
+            "fall_max_ps": 1793.03,
+            "fall_skew_ps": 453.46
           },
           "all_24_outputs": {
             "count": 24,
-            "rise_min_ps": 1320.14,
-            "rise_max_ps": 2326.51,
-            "rise_skew_ps": 1006.37,
-            "fall_min_ps": 1295.69,
-            "fall_max_ps": 2190.55,
-            "fall_skew_ps": 894.86
+            "rise_min_ps": 1348.6,
+            "rise_max_ps": 1845.35,
+            "rise_skew_ps": 496.75,
+            "fall_min_ps": 1323.9,
+            "fall_max_ps": 1793.03,
+            "fall_skew_ps": 469.13
           }
         },
         "bus_skew_0p108pf": {
           "uo_out": {
             "count": 8,
-            "rise_min_ps": 1511.67,
-            "rise_max_ps": 2517.6,
-            "rise_skew_ps": 1005.93,
-            "fall_min_ps": 1448.55,
-            "fall_max_ps": 2344.22,
-            "fall_skew_ps": 895.67
+            "rise_min_ps": 1539.84,
+            "rise_max_ps": 1925.96,
+            "rise_skew_ps": 386.12,
+            "fall_min_ps": 1476.36,
+            "fall_max_ps": 1846.22,
+            "fall_skew_ps": 369.86
           },
           "uio_out": {
             "count": 8,
-            "rise_min_ps": 1511.39,
-            "rise_max_ps": 2459.91,
-            "rise_skew_ps": 948.52,
-            "fall_min_ps": 1448.15,
-            "fall_max_ps": 2287.43,
-            "fall_skew_ps": 839.28
+            "rise_min_ps": 1555.63,
+            "rise_max_ps": 1658.72,
+            "rise_skew_ps": 103.09,
+            "fall_min_ps": 1492.89,
+            "fall_max_ps": 1582.92,
+            "fall_skew_ps": 90.03
           },
           "uio_oe": {
             "count": 8,
-            "rise_min_ps": 1521.87,
-            "rise_max_ps": 2466.81,
-            "rise_skew_ps": 944.94,
-            "fall_min_ps": 1458.96,
-            "fall_max_ps": 2293.73,
-            "fall_skew_ps": 834.77
+            "rise_min_ps": 1554.8,
+            "rise_max_ps": 2037.71,
+            "rise_skew_ps": 482.91,
+            "fall_min_ps": 1492.04,
+            "fall_max_ps": 1947.83,
+            "fall_skew_ps": 455.79
           },
           "all_24_outputs": {
             "count": 24,
-            "rise_min_ps": 1511.39,
-            "rise_max_ps": 2517.6,
-            "rise_skew_ps": 1006.21,
-            "fall_min_ps": 1448.15,
-            "fall_max_ps": 2344.22,
-            "fall_skew_ps": 896.07
+            "rise_min_ps": 1539.84,
+            "rise_max_ps": 2037.71,
+            "rise_skew_ps": 497.87,
+            "fall_min_ps": 1476.36,
+            "fall_max_ps": 1947.83,
+            "fall_skew_ps": 471.47
           }
         }
       },
       "fast": {
         "pvt": "1.32 V, -40 \u00b0C (FF)",
-        "fmax_mhz": 150.9818,
-        "power_mw_total": 24.681,
-        "setup_clk_skew_ps": 483.95,
-        "hold_clk_skew_ps": -294.06,
+        "fmax_mhz": 146.6651,
+        "power_mw_total": 24.884,
+        "setup_clk_skew_ps": 417.81,
+        "hold_clk_skew_ps": -299.05,
         "bus_skew_0p039pf": {
           "uo_out": {
             "count": 8,
-            "rise_min_ps": 908.64,
-            "rise_max_ps": 1661.64,
-            "rise_skew_ps": 753.0,
-            "fall_min_ps": 897.42,
-            "fall_max_ps": 1591.78,
-            "fall_skew_ps": 694.36
+            "rise_min_ps": 935.2,
+            "rise_max_ps": 1254.63,
+            "rise_skew_ps": 319.43,
+            "fall_min_ps": 923.73,
+            "fall_max_ps": 1234.39,
+            "fall_skew_ps": 310.66
           },
           "uio_out": {
             "count": 8,
-            "rise_min_ps": 908.42,
-            "rise_max_ps": 1599.53,
-            "rise_skew_ps": 691.11,
-            "fall_min_ps": 897.11,
-            "fall_max_ps": 1530.47,
-            "fall_skew_ps": 633.36
+            "rise_min_ps": 942.98,
+            "rise_max_ps": 1048.27,
+            "rise_skew_ps": 105.29,
+            "fall_min_ps": 932.01,
+            "fall_max_ps": 1031.88,
+            "fall_skew_ps": 99.87
           },
           "uio_oe": {
             "count": 8,
-            "rise_min_ps": 916.77,
-            "rise_max_ps": 1601.28,
-            "rise_skew_ps": 684.51,
-            "fall_min_ps": 905.68,
-            "fall_max_ps": 1531.94,
-            "fall_skew_ps": 626.26
+            "rise_min_ps": 943.36,
+            "rise_max_ps": 1343.25,
+            "rise_skew_ps": 399.89,
+            "fall_min_ps": 932.33,
+            "fall_max_ps": 1316.95,
+            "fall_skew_ps": 384.62
           },
           "all_24_outputs": {
             "count": 24,
-            "rise_min_ps": 908.42,
-            "rise_max_ps": 1661.64,
-            "rise_skew_ps": 753.22,
-            "fall_min_ps": 897.11,
-            "fall_max_ps": 1591.78,
-            "fall_skew_ps": 694.67
+            "rise_min_ps": 935.2,
+            "rise_max_ps": 1343.25,
+            "rise_skew_ps": 408.05,
+            "fall_min_ps": 923.73,
+            "fall_max_ps": 1316.95,
+            "fall_skew_ps": 393.22
           }
         },
         "bus_skew_0p108pf": {
           "uo_out": {
             "count": 8,
-            "rise_min_ps": 1030.13,
-            "rise_max_ps": 1783.45,
-            "rise_skew_ps": 753.32,
-            "fall_min_ps": 999.5,
-            "fall_max_ps": 1695.5,
-            "fall_skew_ps": 696.0
+            "rise_min_ps": 1056.69,
+            "rise_max_ps": 1377.69,
+            "rise_skew_ps": 321.0,
+            "fall_min_ps": 1025.81,
+            "fall_max_ps": 1338.55,
+            "fall_skew_ps": 312.74
           },
           "uio_out": {
             "count": 8,
-            "rise_min_ps": 1029.91,
-            "rise_max_ps": 1721.38,
-            "rise_skew_ps": 691.47,
-            "fall_min_ps": 999.19,
-            "fall_max_ps": 1634.21,
-            "fall_skew_ps": 635.02
+            "rise_min_ps": 1064.47,
+            "rise_max_ps": 1169.77,
+            "rise_skew_ps": 105.3,
+            "fall_min_ps": 1034.09,
+            "fall_max_ps": 1133.96,
+            "fall_skew_ps": 99.87
           },
           "uio_oe": {
             "count": 8,
-            "rise_min_ps": 1038.26,
-            "rise_max_ps": 1723.05,
-            "rise_skew_ps": 684.79,
-            "fall_min_ps": 1007.76,
-            "fall_max_ps": 1635.73,
-            "fall_skew_ps": 627.97
+            "rise_min_ps": 1064.85,
+            "rise_max_ps": 1466.3,
+            "rise_skew_ps": 401.45,
+            "fall_min_ps": 1034.41,
+            "fall_max_ps": 1421.14,
+            "fall_skew_ps": 386.73
           },
           "all_24_outputs": {
             "count": 24,
-            "rise_min_ps": 1029.91,
-            "rise_max_ps": 1783.45,
-            "rise_skew_ps": 753.54,
-            "fall_min_ps": 999.19,
-            "fall_max_ps": 1695.5,
-            "fall_skew_ps": 696.31
+            "rise_min_ps": 1056.69,
+            "rise_max_ps": 1466.3,
+            "rise_skew_ps": 409.61,
+            "fall_min_ps": 1025.81,
+            "fall_max_ps": 1421.14,
+            "fall_skew_ps": 395.33
           }
         }
       }
@@ -564,6 +754,30 @@ window.CHRONOS_DATA = {
         }
       ],
       "asm": "; ADS1115 I2C 16-Bit ADC Config Write \u2014 Strictly Open-Drain (SDA/SCL)\n; Pin 0: SDA (OD), Pin 1: SCL (OD). TX FIFO: [addr, ptr, msb, lsb].\n.lane 1\n.clock_hz 60000000\n\n    cfg_od 0x03\n    pin_set 0x03 [11]\n    ; START\n    pin_set 0x02 [11]\n    pin_set 0x00 [11]\nad_n:\n    btx_ne ad_g\n    ; STOP\n    pin_set 0x00 [11]\n    pin_set 0x02 [11]\n    pin_set 0x03 [11]\n    halt\nad_g:\n    pull\n    movl r1, 8\nad_b:\n    shift_peek r0, 1\n    andi r0, 1\n    bnz ad_hi\n    .timing_begin ads1115_scl exact=24\n    pin_set 0x00 [5]\n    pin_set 0x02 [11]\n    pin_set 0x00 [5]\n    .timing_end ads1115_scl\n    jmp ad_a\nad_hi:\n    pin_set 0x01 [5]\n    pin_set 0x03 [11]\n    pin_set 0x01 [5]\nad_a:\n    mov r0, osr\n    add r0, r0\n    mov osr, r0\n    djnz r1, ad_b\n    ; ACK clock\n    pin_set 0x01 [5]\n    pin_set 0x03 [11]\n    pin_set 0x01 [5]\n    jmp ad_n\n"
+    },
+    {
+      "id": "ami_t1_4state_tx",
+      "flagship": true,
+      "category": "Mealy4 / Meta-Lane",
+      "description": "Chronos-6 Showcase: T1 Bipolar AMI 4-State Mealy Encoder",
+      "lane": 0,
+      "clock_hz": 60000000,
+      "instr_count": 19,
+      "timings": [
+        {
+          "name": "ami_4state_step",
+          "spec": "exact=4"
+        },
+        {
+          "name": "ami_4state_hi",
+          "spec": "exact=4"
+        },
+        {
+          "name": "ami_4state_lo",
+          "spec": "exact=4"
+        }
+      ],
+      "asm": "; Chronos-6 Showcase: T1 Bipolar AMI 4-State Mealy Encoder\n; Uses unlocked 4-state Mealy LUT16 = 0x3CAA:\n;   out_bit = in_bit (mark=1 on pin_out[0]), next_state_hi = state_hi ^ prev_state.\n; Consecutive marks alternate polarity (pin_out[1] = 0 -> 1 -> 0 -> 1) while\n; spaces emit 0 and hold next-mark polarity untouched!\n\n.lane 0\n.clock_hz 60000000\n\n    movl r0, 0xAA\n    movh r0, 0x3C\n    cfg_lut r0              ; Unlock 4-state Mealy Bipolar AMI (16'h3CAA)\n    pin_oe 0x03\n    pin_set 0x00\n    rlc_clr                 ; Reset polarity state_hi = 0\n    pull\n    movl r1, 8\n    loop_set r1, bit_end\n\n.timing_begin ami_4state_step exact=4\n    shift_out_lut 1, 0      ; pin0 = mark (in_bit), updates state_hi = state_hi ^ prev_state\n    ld_rlc r2               ; r2[4] = updated polarity state_hi\n    andi r2, 0x10\n    bz pol_zero\n.timing_end ami_4state_step\n.timing_begin ami_4state_hi exact=4\n    pin_set_bit 1, 1 [2]\n    jmp bit_end\n.timing_end ami_4state_hi\npol_zero:\n.timing_begin ami_4state_lo exact=4\n    pin_set_bit 1, 0 [2]\n    nop\n.timing_end ami_4state_lo\nbit_end:\n    nop\n\n    halt\n"
     },
     {
       "id": "apa102_tx",
@@ -766,6 +980,22 @@ window.CHRONOS_DATA = {
         }
       ],
       "asm": "; DCF77 German Time-Signal AM Carrier TX \u2014 0=100ms drop (16c), 1=200ms drop (32c)\n; Pin 0: Carrier envelope (idle high). Scaled @ 60 MHz.\n.lane 0\n.clock_hz 60000000\n\n    pin_set 1 [7]\ndc_n:\n    btx_ne dc_g\n    pin_set 1\n    halt\ndc_g:\n    pull\n    movl r1, 8\ndc_b:\n    shift_peek r0, 0\n    andi r0, 1\n    bnz dc_1\n    .timing_begin dcf77_drop0 exact=16\n    pin_set 0 [15]\n    .timing_end dcf77_drop0\n    pin_set 1 [29]\n    nop       [17]\n    jmp dc_a\ndc_1:\n    pin_set 0 [31]\n    pin_set 1 [31]\ndc_a:\n    mov r0, osr\n    movl r2, 1\n    shr r0, r2\n    mov osr, r0\n    djnz r1, dc_b\n    jmp dc_n\n"
+    },
+    {
+      "id": "deglitch_rx",
+      "flagship": true,
+      "category": "Mealy4 / Meta-Lane",
+      "description": "Chronos-6 Showcase: 4-State 3-Tap Majority Hardware Deglitcher RX",
+      "lane": 0,
+      "clock_hz": 60000000,
+      "instr_count": 10,
+      "timings": [
+        {
+          "name": "deglitch_smp",
+          "spec": "exact=2"
+        }
+      ],
+      "asm": "; Chronos-6 Showcase: 4-State 3-Tap Majority Hardware Deglitcher RX\n; Uses unlocked 4-state Mealy LUT16 = 0xAAE8:\n;   out_bit = maj3(state_hi, prev_state, in_bit), next_state_hi = in_bit.\n; Rejects any single-cycle glitch in hardware in 1 clock cycle (zero software overhead)!\n\n.lane 0\n.clock_hz 60000000\n\n    movl r0, 0xE8\n    movh r0, 0xAA\n    cfg_lut r0              ; Unlock 4-state 3-tap majority deglitcher (16'hAAE8)\n    clr_isr\n    rlc_clr                 ; Start from steady (0, 0)\n    movl r1, 8\n    loop_set r1, smp_loop\n\n.timing_begin deglitch_smp exact=2\nsmp_loop:\n    shift_in_lut 1, 2 [1]   ; Sample pin_in[2] through maj3(s1, prev, in) -> ISR\n.timing_end deglitch_smp\n\n    push\n    halt\n"
     },
     {
       "id": "dht22_master",
@@ -1327,6 +1557,17 @@ window.CHRONOS_DATA = {
       "asm": "; IEEE 802.3 Clause 22 MDIO Master \u2014 Preamble + ST/OP/PHYAD/REGAD + TA + 16-bit Data\n; Pin 0: MDIO, Pin 1 (side-set): MDC (20 cyc/bit exact @ 60 MHz = 3 MHz scaled).\n; TX FIFO: [hi_hdr] [lo_hdr] [data_hi] [data_lo] (32-bit Clause 22 write frame)\n.lane 3\n.clock_hz 60000000\n\n    pin_set 0x01 [7]\n    ; 32-bit preamble of 1s (4 bytes)\n    movl r3, 4\nmd_pre:\n    osr_imm 0xFF\n    call md_tx_byte\n    djnz r3, md_pre\n\n    ; Stream 4 frame bytes (ST+OP+PHY+REG, TA+DATA)\n    movl r3, 4\nmd_body:\n    pull\n    call md_tx_byte\n    djnz r3, md_body\n    pin_set 0x01\n    halt\n\nmd_tx_byte:\n    movl r1, 8\n    loop_set r1, md_bit_end\n    .timing_begin mdio_bit exact=20\n    shift_out 1, 1 side 0x0 [9] ; 10 cyc MDC=0\nmd_bit_end:\n    nop            side 0x1 [9] ; 10 cyc MDC=1 -> 20 cyc/bit exact!\n    .timing_end mdio_bit\n    ret\n"
     },
     {
+      "id": "meta_self_synth",
+      "flagship": true,
+      "category": "Mealy4 / Meta-Lane",
+      "description": "Chronos-6 Showcase: Zero-Host Autonomous On-Chip Meta-Lane Self-Synthesizer",
+      "lane": 0,
+      "clock_hz": 60000000,
+      "instr_count": 45,
+      "timings": [],
+      "asm": "; Chronos-6 Showcase: Zero-Host Autonomous On-Chip Meta-Lane Self-Synthesizer\n; Runs on Lane 0 with Host SPI CS_N = 1 forever!\n;   1. Measures incoming external wire half-period on pin_in[2] (ui_in[3]) via wait_edge + DELTA\n;   2. Tracks previous period in OSR so unchanged wire frequency never re-halts Lane 1!\n;   3. On change, dynamically synthesizes a 3-word exact-period square-wave program for Lane 1\n;   4. Halts & resets Lane 1 via Meta-Lane CSR port (XBAR dst=5)\n;   5. Streams synthesized 32-bit Chronos words into Lane 1 SRAM (XBAR dst=6/7)\n;   6. Atomically restarts Lane 1 with 0-cycle jitter on peer Lanes 2 & 3!\n\n.lane 0\n.clock_hz 60000000\n\n    movl r3, 9              ; Constant shift amount (delay field sits at bits [13:9])\n    movl r0, 0\n    mov osr, r0             ; Last synthesized half-period = 0 (forces initial synth)\nloop:\n    ; Measure exact high half-period (rising -> falling) on dedicated ui_in[3] (pin_in[2])\n    wait_edge 2, 0\n    wait_edge 2, 1\n    mov r0, DELTA           ; r0 = measured half-period in clock cycles (e.g. 6c or 10c)\n\n    ; Skip noise/glitches (half_period < 3 -> can't form delay_lo = hp - 2)\n    cmpi r0, 3\n    bc loop\n\n    ; Skip re-synthesis if wire half-period is unchanged!\n    mov r1, osr\n    cmp r0, r1\n    bz loop\n    mov osr, r0             ; Record new half-period\n\n    ; Compute HIGH delay = r0 - 1, LOW delay = r0 - 2 (accounts for 1c jmp 0)\n    mov r1, r0\n    subi r1, 1              ; d_hi = half_period - 1\n    mov r2, r1\n    subi r2, 1              ; d_lo = half_period - 2\n\n    ; Synthesize Word 0: OP_PIN_OP SUB_PIN_SET delay=d_hi imm9=1  (0x1000_0001 | (d_hi << 9))\n    shl r1, r3\n    ori r1, 1\n\n    ; Synthesize Word 1: OP_PIN_OP SUB_PIN_SET delay=d_lo imm9=0  (0x1000_0000 | (d_lo << 9))\n    shl r2, r3\n\n    ; Step 1: Halt Lane 1 (META_CTRL: clear=0x02 -> [9:5]=0x02 => 0x1040)\n    movl r0, 0x40\n    movh r0, 0x10\n    xbar_send 5, r0\n\n    ; Step 2: Pulse Lane 1 reset (assert 0x2002, deassert 0x2000) -> PC=0, clean state\n    movl r0, 0x02\n    movh r0, 0x20\n    xbar_send 5, r0\n    movl r0, 0x00\n    movh r0, 0x20\n    xbar_send 5, r0\n\n    ; Step 3: Select target Lane 1, SRAM addr 0 (0x0100)\n    movl r0, 0x00\n    movh r0, 0x01\n    xbar_send 5, r0\n\n    ; Step 4: Write Word 0 (pin_set 1 [d_hi]) via META_LO (dst=6) + META_HI_COMMIT (dst=7)\n    xbar_send 6, r1\n    movl r0, 0x00\n    movh r0, 0x10\n    xbar_send 7, r0\n\n    ; Step 5: Write Word 1 (pin_set 0 [d_lo])\n    xbar_send 6, r2\n    xbar_send 7, r0\n\n    ; Step 6: Write Word 2 (jmp 0 = 0xB000_0000)\n    movl r0, 0x00\n    xbar_send 6, r0\n    movh r0, 0xB0\n    xbar_send 7, r0\n\n    ; Step 7: Atomically start Lane 1 (META_CTRL: set=0x02 => 0x1002)\n    movl r0, 0x02\n    movh r0, 0x10\n    xbar_send 5, r0\n\n    ; Track autonomously forever!\n    jmp loop\n"
+    },
+    {
       "id": "microwire_93c46",
       "flagship": false,
       "category": "Display / Sensor / Mem / Auth",
@@ -1377,6 +1618,30 @@ window.CHRONOS_DATA = {
         }
       ],
       "asm": "; MIL-STD-1553B Bus Controller TX \u2014 3-Bit Command Sync + 16-Bit Diff Manchester + Odd Parity\n; Pin 0/1: Differential TXP/TXN (1 Mbps @ 60 MHz = 60 cyc/bit, 30 cyc/half-bit exact!)\n; TX FIFO: [word_hi] [word_lo]\n.lane 0\n.clock_hz 60000000\n\n    pin_set 0x00 [5]\n    ; 3-bit Command Sync: HIGH 1.5 bits (90c), LOW 1.5 bits (90c)\n    .timing_begin mil1553_sync_hi exact=90\n    pin_set 0x01 [29]\n    nop          [29]\n    nop          [29]\n    .timing_end mil1553_sync_hi\n    pin_set 0x02 [29]\n    nop          [29]\n    nop          [29]\n\n    ; Compute odd parity across 16-bit word using 1-bit GF(2) LFSR!\n    movl r0, 1\n    crc_poly_lo r0\n    crc_seed_lo r0\n    crc_cfg 1, 0\n\n    movl r3, 2\nm15_byte:\n    pull\n    movl r1, 8\nm15_bit:\n    shift_peek r0, 1\n    crc_step r0\n    andi r0, 1\n    bnz m15_one\n    ; Logical 0: LOW->HIGH Manchester\n    .timing_begin mil1553_half exact=30\n    pin_set 0x02 [29]\n    .timing_end mil1553_half\n    pin_set 0x01 [29]\n    jmp m15_adv\nm15_one:\n    ; Logical 1: HIGH->LOW Manchester\n    pin_set 0x01 [29]\n    pin_set 0x02 [29]\nm15_adv:\n    mov r0, osr\n    add r0, r0\n    mov osr, r0\n    djnz r1, m15_bit\n    djnz r3, m15_byte\n\n    ; Odd parity bit\n    crc_rd_lo r0\n    andi r0, 1\n    bnz m15_p1\n    pin_set 0x02 [29]\n    pin_set 0x01 [29]\n    jmp m15_done\nm15_p1:\n    pin_set 0x01 [29]\n    pin_set 0x02 [29]\nm15_done:\n    pin_set 0x00\n    halt\n"
+    },
+    {
+      "id": "mlt3_100basetx_tx",
+      "flagship": true,
+      "category": "Mealy4 / Meta-Lane",
+      "description": "Chronos-6 Showcase: 100BASE-TX MLT-3 4-State Mealy Encoder",
+      "lane": 0,
+      "clock_hz": 60000000,
+      "instr_count": 19,
+      "timings": [
+        {
+          "name": "mlt3_step",
+          "spec": "exact=4"
+        },
+        {
+          "name": "mlt3_hi",
+          "spec": "exact=4"
+        },
+        {
+          "name": "mlt3_lo",
+          "spec": "exact=4"
+        }
+      ],
+      "asm": "; Chronos-6 Showcase: 100BASE-TX MLT-3 4-State Mealy Encoder\n; Uses unlocked 4-state Mealy LUT16 = 0x7866 (0 -> + -> 0 -> - on '1', hold on '0').\n; Drives 2-bit MLT-3 phase symbol on {pin_out[1], pin_out[0]} = {state_hi, prev_state}.\n; Zero RTL edits beyond the universal 4-state Mealy LUT16!\n\n.lane 0\n.clock_hz 60000000\n\n    movl r0, 0x66\n    movh r0, 0x78\n    cfg_lut r0              ; Unlock 4-state Mealy MLT-3 (16'h7866)\n    pin_oe 0x03\n    pin_set 0x00\n    rlc_clr                 ; Reset phase {state_hi, prev_state} = 00\n    pull\n    movl r1, 8              ; 8 data bits MSB-first\n    loop_set r1, bit_end\n\n.timing_begin mlt3_step exact=4\n    shift_out_lut 1, 0      ; Drive pin0 = next_prev, update state_hi = next_state_hi\n    ld_rlc r2               ; r2[4] = line_s1_q (MLT-3 phase bit 1)\n    andi r2, 0x10\n    bz hi_zero\n.timing_end mlt3_step\n.timing_begin mlt3_hi exact=4\n    pin_set_bit 1, 1 [2]\n    jmp bit_end\n.timing_end mlt3_hi\nhi_zero:\n.timing_begin mlt3_lo exact=4\n    pin_set_bit 1, 0 [2]\n    nop\n.timing_end mlt3_lo\nbit_end:\n    nop\n\n    halt\n"
     },
     {
       "id": "modbus_rtu_rx",

@@ -1,0 +1,80 @@
+{
+  "pdk": "ihp-sg13cmos5l (slow_1p08V_125C.lib)",
+  "kernels": [
+    {
+      "kernel": "od_trap_out",
+      "abc_cells": 2,
+      "abc_area_um2": 14.5152,
+      "cellforge_cells": 2,
+      "cellforge_area_um2": 14.5152,
+      "area_delta_pct": 0.0,
+      "sat_equiv_pass": true
+    },
+    {
+      "kernel": "od_trap_oe",
+      "abc_cells": 1,
+      "abc_area_um2": 9.072,
+      "cellforge_cells": 1,
+      "cellforge_area_um2": 9.072,
+      "area_delta_pct": 0.0,
+      "sat_equiv_pass": true
+    },
+    {
+      "kernel": "maj3",
+      "abc_cells": 3,
+      "abc_area_um2": 23.5872,
+      "cellforge_cells": 3,
+      "cellforge_area_um2": 23.5872,
+      "area_delta_pct": 0.0,
+      "sat_equiv_pass": true
+    },
+    {
+      "kernel": "crc_slice",
+      "abc_cells": 3,
+      "abc_area_um2": 39.9168,
+      "cellforge_cells": 3,
+      "cellforge_area_um2": 39.9168,
+      "area_delta_pct": 0.0,
+      "sat_equiv_pass": true
+    },
+    {
+      "kernel": "rlc_hit",
+      "abc_cells": 2,
+      "abc_area_um2": 18.144,
+      "cellforge_cells": 2,
+      "cellforge_area_um2": 18.144,
+      "area_delta_pct": 0.0,
+      "sat_equiv_pass": true
+    },
+    {
+      "kernel": "sub_borrow",
+      "abc_cells": 3,
+      "abc_area_um2": 23.5872,
+      "cellforge_cells": 3,
+      "cellforge_area_um2": 23.5872,
+      "area_delta_pct": 0.0,
+      "sat_equiv_pass": true
+    }
+  ],
+  "totals": {
+    "abc_cells": 14,
+    "abc_area_um2": 128.8224,
+    "cellforge_cells": 14,
+    "cellforge_area_um2": 128.8224,
+    "area_delta_pct": 0.0,
+    "all_sat_equiv_pass": true
+  },
+  "macro_crc32_factored": {
+    "unfactored_cells": 351,
+    "unfactored_area_um2": 3392.7768,
+    "factored_cells": 222,
+    "factored_area_um2": 2363.8608,
+    "cell_delta": -129,
+    "cell_delta_pct": -36.75,
+    "area_delta_um2": -1028.916,
+    "area_delta_pct": -30.33,
+    "chip_4lane_cell_delta": -516,
+    "chip_4lane_area_delta_um2": -4115.664,
+    "sat_equiv_pass": true
+  }
+}

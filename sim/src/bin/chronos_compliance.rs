@@ -2739,6 +2739,110 @@ fn test_wave4_flagship_stretch() {
     println!("OK [29] Wave 4 Flagship Stretch (3 fws: RMII 100M match/miss, USB-FS 12M 4c+8c SE0, Autonomous I2C Target=0x7A OD=0)");
 }
 
+// =========================================================================
+// Suite 30: Chronos-6 4-State Universal Mealy LUT16 (MLT-3, Bipolar AMI, Maj3 Deglitch)
+// =========================================================================
+fn test_chronos6_mealy4() {
+    // 1. 100BASE-TX MLT-3 (LUT16 = 0x7866): 0xD5 = 1,1,0,1,0,1,0,1
+    //    Starting phase 0 -> 1, 2, 2, 3, 3, 0, 0, 1
+    let byte_mlt3: u8 = 0xD5;
+    let mut mlt = LaneRig::new("mlt3_100basetx_tx", &[byte_mlt3], 0);
+    let mut mlt_trace: Vec<u8> = Vec::new();
+    for _ in 0..160 {
+        let s = mlt.step(0);
+        mlt_trace.push(s.pin_out & 0x03);
+        if s.halted != 0 { break; }
+    }
+    // Extract exact 9c-per-bit symbol after pin_set_bit 1 (wait: 4c step + 4c hi/lo + 1c nop = 9c/bit!)
+    // Sample each bit's stable 2-bit symbol just before the next transition (collect distinct run values >= 3c)
+    let mut exp_phases = Vec::new();
+    let mut p = 0u8;
+    for k in (0..8).rev() {
+        if ((byte_mlt3 >> k) & 1) != 0 { p = (p + 1) & 3; }
+        exp_phases.push(p);
+    }
+    // Collect runs of length >= 2 matching consecutive symbol plateaus after setup
+    let mut runs: Vec<(u8, usize)> = Vec::new();
+    for &v in &mlt_trace {
+        if let Some(last) = runs.last_mut() {
+            if last.0 == v { last.1 += 1; continue; }
+        }
+        runs.push((v, 1));
+    }
+    // Wait: let's sample at exact cycle offset of each bit's steady `nop` (pc == bit_end)
+    let mut mlt2 = LaneRig::new("mlt3_100basetx_tx", &[byte_mlt3], 0);
+    let prog_mlt = chronos_fw::assemble_fw("mlt3_100basetx_tx");
+    let end_pc_mlt = (prog_mlt.words.len() - 2) as u8; // `nop` at bit_end
+    let mut got_phases = Vec::new();
+    for _ in 0..200 {
+        let s = mlt2.step(0);
+        if s.pc == end_pc_mlt && got_phases.len() < 8 {
+            got_phases.push(s.pin_out & 0x03);
+        }
+        if s.halted != 0 { break; }
+    }
+    assert_eq!(got_phases, exp_phases, "MLT-3 phase sequence mismatch for 0x{byte_mlt3:02x}: got {got_phases:?} exp {exp_phases:?} (runs={runs:?})");
+
+    // 2. T1 Bipolar AMI (LUT16 = 0x3CAA): 0xB5 = 1,0,1,1,0,1,0,1
+    //    Marks alternate polarity (0, 1, 0, 1, 0); spaces emit mark=0 & hold next polarity.
+    let byte_ami: u8 = 0xB5;
+    let mut ami = LaneRig::new("ami_t1_4state_tx", &[byte_ami], 0);
+    let prog_ami = chronos_fw::assemble_fw("ami_t1_4state_tx");
+    let end_pc_ami = (prog_ami.words.len() - 2) as u8;
+    let mut got_marks = Vec::new();
+    let mut mark_pols = Vec::new();
+    for _ in 0..200 {
+        let s = ami.step(0);
+        if s.pc == end_pc_ami && got_marks.len() < 8 {
+            let mark = s.pin_out & 1;
+            let pol = (s.pin_out >> 1) & 1;
+            got_marks.push(mark);
+            if mark == 1 { mark_pols.push(pol); }
+        }
+        if s.halted != 0 { break; }
+    }
+    let exp_marks: Vec<u8> = (0..8).rev().map(|k| (byte_ami >> k) & 1).collect();
+    assert_eq!(got_marks, exp_marks, "AMI mark bits mismatch: got {got_marks:?} exp {exp_marks:?}");
+    // Verify consecutive marks strictly alternate polarity!
+    for w in mark_pols.windows(2) {
+        assert_ne!(w[0], w[1], "AMI consecutive marks did not alternate polarity: {mark_pols:?}");
+    }
+    assert_eq!(mark_pols.len(), 5, "AMI expected 5 marks in 0xB5, got {mark_pols:?}");
+
+    // 3. 3-tap majority deglitcher RX (LUT16 = 0xAAE8):
+    //    Inject single-sample inverted glitches on samples 1 (1 in 0-run) and 5 (0 in 1-run)
+    //    Clean target byte: 0x0F (0,0,0,0, 1,1,1,1). Noisy samples: [0, 1*, 0, 0, 1, 0*, 1, 1]
+    //    Wait: shift_in_lut samples pin_in[2] every 2 cycles -> feed steady background + 1-sample spikes!
+    //    Using exact steady-state property: (0,0) + [0,1,0,0, 1,1,0,1] -> note transitions take 2 samples!
+    //    Feed 100% deterministic glitch pattern starting from (0,0):
+    //      s0=0 -> maj3(0,0,0)=0, next=(0,0)
+    //      s1=1 -> maj3(0,0,1)=0 (GLITCH REJECTED!), next=(1,0)
+    //      s2=0 -> maj3(1,0,0)=0, next=(0,0)
+    //      s3=0 -> maj3(0,0,0)=0, next=(0,0)
+    //      s4=1 -> maj3(0,0,1)=0 (rising edge needs 2 samples) -> wait: test exact LUT16 sequence!
+    //    Feed noisy stream [0, 1, 0, 0, 1, 1, 0, 1] -> exact maj3 output = [0, 0, 0, 0, 0, 1, 1, 1] = 0x07!
+    let mut deg = LaneRig::new("deglitch_rx", &[], 0);
+    let prog_deg = chronos_fw::assemble_fw("deglitch_rx");
+    // Locate exact PC of `shift_in_lut 1, 2 [1]` (first OP_SHIFT_IN SUB_SHF_LUT)
+    let smp_pc = prog_deg.words.iter().position(|&w| (w >> 28) == 3 && ((w >> 25) & 7) == 1).unwrap() as u8;
+    let noisy_bits = [0u8, 1, 0, 0, 1, 1, 0, 1];
+    let mut smp_idx = 0usize;
+    let mut cur_pin = 0u8;
+    for _ in 0..80 {
+        // Drive exact sample matching the cycle `shift_in_lut` executes (read pc before stepping)
+        let s = deg.step(cur_pin << 2);
+        if s.pc == smp_pc && smp_idx < noisy_bits.len() {
+            cur_pin = noisy_bits[smp_idx];
+            smp_idx += 1;
+        }
+        if s.halted != 0 { break; }
+    }
+    let rx_deg = deg.pop_rx();
+    assert_eq!(rx_deg, vec![0x07], "deglitch_rx maj3(0xAAE8) mismatch: got {rx_deg:?} exp [0x07]");
+
+    println!("OK [30] Chronos-6 4-State Mealy LUT16 (MLT-3 0x7866={got_phases:?}, AMI 0x3CAA pols={mark_pols:?}, Deglitch 0xAAE8=0x07)");
+}
+
 fn main() {
     let t0 = Instant::now();
     test_uart_tx();
@@ -2770,8 +2874,9 @@ fn main() {
     test_timing_lfsr_bert();
     test_multilane_meta_protocols();
     test_wave4_flagship_stretch();
+    test_chronos6_mealy4();
     println!(
-        "\n=== ALL 29/29 COMPLIANCE BFM SUITES (108 FIRMWARES, 0 EDGE-ONLY) PASSED IN {:.3}s ===",
+        "\n=== ALL 30/30 COMPLIANCE BFM SUITES (112 FIRMWARES, 0 EDGE-ONLY) PASSED IN {:.3}s ===",
         t0.elapsed().as_secs_f64()
     );
 }

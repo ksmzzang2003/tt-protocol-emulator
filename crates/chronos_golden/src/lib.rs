@@ -57,9 +57,11 @@ pub struct Lane {
     pub tx_fifo: VecDeque<u8>,
     pub rx_fifo: VecDeque<u8>,
 
-    // Programmable Line-Code LUT16 (idx = {line_prev_state, in_bit})
+    // Programmable 4-state Mealy Line-Code LUT16
+    // Legacy 2-state when (lut16 & 0xFFF0) == 0; full 4-state when (lut16 & 0xFFF0) != 0
     pub lut16: u16,
     pub line_prev_state: u8,
+    pub line_s1: u8,
 
     // Run-Length Counter (for USB/CAN/HDLC bit-stuffing; rlc_hit sticky until RLC_CLR / CFG_FLAGS / CFG_RLC)
     pub rlc_en: bool,
@@ -125,6 +127,7 @@ impl Lane {
             rx_fifo: VecDeque::new(),
             lut16: 0x000A, // NRZ identity
             line_prev_state: 0,
+            line_s1: 0,
             rlc_en: false,
             rlc_target_bit: 1,
             rlc_thresh: 6,
@@ -241,9 +244,13 @@ impl Lane {
     #[inline]
     pub fn lut_transform_and_rlc(&mut self, in_bit: u8) -> u8 {
         let b = in_bit & 1;
-        let idx = ((self.line_prev_state & 1) << 1) | b;
+        let mealy4 = (self.lut16 & 0xFFF0) != 0;
+        let idx = ((if mealy4 { self.line_s1 & 1 } else { 0 }) << 2)
+            | ((self.line_prev_state & 1) << 1)
+            | b;
         let out = ((self.lut16 >> idx) & 1) as u8;
         self.line_prev_state = out;
+        self.line_s1 = if mealy4 { ((self.lut16 >> (8 + idx)) & 1) as u8 } else { 0 };
         if self.rlc_en {
             if b == (self.rlc_target_bit & 1) {
                 let nc = self.rlc_cnt.saturating_add(1).min(7);
@@ -563,6 +570,7 @@ impl Lane {
                 SUB_SHF_RLC_CLR => {
                     self.rlc_cnt = 0;
                     self.rlc_hit = false;
+                    self.line_s1 = 0;
                 }
                 _ => {}
             },
@@ -668,7 +676,12 @@ impl Lane {
                 SUB_MOV_BREV16 => { let v = self.read_reg(ins.rs).reverse_bits(); self.write_reg(ins.rd, v); }
                 SUB_MOV_LD_CYC => self.write_reg(ins.rd, gcyc),
                 SUB_MOV_LD_NCO => self.write_reg(ins.rd, self.nco_acc),
-                SUB_MOV_LD_RLC => self.write_reg(ins.rd, self.rlc_cnt as u16),
+                SUB_MOV_LD_RLC => {
+                    let v = (self.rlc_cnt as u16)
+                        | ((self.rlc_hit as u16) << 3)
+                        | (((self.line_s1 & 1) as u16) << 4);
+                    self.write_reg(ins.rd, v);
+                }
                 _ => self.write_reg(ins.rd, self.deadline),
             },
 
@@ -692,6 +705,7 @@ impl Lane {
             Opcode::CfgLane => match ins.sub {
                 SUB_CFG_LUT => {
                     self.lut16 = if (ins.imm9 & 0x100) != 0 { self.read_reg(ins.rs) } else { ins.imm9 };
+                    self.line_s1 = 0;
                 }
                 SUB_CFG_RLC => {
                     self.rlc_thresh = (ins.imm9 & 7) as u8;

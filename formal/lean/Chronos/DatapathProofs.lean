@@ -173,4 +173,73 @@ theorem rlc_sticky_all_traces (lut16 : Nat) (rlcEn rlcTarget : Bool) (rlcThresh 
   | cons b rest ih =>
     exact ih _ (rlc_sticky_monotone lut16 rlcEn rlcTarget rlcThresh s b h)
 
+-- =========================================================================
+-- Chronos-6 4-State Universal Mealy LUT16 (`src/chronos_line_unit.sv`)
+-- =========================================================================
+
+structure LineState4 where
+  stateHi : Bool
+  prev    : Bool
+  rlcCnt  : Nat
+  rlcHit  : Bool
+  deriving Repr, DecidableEq
+
+/-- Exact bit-for-bit mirror of Chronos-6 `src/chronos_line_unit.sv`. -/
+def lineUnit4Step (lut16 : Nat) (rlcEn rlcTarget : Bool) (rlcThresh : Nat)
+    (s : LineState4) (inBit : Bool) : Bool × LineState4 :=
+  let mealy4En := (lut16 >>> 4) &&& 0xFFF != 0
+  let sHiEff := if mealy4En then s.stateHi else false
+  let idx := (if sHiEff then 4 else 0) + (if s.prev then 2 else 0) + (if inBit then 1 else 0)
+  let outBit := ((lut16 >>> idx) &&& 1) == 1
+  let nextStateHi := if mealy4En then (((lut16 >>> (8 + idx)) &&& 1) == 1) else false
+  let isMatch := inBit == rlcTarget
+  let incCnt := if s.rlcCnt == 7 then 7 else s.rlcCnt + 1
+  let nextCnt := if !rlcEn then s.rlcCnt else if isMatch then incCnt else 0
+  let nextHit := if !rlcEn then s.rlcHit else (s.rlcHit || (isMatch && (incCnt >= rlcThresh)))
+  (outBit, { stateHi := nextStateHi, prev := outBit, rlcCnt := nextCnt, rlcHit := nextHit })
+
+/-- Backward compatibility: any legacy 2-state LUT (`lut16[15:4] == 0`) strictly forces
+`nextStateHi = false` and matches `lineUnitStep` identically. -/
+theorem lineUnit4_legacy_compat (lut16 : Nat) (hleg : (lut16 >>> 4) &&& 0xFFF = 0)
+    (rlcEn rlcTarget : Bool) (rlcThresh : Nat) (s : LineState4) (inBit : Bool) :
+    let r4 := lineUnit4Step lut16 rlcEn rlcTarget rlcThresh s inBit
+    let r2 := lineUnitStep lut16 rlcEn rlcTarget rlcThresh
+                { prev := s.prev, rlcCnt := s.rlcCnt, rlcHit := s.rlcHit } inBit
+    r4.2.stateHi = false ∧
+    r4.1 = r2.1 ∧
+    r4.2.prev = r2.2.prev ∧
+    r4.2.rlcCnt = r2.2.rlcCnt ∧
+    r4.2.rlcHit = r2.2.rlcHit := by
+  simp [lineUnit4Step, lineUnitStep, hleg]
+
+/-- MLT-3 (`16'h7866`): hold phase on `0`, advance `(stateHi, prev) + 1 mod 4` on `1`. -/
+theorem lut16_mlt3_spec (sHi prev inBit rlcEn rlcTarget : Bool) (rlcThresh rlcCnt : Nat) (rlcHit : Bool) :
+    let r := lineUnit4Step 0x7866 rlcEn rlcTarget rlcThresh ⟨sHi, prev, rlcCnt, rlcHit⟩ inBit
+    let curPhase := (if sHi then 2 else 0) + (if prev then 1 else 0)
+    let nxtPhase := (if r.2.stateHi then 2 else 0) + (if r.2.prev then 1 else 0)
+    nxtPhase = (if inBit then (curPhase + 1) % 4 else curPhase) := by
+  cases sHi <;> cases prev <;> cases inBit <;> simp [lineUnit4Step]
+
+/-- Bipolar AMI (`16'h3CAA`): `out = inBit`, `nextStateHi = xor stateHi prev`. -/
+theorem lut16_ami_spec (sHi prev inBit rlcEn rlcTarget : Bool) (rlcThresh rlcCnt : Nat) (rlcHit : Bool) :
+    let r := lineUnit4Step 0x3CAA rlcEn rlcTarget rlcThresh ⟨sHi, prev, rlcCnt, rlcHit⟩ inBit
+    r.1 = inBit ∧ r.2.stateHi = xor sHi prev := by
+  cases sHi <;> cases prev <;> cases inBit <;> simp [lineUnit4Step]
+
+/-- 3-tap majority deglitcher (`16'hAAE8`): `out = maj3(stateHi, prev, inBit)`, `nextStateHi = inBit`. -/
+theorem lut16_maj3_deglitch_spec (sHi prev inBit rlcEn rlcTarget : Bool) (rlcThresh rlcCnt : Nat) (rlcHit : Bool) :
+    let r := lineUnit4Step 0xAAE8 rlcEn rlcTarget rlcThresh ⟨sHi, prev, rlcCnt, rlcHit⟩ inBit
+    r.1 = ((sHi && prev) || (sHi && inBit) || (prev && inBit)) ∧ r.2.stateHi = inBit := by
+  cases sHi <;> cases prev <;> cases inBit <;> simp [lineUnit4Step]
+
+/-- Universal 1-bit glitch rejection: from steady state `(v, v)`, feeding `[v, !v, v]`
+through `16'hAAE8` emits clean `[v, v, v]` and returns to steady state `(v, v)`. -/
+theorem deglitch_rejects_single_glitch (v : Bool) (rlcEn rlcTarget : Bool) (rlcThresh rlcCnt : Nat) (rlcHit : Bool) :
+    let s0 : LineState4 := ⟨v, v, rlcCnt, rlcHit⟩
+    let r1 := lineUnit4Step 0xAAE8 rlcEn rlcTarget rlcThresh s0 v
+    let r2 := lineUnit4Step 0xAAE8 rlcEn rlcTarget rlcThresh r1.2 (!v)
+    let r3 := lineUnit4Step 0xAAE8 rlcEn rlcTarget rlcThresh r2.2 v
+    r1.1 = v ∧ r2.1 = v ∧ r3.1 = v ∧ r3.2.stateHi = v ∧ r3.2.prev = v := by
+  cases v <;> simp [lineUnit4Step]
+
 end Chronos.DatapathProofs

@@ -46,6 +46,7 @@ MODULES = [
     "lane_trap_hiz",
     "isa_rtl_miter",
     "chip_top_formal",
+    "meta_dma_iso",
 ]
 
 def count_tasks(mod: str) -> int:
