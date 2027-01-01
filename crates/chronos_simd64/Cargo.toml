@@ -1,0 +1,7 @@
+[package]
+name = "chronos_simd64"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+chronos_tta = { path = "../chronos_tta" }

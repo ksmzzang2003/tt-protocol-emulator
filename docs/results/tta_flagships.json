@@ -1,0 +1,35 @@
+{
+  "lockstep_cycles": 1000000,
+  "lockstep_wall_s": 0.1155,
+  "lockstep_mcycles_per_s": 8.66,
+  "flagships_passed": 12,
+  "flagships_total": 12,
+  "flagship_results": [
+    {"name":"uart_tx","words":13,"pass":true,"detail":"10B exact 10c/bit"},
+    {"name":"spi_master_m0","words":13,"pass":true,"detail":"MOSI=0xA5 MISO=0x3C"},
+    {"name":"i2c_master_od","words":31,"pass":true,"detail":"addr=0x42 data=0x9B od_vios=0"},
+    {"name":"usb_ls_tx","words":17,"pass":true,"detail":"NRZI+RLC_hit+SE0"},
+    {"name":"eth_10base_t_tx","words":82,"pass":true,"fcs":"0x19c7f82f","tcpdump":"09:00:01.000000 IP (tos 0x0, ttl 64, id 4660, offset 0, flags [none], proto UDP (17), length 40)"},
+    {"name":"can_node_od","words":41,"pass":true,"detail":"CRC-15=0x183b od_vios=0"},
+    {"name":"modbus_rtu_tx","words":39,"pass":true,"detail":"CRC-16=0x0bc4"},
+    {"name":"ws2812b_tx","words":24,"pass":true,"detail":"T0H=24c T1H=48c"},
+    {"name":"dshot600_tx","words":29,"pass":true,"detail":"T0H=38c T1H=75c"},
+    {"name":"mlt3_100basetx_tx","words":11,"pass":true,"detail":"phases=[1,2,3,0,1,2,3,0]"},
+    {"name":"deglitch_rx","words":9,"pass":true,"detail":"0x07 exact"},
+    {"name":"meta_self_synth","words":32,"pass":true,"detail":"META_RESULT cs_high=1 t1_before=12 t1_after=20 p2_samples=36 p2_bad=0 p3_samples=36 p3_bad=0"}
+  ],
+  "word_counts": [
+    {"name":"uart_tx","words":13,"note":"8N1 TX FIFO stream (exact 10c/bit)"},
+    {"name":"spi_master_m0","words":13,"note":"Mode 0 MSB-first 1-reg full-duplex TX+RX"},
+    {"name":"i2c_master_od","words":31,"note":"HW Open-Drain START+addr+ACK+data+ACK+STOP"},
+    {"name":"usb_ls_tx","words":17,"note":"NRZI 0x0009 + RLC bit-stuff + SE0 EOP"},
+    {"name":"eth_10base_t_tx","words":82,"note":"0-jitter 6c/bit 10 Mbps Manchester + IEEE CRC-32"},
+    {"name":"can_node_od","words":41,"note":"HW Open-Drain CAN 2.0A + HW CRC-15 0x4599"},
+    {"name":"modbus_rtu_tx","words":39,"note":"Native reflected CRC-16/0xA001 = 0x0bc4"},
+    {"name":"ws2812b_tx","words":24,"note":"Real 60 MHz 24c/48c T0H/T1H (800 kHz)"},
+    {"name":"dshot600_tx","words":29,"note":"Real 60 MHz 38c/75c T0H/T1H (600 kbps)"},
+    {"name":"mlt3_100basetx_tx","words":11,"note":"4-state Mealy MLT-3 LUT16=0x7866"},
+    {"name":"deglitch_rx","words":9,"note":"0-bubble 1w loop Maj3 LUT16=0xAAE8"},
+    {"name":"meta_self_synth","words":32,"note":"Zero-Host Meta-Lane DMA rewrite T=12c->20c"}
+  ]
+}

@@ -135,10 +135,9 @@ module tt_um_chronos (
     genvar gi;
     generate
         for (gi = 0; gi < N_LANES; gi = gi + 1) begin : g_lane
-            chronos_lane #(
-                .SRAM_DEPTH(256),
+            chronos_tta_lane #(
+                .PIPE_IR(1'b1),
                 .FIFO_DEPTH(16),
-                .ADDR_W(ADDR_W),
                 .FIFO_PTR_W(4)
             ) u_lane (
                 .clk(clk),
@@ -176,15 +175,6 @@ module tt_um_chronos (
                 .trapped(lane_trapped[gi]),
                 .trap_code(lane_trap_code_flat[gi*8 +: 8]),
                 .pc_dbg(lane_pc_flat[gi*ADDR_W +: ADDR_W]),
-                .r0_dbg(),
-                .r1_dbg(),
-                .r2_dbg(),
-                .r3_dbg(),
-                .osr_dbg(),
-                .isr_dbg(),
-                .lfsr_dbg(),
-                .rlc_cnt_dbg(),
-                .rlc_hit_dbg(),
                 .status_byte(lane_status_flat[gi*8 +: 8])
             );
         end

@@ -1,0 +1,113 @@
+{
+  "pdk": "ihp-sg13cmos5l (slow_1p08V_125C.lib + real RM_IHPSG13_1P_256x32 slow.lib)",
+  "iverilog_baseline": {
+    "cycles": 100000,
+    "wall_s": 0.1217,
+    "cycles_per_s": 821953.8,
+    "kcycles_per_s": 821.95
+  },
+  "configs": [
+    {
+      "config": "chronos6_lane",
+      "sv_lines": 1121,
+      "stdcells_per_lane": 5307,
+      "area_per_lane_um2": 81434.7,
+      "dffs_per_lane": 731,
+      "synth_s": 1.49,
+      "slow_crit_ns": 15.21,
+      "slow_fmax_mhz": 65.75,
+      "crit_start": "u_sram",
+      "crit_end": "_9158_",
+      "proj_5lane_stdcells": 28035,
+      "proj_5lane_util_pct": 56.3,
+      "sby_ric3_pass": null,
+      "sby_ric3_ms": null
+    },
+    {
+      "config": "tta_direct",
+      "sv_lines": 239,
+      "stdcells_per_lane": 2852,
+      "area_per_lane_um2": 47675.7,
+      "dffs_per_lane": 491,
+      "synth_s": 0.83,
+      "slow_crit_ns": 11.25,
+      "slow_fmax_mhz": 88.89,
+      "crit_start": "u_sram",
+      "crit_end": "_4756_",
+      "proj_5lane_stdcells": 15760,
+      "proj_5lane_util_pct": 42.3,
+      "sby_ric3_pass": true,
+      "sby_ric3_ms": 950.1
+    },
+    {
+      "config": "tta_pipe",
+      "sv_lines": 239,
+      "stdcells_per_lane": 2981,
+      "area_per_lane_um2": 49873.8,
+      "dffs_per_lane": 524,
+      "synth_s": 0.85,
+      "slow_crit_ns": 8.19,
+      "slow_fmax_mhz": 122.1,
+      "crit_start": "_5006_",
+      "crit_end": "_5070_",
+      "proj_5lane_stdcells": 16405,
+      "proj_5lane_util_pct": 43.2,
+      "sby_ric3_pass": true,
+      "sby_ric3_ms": 1101.8
+    },
+    {
+      "config": "p8_direct",
+      "sv_lines": 241,
+      "stdcells_per_lane": 3356,
+      "area_per_lane_um2": 53466.6,
+      "dffs_per_lane": 514,
+      "synth_s": 0.89,
+      "slow_crit_ns": 12.77,
+      "slow_fmax_mhz": 78.31,
+      "crit_start": "u_sram",
+      "crit_end": "_6038_",
+      "proj_5lane_stdcells": 18280,
+      "proj_5lane_util_pct": 44.7,
+      "sby_ric3_pass": true,
+      "sby_ric3_ms": 1100.3
+    },
+    {
+      "config": "p8_pipe",
+      "sv_lines": 241,
+      "stdcells_per_lane": 3545,
+      "area_per_lane_um2": 56286.2,
+      "dffs_per_lane": 547,
+      "synth_s": 0.9,
+      "slow_crit_ns": 8.24,
+      "slow_fmax_mhz": 121.36,
+      "crit_start": "_6177_",
+      "crit_end": "_6391_",
+      "proj_5lane_stdcells": 19225,
+      "proj_5lane_util_pct": 45.8,
+      "sby_ric3_pass": true,
+      "sby_ric3_ms": 1218.5
+    }
+  ],
+  "code_density": {
+    "uart_tx": {
+      "chronos6_words": 14,
+      "tta_actual_words": 13
+    },
+    "spi_master_m0": {
+      "chronos6_words": 10,
+      "tta_actual_words": 13
+    },
+    "i2c_master_od": {
+      "chronos6_words": 63,
+      "tta_actual_words": 31
+    },
+    "eth_10baset_tx": {
+      "chronos6_words": 158,
+      "tta_actual_words": 82
+    },
+    "meta_self_synth": {
+      "chronos6_words": 45,
+      "tta_actual_words": 32
+    }
+  }
+}

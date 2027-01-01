@@ -10,6 +10,9 @@ members = [
     "crates/chronos_wasm",
     "crates/chronos_cellforge",
     "crates/chronos_superopt",
+    "crates/chronos_tta",
+    "crates/chronos_simd64",
+    "crates/chronos_splice",
     "sim",
 ]
 

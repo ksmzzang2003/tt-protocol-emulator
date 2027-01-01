@@ -13,7 +13,7 @@ bmc: smtbmc bitwuzla
 cover: smtbmc bitwuzla
 
 [script]
-read -formal -sv -I. chronos_fifo.sv chronos_crc32.sv chronos_line_unit.sv chronos_lane.sv chronos_xbar.sv chronos_host_spi.sv chronos_pin_matrix.sv tt_um_chronos.sv chip_top_formal_wrap.sv
+read -formal -sv -I. tta_sram_formal.v chronos_fifo.sv chronos_crc32.sv chronos_line_unit.sv chronos_tta_lane.sv chronos_xbar.sv chronos_host_spi.sv chronos_pin_matrix.sv tt_um_chronos.sv chip_top_formal_wrap.sv
 prep -top chip_top_formal_wrap
 cover: select chip_top_formal_wrap %n
 cover: chformal -cover -remove
@@ -21,11 +21,12 @@ cover: select -clear
 async2sync
 
 [files]
+wrappers/tta_sram_formal.v
 ../../src/chronos_isa_defs.svh
 ../../src/chronos_fifo.sv
 ../../src/chronos_crc32.sv
 ../../src/chronos_line_unit.sv
-../../src/chronos_lane.sv
+../../src/chronos_tta_lane.sv
 ../../src/chronos_xbar.sv
 ../../src/chronos_host_spi.sv
 ../../src/chronos_pin_matrix.sv

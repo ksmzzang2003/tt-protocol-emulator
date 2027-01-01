@@ -1,6 +1,9 @@
 name = "chronos"
 version = "0.1.0"
-defaultTargets = ["Chronos"]
+defaultTargets = ["Chronos", "ChronosMin"]
 
 [[lean_lib]]
 name = "Chronos"
+
+[[lean_lib]]
+name = "ChronosMin"
