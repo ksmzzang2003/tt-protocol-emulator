@@ -3,9 +3,23 @@
 **Tiny Tapeout × Jane Street Protocol Emulator ASIC Competition**  
 **Process:** IHP 130 nm CMOS5L (`ihp-sg13cmos5l`, 5-metal stack; routing `Metal2–Metal4`)  
 **Allocation:** `8×4` Tiny Tapeout tiles (`1,724.16 × 710.64 µm`, `1.225 mm²`)  
-**Branch:** `chronos-7` (unifying **`chronos-min`**'s signed-off 1-format TTA silicon & **`31.15 Gcyc/s`** SWAR + **`0.576 ms`** Splice engine with **`Chronos-6`**'s full verification, protocol, formal, WASM, and CI completeness)
+**Branch:** `chronos-7`
 
 ![Chronos 8x4 GDSII Layout](docs/chronos5_gds_layout.png)
+
+---
+
+## The Idea in One Page
+
+**The problem.** A protocol emulator ASIC is only as useful as the protocols it can speak, and the interesting protocols are the ones nobody listed when the chip was designed. Hard-wiring a fixed set of protocols into silicon gives speed but no future; a general-purpose CPU gives flexibility but wastes area and timing on everything except moving pins at exact cycles.
+
+**The idea: one instruction format.** Chronos-7 takes the minimalist route. Each of its five lanes is a transport-triggered machine with a single 32-bit instruction format: every instruction moves a value from a source to a destination, and that is all it does. There is no opcode zoo, no special cases per protocol. A protocol is just a short program in SRAM saying which values move where, on which cycle. The lane itself is 462 lines of SystemVerilog, down from 1,121 in the previous generation, because there is almost nothing in it that is protocol-specific.
+
+**The proof: protocols the design never saw.** Flexibility claims are cheap, so we tested the exact thing the competition asks for. In a blind synthesis test, 64 unknown protocol waveforms (half of them jittered) were generated after the design was frozen, and firmware was synthesized for each: **64/64 passed**. After the hardware freeze, a second blind challenge seeded from a public drand randomness round produced 16 novel protocols: **16/16 passed**. The 28 flagship protocols we ship (UART through 10BASE-T, CAN, SWD, JTAG) average 28.2 words and use at most 82 of the 256 words of lane SRAM, so the headroom for the next protocol is visible in the numbers, not just claimed.
+
+**Minimalism paid for itself.** Removing features did not cost performance; it bought it. The smaller lane closed timing at **75.48 MHz** in the worst process corner, above the 60 MHz nominal clock with +15.48 MHz margin, where the larger previous generation reached only 58.47 MHz and missed nominal at worst-case PVT. Area fell to **28,210 standard cells (−22.7%)**. The design passed the full Tiny Tapeout GDS flow, gate-level tests (9/9), and precheck.
+
+The rest of this document is the evidence: a measured scorecard, the design's evolution, reproduction commands, and an appendix on the verification machinery.
 
 ---
 
@@ -17,11 +31,7 @@
    - **Zero-bubble `IF|EX` prefetch (`PIPE_IR=1`)**, `5× RM_IHPSG13_1P_256x32_c2_bm_bist` foundry SRAMs (`40 Kbit`), `FIFO_DEPTH=16`, **4-state universal Mealy `LUT16`** (`MLT-3 0x7866`, `Bipolar AMI 0x3CAA`, `Maj3 deglitch 0xAAE8`), **factored single-XOR MSB+reflected CRC32**, **full 2-FF CDC on all 16 protocol inputs**, **hardware open-drain clamp** (`logical_out` fix preserving released OD pins), and **Zero-Host Autonomous Meta-Lane DMA** (`XBAR dst = 5, 6, 7`).
    - **Post-RCX 3-corner $f_{\max}$:** **`75.48 / 119.96 / 181.41 MHz`** (`0` setup / `0` hold violations @ `13.5 ns` — **`+29.1%` SS over Chronos-6**, closing `60 MHz` nominal at worst-case PVT `1.08 V / 125 °C` with **`+15.48 MHz` margin!**).
    - **Signoff PPA:** **`28,210` stdcells (`−22.7%`)**, **`3,654` DFFs (`−8.7%`)**, **`56.35%` core util (`45.10%` stdcell)**, **`1.677 m` wirelength (`−31.0%`)**, **`201,236` vias (`−31.4%`)**, **`16m 17s`** full 5-metal local signoff (`3.77×` faster than Chronos-6's `1h 01m 20s`).
-2. **Ultra-Fast Verification Loop (`348,758×` SWAR + `0.576 ms` Splice + Pure-Kernel Dual-Kernel Lean 4):**
-   - **64-way bit-sliced `u64` SWAR (`crates/chronos_simd64`):** **`640,000`** cross-check lane-cycles vs `TtaLane` (`0` mismatches), **`2,560/2,560` mutants killed in `0.0608 ms` (`60.8 µs`)**, Dynamic **`18.90 Gcyc/s`** (`211,582×` vs 5L `iverilog`), Compiled **`31.15 Gcyc/s`** (**`348,758×`** vs 5L `iverilog` / `69,750×` vs 5L-lane / `37,892×` vs 1L).
-   - **Blood-inspired Typed-Effect Incremental DAG (`crates/chronos_splice`):** `cold_full` (`5/5`): **`2,445.6 ms`**, `warm_noop` (`0/5`): **`0.576 ms` (`4,246×`)**, `splice_1_fw`: **`224.2 ms`**, `splice_1_lean` (`pluplu-clang`): **`209.0 ms`**.
-   - **Pure-Kernel Dual-Kernel Lean 4 (`formal/lean/ChronosMin.lean`):** **`33` theorems**, `0` imports, `0` `bv_decide`/`native_decide`/`sorry`, **`0` forbidden axioms** (`sorryAx`/`ofReduceBool`/`trustCompiler`), independently checked by **`pluplu-clang` (`266.6 ms`) + `aitp` (`568.8 ms`)** over **`68,728` declarations**.
-3. **Complete Submission & Verification Portfolio (Zero Thin Stubs):**
+2. **Complete Submission & Verification Portfolio (Zero Thin Stubs):**
    - **`28/28` full-fidelity semantic real-rate flagships** (`789` words total, avg `28.2w`, max **`82/256w`**, **0 edge-only checks**!), **1,000,000/1,000,000 Verilator lockstep (`0` mismatches)**, **Apple `/usr/sbin/tcpdump` decode of BOTH UDP & ICMP 10BASE-T `.pcap` frames** (`0` bad checksum), and **`28` lossless `.asm` files** in [`firmware_tta/`](firmware_tta/) (4,096/4,096 random words round-trip!).
    - **`9/9` post-PnR Gate-Level Suite** (`44,551` cycles in **`0.230 s` = `193.56 kcycles/s`**) **+ green cocotb RTL (`0.78 s`) & GL (`16.43 s`) CI**.
 
@@ -83,3 +93,13 @@ make host-sdk-test && ./scripts/test_host_sdk_silicon.sh # C99 + MicroPython SDK
 ```
 
 See [`docs/isa_reference.md`](docs/isa_reference.md), [`docs/protocol_portfolio.md`](docs/protocol_portfolio.md), [`docs/physical_limits.md`](docs/physical_limits.md), [`docs/competitive_benchmark.md`](docs/competitive_benchmark.md), and [`AI_USAGE.md`](../AI_USAGE.md).
+---
+
+## Appendix: Verification Machinery
+
+The verification loop behind the claims above, in detail:
+
+2. **Ultra-Fast Verification Loop (`348,758×` SWAR + `0.576 ms` Splice + Pure-Kernel Dual-Kernel Lean 4):**
+   - **64-way bit-sliced `u64` SWAR (`crates/chronos_simd64`):** **`640,000`** cross-check lane-cycles vs `TtaLane` (`0` mismatches), **`2,560/2,560` mutants killed in `0.0608 ms` (`60.8 µs`)**, Dynamic **`18.90 Gcyc/s`** (`211,582×` vs 5L `iverilog`), Compiled **`31.15 Gcyc/s`** (**`348,758×`** vs 5L `iverilog` / `69,750×` vs 5L-lane / `37,892×` vs 1L).
+   - **Blood-inspired Typed-Effect Incremental DAG (`crates/chronos_splice`):** `cold_full` (`5/5`): **`2,445.6 ms`**, `warm_noop` (`0/5`): **`0.576 ms` (`4,246×`)**, `splice_1_fw`: **`224.2 ms`**, `splice_1_lean` (`pluplu-clang`): **`209.0 ms`**.
+   - **Pure-Kernel Dual-Kernel Lean 4 (`formal/lean/ChronosMin.lean`):** **`33` theorems**, `0` imports, `0` `bv_decide`/`native_decide`/`sorry`, **`0` forbidden axioms** (`sorryAx`/`ofReduceBool`/`trustCompiler`), independently checked by **`pluplu-clang` (`266.6 ms`) + `aitp` (`568.8 ms`)** over **`68,728` declarations**.

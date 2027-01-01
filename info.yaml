@@ -1,9 +1,9 @@
 # Tiny Tapeout project information
 project:
-  title:        "Chronos-5 Protocol Emulator"
-  author:       "Chronos Team"
+  title:        "Chronos-7 Protocol Emulator"
+  author:       "Sumin Kim"
   discord:      ""
-  description:  "5-lane zero-bubble SRAM-programmable deterministic protocol emulator with Lean 4 + rIC3 + EQY formal verification"
+  description:  "Minimalist 5-lane 1-instruction-format transport-triggered protocol emulator: new protocols are firmware, proven by blind unknown-protocol synthesis"
   language:     "SystemVerilog"
   clock_hz:     60000000
   tiles:        "8x4"
