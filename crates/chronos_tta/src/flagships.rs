@@ -457,12 +457,14 @@ pub fn meta_self_synth(new_dly: u8) -> Vec<u32> {
 }
 
 pub fn all_flagships() -> Vec<Flagship> {
+    use crate::flagships_ext as ext;
+    let (_, br_l1) = ext::spi_to_uart_bridge_pair(10);
     vec![
         Flagship { name: "uart_tx", note: "8N1 TX FIFO stream (exact 10c/bit)", words: uart_tx(10) },
         Flagship { name: "spi_master_m0", note: "Mode 0 MSB-first 1-reg full-duplex TX+RX", words: spi_master_m0(4) },
         Flagship { name: "i2c_master_od", note: "HW Open-Drain START+addr+ACK+data+ACK+STOP", words: i2c_master_od(4) },
         Flagship { name: "usb_ls_tx", note: "NRZI 0x0009 + RLC bit-stuff + SE0 EOP", words: usb_ls_tx(4) },
-        Flagship { name: "eth_10base_t_tx", note: "0-jitter 6c/bit 10 Mbps Manchester + IEEE CRC-32", words: eth_10base_t_tx(60) },
+        Flagship { name: "eth_10base_t_tx", note: "0-jitter 6c/bit 10 Mbps Manchester UDP + IEEE CRC-32", words: eth_10base_t_tx(60) },
         Flagship { name: "can_node_od", note: "HW Open-Drain CAN 2.0A + HW CRC-15 0x4599", words: can_node_od(4) },
         Flagship { name: "modbus_rtu_tx", note: "Native reflected CRC-16/0xA001 = 0x0bc4", words: modbus_rtu_tx(4) },
         Flagship { name: "ws2812b_tx", note: "Real 60 MHz 24c/48c T0H/T1H (800 kHz)", words: ws2812b_tx() },
@@ -470,5 +472,21 @@ pub fn all_flagships() -> Vec<Flagship> {
         Flagship { name: "mlt3_100basetx_tx", note: "4-state Mealy MLT-3 LUT16=0x7866", words: mlt3_100basetx_tx() },
         Flagship { name: "deglitch_rx", note: "0-bubble 1w loop Maj3 LUT16=0xAAE8", words: deglitch_rx(8) },
         Flagship { name: "meta_self_synth", note: "Zero-Host Meta-Lane DMA rewrite T=12c->20c", words: meta_self_synth(9) },
+        Flagship { name: "uart_rx", note: "8N1 LSB-first start-edge + mid-bit RX (12c/bit)", words: ext::uart_rx(12, 4) },
+        Flagship { name: "spi_master_m3", note: "Mode 3 (CPOL=1 CPHA=1) full-duplex TX+RX", words: ext::spi_master_m3(4) },
+        Flagship { name: "spi_slave_m0", note: "External SCK/CS_N full-duplex slave", words: ext::spi_slave_m0() },
+        Flagship { name: "qspi_tx", note: "4-bit nibble-wide quad SPI TX", words: ext::qspi_tx(4, 2) },
+        Flagship { name: "i2c_slave_od", note: "HW OD START detect + addr ACK + data RX", words: ext::i2c_slave_od(0x84) },
+        Flagship { name: "onewire_tx", note: "HW OD slots + native reflected CRC-8/0x8C", words: ext::onewire_tx(2) },
+        Flagship { name: "usb_ls_rx", note: "NRZI decode + SE0 EOP check", words: ext::usb_ls_rx(6) },
+        Flagship { name: "eth_10base_t_icmp_tx", note: "0-jitter 10 Mbps Manchester ICMP + IEEE CRC-32", words: ext::eth_10base_t_icmp_tx(60) },
+        Flagship { name: "eth_10base_t_rx", note: "10 Mbps Manchester RX + IEEE CRC-32", words: ext::eth_10base_t_rx(4) },
+        Flagship { name: "modbus_rtu_rx", note: "8N1 RX + native reflected CRC-16/0xA001 (12c/bit)", words: ext::modbus_rtu_rx(12, 6) },
+        Flagship { name: "ami_t1_4state_tx", note: "4-state Mealy T1 Bipolar AMI LUT16=0x3CAA", words: ext::ami_t1_4state_tx() },
+        Flagship { name: "i2s_audio_tx", note: "Stereo I2S BCLK+LRCLK+16b L/R PCM TX", words: ext::i2s_audio_tx(4) },
+        Flagship { name: "swd_dp_read", note: "ARM SWD request + turnaround + ACK + data", words: ext::swd_dp_read(4) },
+        Flagship { name: "jtag_tap_shift", note: "IEEE 1149.1 TAP walk + TDI/TDO shift", words: ext::jtag_tap_shift(4) },
+        Flagship { name: "ps2_kbd_tx", note: "HW OD 11-bit frame + HW odd parity", words: ext::ps2_kbd_tx(4) },
+        Flagship { name: "spi_to_uart_bridge", note: "Multi-lane XBAR->UART live bridge", words: br_l1 },
     ]
 }

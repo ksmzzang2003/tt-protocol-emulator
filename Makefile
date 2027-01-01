@@ -18,20 +18,20 @@ lint-sv:
 	@source ./env.sh && \
 	  verilator --lint-only -Wall -Wno-PINCONNECTEMPTY -Wno-UNUSEDPARAM -Wno-UNUSEDSIGNAL -Wno-DECLFILENAME -Isrc \
 	    src/chronos_sram_bb.v src/chronos_fifo.sv src/chronos_crc32.sv src/chronos_line_unit.sv \
-	    src/chronos_lane.sv src/chronos_xbar.sv src/chronos_host_spi.sv src/chronos_pin_matrix.sv \
+	    src/chronos_tta_lane.sv src/chronos_xbar.sv src/chronos_host_spi.sv src/chronos_pin_matrix.sv \
 	    src/tt_um_chronos.sv --top-module tt_um_chronos && \
 	  verilator --lint-only -Wall -DSIM -DFUNCTIONAL -Wno-PINCONNECTEMPTY -Wno-UNUSEDPARAM -Wno-UNUSEDSIGNAL -Wno-DECLFILENAME -Wno-TIMESCALEMOD -Wno-UNDRIVEN -Isrc \
 	    test/sram_model/RM_IHPSG13_1P_core_behavioral_bm_bist.v \
 	    test/sram_model/RM_IHPSG13_1P_256x32_c2_bm_bist.v \
 	    src/chronos_fifo.sv src/chronos_crc32.sv src/chronos_line_unit.sv \
-	    src/chronos_lane.sv src/chronos_xbar.sv src/chronos_host_spi.sv src/chronos_pin_matrix.sv \
+	    src/chronos_tta_lane.sv src/chronos_xbar.sv src/chronos_host_spi.sv src/chronos_pin_matrix.sv \
 	    src/tt_um_chronos.sv --top-module tt_um_chronos
 
 check-freeze:
 	@./scripts/check_hardware_freeze.sh
 
 check-lean:
-	@./scripts/check_lean.sh Chronos
+	@./scripts/check_lean.sh ChronosMin
 
 bench-sim:
 	@cargo run --release -p chronos_sim --bin chronos_sim

@@ -76,7 +76,8 @@ oleans = sorted(olean_root.rglob("*.olean")) if olean_root.exists() else []
 for p in oleans:
     h.update(str(p.relative_to(root)).encode())
     h.update(p.read_bytes())
-audit_file = pathlib.Path(root) / "formal/lean/Chronos/Audit.lean"
+mod_audit = pathlib.Path(root) / f"formal/lean/{module}/Audit.lean"
+audit_file = mod_audit if mod_audit.is_file() else (pathlib.Path(root) / "formal/lean/Chronos/Audit.lean")
 h.update(b"AUDIT:")
 h.update(audit_file.read_bytes())
 h.update(f"MOD:{module}".encode())

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chronos-6 Interactive Silicon Playground (Real Rust WASM)</title>
+<title>Chronos-7 Interactive Silicon Playground (Real Rust WASM — 1-Format TTA)</title>
 <style>
   :root {
     --bg: #0b0f17;
@@ -103,22 +103,23 @@
 <body>
 <header>
   <div>
-    <h1><span>Chronos-6</span> Interactive Silicon Playground</h1>
-    <div style="font-size:12px;color:var(--muted)">Tiny Tapeout × Jane Street Protocol Emulator ASIC · <code>tt_um_chronos</code> · <code>ihp-sg13cmos5l</code> 8×4 tiles · Real Rust WASM (4-State Mealy + Meta-Lane)</div>
+    <h1><span>Chronos-7</span> Interactive Silicon Playground</h1>
+    <div style="font-size:12px;color:var(--muted)">Tiny Tapeout × Jane Street Protocol Emulator ASIC · <code>tt_um_chronos</code> · <code>ihp-sg13cmos5l</code> 8×4 tiles · Real Rust WASM (1-Format TTA + 4-State Mealy + Meta-Lane)</div>
   </div>
   <div class="badges">
     <span class="badge ok">HW-Frozen 17/17 SHA-256</span>
     <span class="badge ok">0 DRC / 0 Ant / 0 LVS</span>
-    <span class="badge ok">58.47–146.67 MHz</span>
-    <span class="badge ok" id="hdr-fw-count">39 Flagships (+73 Archive)</span>
-    <span class="badge ok" id="hdr-lean-count">436 Lean Thms</span>
-    <span class="badge ok" id="hdr-sby-count">48 SBY Tasks</span>
+    <span class="badge ok">75.48–181.41 MHz</span>
+    <span class="badge ok">28,210 cells · 16m17s</span>
+    <span class="badge ok" id="hdr-fw-count">28 Flagships (0 stubs)</span>
+    <span class="badge ok">31.15 Gcyc/s · 2,560 Mutants</span>
+    <span class="badge ok">9/9 GL · 42 SBY · 33 Lean</span>
     <a class="badge ok" href="../" style="text-decoration:none;border-color:rgba(56,189,248,0.6);color:#38bdf8;font-weight:600">3D GDS Viewer ↗</a>
   </div>
 </header>
 
 <nav>
-  <button class="active" data-tab="studio">1. Protocol Studio (39 Flagships)</button>
+  <button class="active" data-tab="studio">1. Protocol Studio (28 Flagships)</button>
   <button data-tab="hotswap">2. Live Hot-Swap Lab</button>
   <button data-tab="synth">3. Capture → Synth → Certify</button>
   <button data-tab="die">4. 8×4 Die Explorer</button>
@@ -130,10 +131,10 @@
     <div class="grid2">
       <div class="card">
         <div class="row" style="justify-content:space-between;margin-bottom:6px">
-          <h2 style="margin:0">Firmware Portfolio (<span id="fw-shown">39</span>)</h2>
+          <h2 style="margin:0">TTA Flagships (<span id="fw-shown">28</span>)</h2>
           <div class="row" style="gap:4px">
-            <button class="btn" id="btn-tier-flagship" style="padding:4px 8px;font-size:11px">Flagships (39)</button>
-            <button class="btn alt" id="btn-tier-all" style="padding:4px 8px;font-size:11px">All Archive (112)</button>
+            <button class="btn" id="btn-tier-flagship" style="padding:4px 8px;font-size:11px">Flagships (28)</button>
+            <button class="btn alt" id="btn-tier-all" style="padding:4px 8px;font-size:11px">All (28)</button>
           </div>
         </div>
         <input id="fw-search" placeholder="Search protocol (uart, can, dshot, lin, smbus…)" />
@@ -150,7 +151,7 @@
             <button class="btn" id="btn-run-sim">Run Real Rust WASM Sim</button>
           </div>
         </div>
-        <h3>Logic Analyzer Waveform (Real Rust WASM: <code>chronos_asm</code> + <code>chronos_golden::Lane</code>, up to 4,096 cycles)</h3>
+        <h3>Logic Analyzer Waveform (Real Rust WASM: <code>chronos_tta::asm</code> + <code>TtaLane</code> PIPE_IR=1, up to 4,096 cycles)</h3>
         <canvas id="cv-studio" width="900" height="220"></canvas>
         <div id="sim-summary" style="font-size:12px;color:var(--green);margin-top:6px"></div>
         <h3>Source Assembly (editable)</h3>
@@ -199,7 +200,7 @@
       <canvas id="cv-synth" width="1200" height="160" style="margin-top:10px"></canvas>
       <div id="synth-infer" style="font-size:13px;margin:10px 0;color:var(--green)"></div>
       <div class="grid2" style="grid-template-columns: 1fr 1fr">
-        <div><h3>Synthesized Chronos-5 ASM</h3><pre id="synth-asm"></pre></div>
+        <div><h3>Synthesized Chronos-7 TTA ASM</h3><pre id="synth-asm"></pre></div>
         <div><h3>Generated Lean 4 Zero-Drift Cert</h3><pre id="synth-lean"></pre></div>
       </div>
       <h3>Live Certified Benchmark Results (from <code>docs/results/</code>)</h3>
@@ -211,7 +212,7 @@
   <!-- TAB 4: 8x4 DIE EXPLORER -->
   <section id="tab-die" class="tab">
     <div class="card">
-      <h2>Chronos-6 8×4 Physical Die Explorer (<code>ihp-sg13cmos5l</code>, 1,724.16 × 710.64 µm)</h2>
+      <h2>Chronos-7 8×4 Physical Die Explorer (<code>ihp-sg13cmos5l</code>, 1,724.16 × 710.64 µm · 28,210 cells)</h2>
       <div class="stats-grid" id="die-stats"></div>
       <div class="die-wrap">
         <img src="../chronos5_gds_layout.png" alt="Chronos-5 8x4 GDS Layout" />
@@ -243,9 +244,9 @@
 <script src="data.js"></script>
 <script>
 const D = window.CHRONOS_DATA;
-document.getElementById('hdr-fw-count').textContent = `${D.benchmarks.flagship_count || 35} Flagships (+${D.benchmarks.archive_count || 73} Archive)`;
-if (D.benchmarks.lean_theorems) document.getElementById('hdr-lean-count').textContent = `${D.benchmarks.lean_theorems} Lean Thms`;
-if (D.benchmarks.sby_tasks) document.getElementById('hdr-sby-count').textContent = `${D.benchmarks.sby_tasks} SBY Tasks`;
+document.getElementById('hdr-fw-count').textContent = `${D.benchmarks.flagship_count || 28} Flagships (0 stubs)`;
+const _hl = document.getElementById('hdr-lean-count'); if (_hl && D.benchmarks.lean_theorems) _hl.textContent = `${D.benchmarks.lean_theorems} Lean Thms`;
+const _hs = document.getElementById('hdr-sby-count'); if (_hs && D.benchmarks.sby_tasks) _hs.textContent = `${D.benchmarks.sby_tasks} SBY Tasks`;
 
 // Tab switching
 document.querySelectorAll('nav button').forEach(btn => {
@@ -285,7 +286,7 @@ if (btnFlag && btnAll) {
   btnAll.onclick = () => { showOnlyFlagship = false; btnAll.classList.remove('alt'); btnFlag.classList.add('alt'); renderList(document.getElementById('fw-search').value); };
 }
 
-// Real Rust WebAssembly Chronos-6 engine (`chronos_asm` + `chronos_golden::Lane` w/ 4-state LUT16)
+// Real Rust WebAssembly Chronos-7 engine (`chronos_tta::asm` + `TtaLane` PIPE_IR=1 w/ 4-state LUT16)
 function parseNumJS(tok) {
   if (!tok) return 0;
   const s = tok.replace(/_/g, '');
@@ -505,14 +506,24 @@ runSynthDemo();
 
 // Populate live benchmark cards
 const ss = document.getElementById('synth-stats');
-const s64 = D.benchmarks.synth_64, mut = D.benchmarks.mutation, dr = D.benchmarks.drand_challenge;
+const s64 = D.benchmarks.synth_64, simd = D.benchmarks.simd64, sp = D.benchmarks.splice, dr = D.benchmarks.drand_challenge;
 if (s64) {
   ss.innerHTML += `<div class="stat"><div class="k">64-Seed Blind Synth</div><div class="v">${s64.valid_reply_ok}/${s64.seeds_tested}</div></div>`;
   ss.innerHTML += `<div class="stat"><div class="k">Glitch Trap (0xE2)</div><div class="v">${s64.glitch_reject_ok}/${s64.seeds_tested}</div></div>`;
-  ss.innerHTML += `<div class="stat"><div class="k">Lean Dual-Kernel</div><div class="v">${s64.seed0_dual_kernel_lean.pluplu_clang_ms.toFixed(0)}ms / ${s64.seed0_dual_kernel_lean.aitp_ms.toFixed(0)}ms</div></div>`;
 }
-if (mut) {
-  ss.innerHTML += `<div class="stat"><div class="k">Mutants Killed</div><div class="v">${mut.total_killed}/${mut.total_mutants} (${mut.kill_rate_pct}%)</div></div>`;
+if (D.benchmarks.lean_pluplu_ms) {
+  ss.innerHTML += `<div class="stat"><div class="k">Lean Dual-Kernel</div><div class="v">${D.benchmarks.lean_pluplu_ms.toFixed(0)}ms / ${D.benchmarks.lean_aitp_ms.toFixed(0)}ms</div></div>`;
+}
+if (simd && simd.mutant_campaign_2560) {
+  ss.innerHTML += `<div class="stat"><div class="k">SWAR Mutants</div><div class="v">${simd.mutant_campaign_2560.killed}/${simd.mutant_campaign_2560.total} (${simd.mutant_campaign_2560.wall_ms.toFixed(3)}ms)</div></div>`;
+  ss.innerHTML += `<div class="stat"><div class="k">SWAR Compiled</div><div class="v">${simd.compiled_swar.gcycles_per_s.toFixed(2)} Gcyc/s (${Math.round(simd.compiled_swar.speedup_vs_5l_iverilog_chip).toLocaleString()}×)</div></div>`;
+}
+if (sp && sp.warm_noop) {
+  ss.innerHTML += `<div class="stat"><div class="k">Splice Warm No-Op</div><div class="v">${sp.warm_noop.wall_ms.toFixed(3)} ms</div></div>`;
+}
+if (D.benchmarks.gl_suite) {
+  const g = D.benchmarks.gl_suite;
+  ss.innerHTML += `<div class="stat"><div class="k">Post-P&amp;R GL</div><div class="v">${g.tests_passed}/${g.tests_total} (${g.wall_s.toFixed(3)}s)</div></div>`;
 }
 if (D.benchmarks.atlas_proof) {
   const a = D.benchmarks.atlas_proof;
@@ -557,8 +568,8 @@ if (D.benchmarks.pin_timing_3corner) {
     rows += `<tr>
       <td><strong>${v.pvt}</strong></td>
       <td>${v.fmax_mhz.toFixed(2)} MHz</td>
-      <td>${v.power_mw_total.toFixed(2)} mW</td>
-      <td>${v.setup_clk_skew_ps.toFixed(1)} / ${v.hold_clk_skew_ps.toFixed(1)} ps</td>
+      <td>${(v.power_mw_total ?? v.power_mw?.total ?? 0).toFixed(2)} mW</td>
+      <td>${(v.setup_clk_skew_ps ?? v.setup_clock_skew_ps ?? 0).toFixed(1)} / ${(v.hold_clk_skew_ps ?? v.hold_clock_skew_ps ?? 0).toFixed(1)} ps</td>
       <td>${b.uo_out.rise_skew_ps.toFixed(1)}r / ${b.uo_out.fall_skew_ps.toFixed(1)}f ps</td>
       <td>${b.uio_out.rise_skew_ps.toFixed(1)}r / ${b.uio_out.fall_skew_ps.toFixed(1)}f ps</td>
       <td>${b.uio_oe.rise_skew_ps.toFixed(1)}r / ${b.uio_oe.fall_skew_ps.toFixed(1)}f ps</td>

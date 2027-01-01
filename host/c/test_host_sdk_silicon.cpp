@@ -11,22 +11,15 @@
 
 namespace {
 
-constexpr uint8_t OP_PIN_OP    = 0x1;
-constexpr uint8_t OP_FIFO_OP   = 0x4;
-constexpr uint8_t OP_ALU_I     = 0x6;
-constexpr uint8_t OP_MOV       = 0x7;
-constexpr uint8_t OP_JMP       = 0xB;
-constexpr uint8_t OP_HALT_TRAP = 0xF;
-constexpr uint8_t REG_R0  = 0;
-constexpr uint8_t REG_OSR = 4;
-
-static inline uint32_t enc(uint8_t op, uint8_t sub, uint8_t rd, uint8_t rs,
-                           bool side_en, uint8_t side_val, uint8_t delay, uint16_t imm9) {
-    return (uint32_t(op & 0xF) << 28) | (uint32_t(sub & 0x7) << 25) |
-           (uint32_t(rd & 0x7) << 22) | (uint32_t(rs & 0x7) << 19) |
-           (uint32_t(side_en ? 1 : 0) << 18) | (uint32_t(side_val & 0xF) << 14) |
-           (uint32_t(delay & 0x1F) << 9) | uint32_t(imm9 & 0x1FF);
+constexpr uint32_t tta_pack(uint8_t dst, uint8_t src, uint16_t imm11 = 0, bool opt = false,
+                            uint8_t delay = 0, bool side = false, uint8_t sval = 0) {
+    return (uint32_t(dst & 0xF) << 28) | (uint32_t(src & 0xF) << 24) |
+           (uint32_t(side ? 1 : 0) << 21) | (uint32_t(sval & 0xF) << 17) |
+           (uint32_t(opt ? 1 : 0) << 16) | (uint32_t(delay & 0x1F) << 11) |
+           uint32_t(imm11 & 0x7FF);
 }
+constexpr uint8_t DST_R0 = 1, DST_R1 = 2, DST_PIN_OUT = 5, DST_PIN_OE = 6, DST_TX_XBAR = 7, DST_PC_BR = 8, DST_HALT_TRAP = 15;
+constexpr uint8_t SRC_IMM = 0, SRC_R0 = 1, SRC_ADD = 5, SRC_RX_XBAR = 11;
 
 struct JitterMon {
     bool enabled = false;
@@ -38,7 +31,7 @@ struct JitterMon {
 
     void observe(uint8_t uo_out) {
         if (!enabled) return;
-        const uint64_t exp_hi[3] = {5, 7, 4};
+        const uint64_t exp_hi[3] = {6, 8, 5}; // toggle_loop(5)->12c, (7)->16c, (4)->10c
         const uint64_t exp_lo[3] = {6, 8, 5};
         for (int i = 0; i < 3; ++i) {
             uint8_t b = (uo_out >> (2 + i)) & 1U;
@@ -146,24 +139,15 @@ int main(int argc, char** argv) {
     uint8_t c1 = chronos_read_csr(&h, CHRONOS_CSR_CYC_LO);
     assert(c0 != c1);
 
-    // 3. PUSH_TX + multi-byte streaming POP_RX_FIFO burst (4 consecutive bytes, zero drop!)
-    const uint32_t p_echo4[13] = {
-        enc(OP_FIFO_OP, 0, 0, 0, false, 0, 0, 0),
-        enc(OP_MOV, 0, REG_R0, REG_OSR, false, 0, 0, 0),
-        enc(OP_ALU_I, 2, REG_R0, 0, false, 0, 0, 1),
-        enc(OP_FIFO_OP, 3, 0, REG_R0, false, 0, 0, 0),
-        enc(OP_FIFO_OP, 0, 0, 0, false, 0, 0, 0),
-        enc(OP_MOV, 0, REG_R0, REG_OSR, false, 0, 0, 0),
-        enc(OP_ALU_I, 2, REG_R0, 0, false, 0, 0, 2),
-        enc(OP_FIFO_OP, 3, 0, REG_R0, false, 0, 0, 0),
-        enc(OP_FIFO_OP, 0, 0, 0, false, 0, 0, 0),
-        enc(OP_MOV, 0, REG_R0, REG_OSR, false, 0, 0, 0),
-        enc(OP_ALU_I, 2, REG_R0, 0, false, 0, 0, 3),
-        enc(OP_FIFO_OP, 3, 0, REG_R0, false, 0, 0, 0),
-        enc(OP_HALT_TRAP, 0, 0, 0, false, 0, 0, 0),
+    // 3. PUSH_TX + multi-byte streaming POP_RX_FIFO burst (3 consecutive bytes, zero drop!)
+    const uint32_t p_echo3[13] = {
+        tta_pack(DST_R0, SRC_RX_XBAR, 0), tta_pack(DST_R1, SRC_IMM, 1), tta_pack(DST_R0, SRC_ADD), tta_pack(DST_TX_XBAR, SRC_R0, 0),
+        tta_pack(DST_R0, SRC_RX_XBAR, 0), tta_pack(DST_R1, SRC_IMM, 2), tta_pack(DST_R0, SRC_ADD), tta_pack(DST_TX_XBAR, SRC_R0, 0),
+        tta_pack(DST_R0, SRC_RX_XBAR, 0), tta_pack(DST_R1, SRC_IMM, 3), tta_pack(DST_R0, SRC_ADD), tta_pack(DST_TX_XBAR, SRC_R0, 0),
+        tta_pack(DST_HALT_TRAP, SRC_IMM, 0),
     };
     const uint8_t tx3[3] = { 0x10, 0x20, 0x30 };
-    chronos_write_sram(&h, 4, 0, p_echo4, 13);
+    chronos_write_sram(&h, 4, 0, p_echo3, 13);
     chronos_push_tx(&h, 4, tx3, 3);
     chronos_write_csr(&h, CHRONOS_CSR_RUN_MASK, 0x10);
     for (int i = 0; i < 60; ++i) sc.tick(0x01);
@@ -175,15 +159,15 @@ int main(int argc, char** argv) {
     assert(rx3[0] == 0x11 && rx3[1] == 0x22 && rx3[2] == 0x33);
 
     // 4. Live single-lane hot-swap via chronos_hot_swap_lane() with 0-cycle jitter on Lanes 0..2!
-    const uint32_t w0[3] = { enc(OP_PIN_OP,0,0,0,false,0,4,1), enc(OP_PIN_OP,0,0,0,false,0,4,0), enc(OP_JMP,0,0,0,false,0,0,0) };
-    const uint32_t w1[3] = { enc(OP_PIN_OP,0,0,0,false,0,6,1), enc(OP_PIN_OP,0,0,0,false,0,6,0), enc(OP_JMP,0,0,0,false,0,0,0) };
-    const uint32_t w2[3] = { enc(OP_PIN_OP,0,0,0,false,0,3,1), enc(OP_PIN_OP,0,0,0,false,0,3,0), enc(OP_JMP,0,0,0,false,0,0,0) };
+    const uint32_t w0[3] = { tta_pack(DST_PIN_OE, SRC_IMM, 1, true), tta_pack(DST_PIN_OUT, SRC_IMM, 8, false, 5), tta_pack(DST_PC_BR, SRC_IMM, 1, false, 5, true, 0) };
+    const uint32_t w1[3] = { tta_pack(DST_PIN_OE, SRC_IMM, 1, true), tta_pack(DST_PIN_OUT, SRC_IMM, 8, false, 7), tta_pack(DST_PC_BR, SRC_IMM, 1, false, 7, true, 0) };
+    const uint32_t w2[3] = { tta_pack(DST_PIN_OE, SRC_IMM, 1, true), tta_pack(DST_PIN_OUT, SRC_IMM, 8, false, 4), tta_pack(DST_PC_BR, SRC_IMM, 1, false, 4, true, 0) };
     const uint32_t p_v2[5] = {
-        enc(OP_FIFO_OP, 0, 0, 0, false, 0, 0, 0),
-        enc(OP_MOV, 0, REG_R0, REG_OSR, false, 0, 0, 0),
-        enc(OP_ALU_I, 2, REG_R0, 0, false, 0, 0, 5),
-        enc(OP_FIFO_OP, 3, 0, REG_R0, false, 0, 0, 0),
-        enc(OP_HALT_TRAP, 0, 0, 0, false, 0, 0, 0),
+        tta_pack(DST_R0, SRC_RX_XBAR, 0),
+        tta_pack(DST_R1, SRC_IMM, 5),
+        tta_pack(DST_R0, SRC_ADD),
+        tta_pack(DST_TX_XBAR, SRC_R0, 0),
+        tta_pack(DST_HALT_TRAP, SRC_IMM, 0),
     };
     const uint8_t tx_v2[1] = { 0xA0 };
     chronos_write_sram(&h, 0, 0, w0, 3);

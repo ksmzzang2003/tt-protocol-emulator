@@ -17,17 +17,39 @@ CSR_LANE_RUN_MASK = 0x00
 CSR_LANE_RESET_MASK = 0x01
 
 
-def enc(op, sub, rd=0, rs=0, side_en=0, side_val=0, delay=0, imm9=0):
+def tta_pack(dst, src=0, imm11=0, opt=0, delay=0, side=0, sval=0, cond=0, cinv=0):
+    """Pack a uniform 1-format 32-bit Chronos-7 TTA instruction (mirrors src/chronos_tta_lane.sv)."""
     return (
-        ((op & 0xF) << 28)
-        | ((sub & 0x7) << 25)
-        | ((rd & 0x7) << 22)
-        | ((rs & 0x7) << 19)
-        | ((side_en & 0x1) << 18)
-        | ((side_val & 0xF) << 14)
-        | ((delay & 0x1F) << 9)
-        | (imm9 & 0x1FF)
+        ((dst & 0xF) << 28)
+        | ((src & 0xF) << 24)
+        | ((cond & 0x1) << 23)
+        | ((cinv & 0x1) << 22)
+        | ((side & 0x1) << 21)
+        | ((sval & 0xF) << 17)
+        | ((opt & 0x1) << 16)
+        | ((delay & 0x1F) << 11)
+        | (imm11 & 0x7FF)
     )
+
+
+# Chronos-7 TTA Destinations
+DST_R0 = 1
+DST_R1 = 2
+DST_R2 = 3
+DST_PIN_OUT = 5
+DST_PIN_OE = 6
+DST_TX_XBAR = 7
+DST_WAIT = 9
+DST_LINE_CFG = 13
+DST_HALT_TRAP = 15
+
+# Chronos-7 TTA Sources
+SRC_IMM = 0
+SRC_R0 = 1
+SRC_R1 = 2
+SRC_R2 = 3
+SRC_ADD = 5
+SRC_RX_XBAR = 11
 
 
 class HostSpi:
@@ -119,8 +141,8 @@ class HostSpi:
 
 
 @cocotb.test()
-async def test_chronos5_smoke(dut):
-    """Verify Chronos-5 reset, 5x 256x32 SRAM burst R/W, CSRs, and 5-lane concurrent run."""
+async def test_chronos7_smoke(dut):
+    """Verify Chronos-7 TTA reset, 5x 256x32 SRAM burst R/W, CSRs, OD safety, and 5-lane concurrent run."""
     clock = Clock(dut.clk, 20, unit="ns")
     cocotb.start_soon(clock.start())
 
@@ -150,35 +172,41 @@ async def test_chronos5_smoke(dut):
     await spi.write_csr(CSR_LANE_RESET_MASK, 0x00)
     assert await spi.read_csr(CSR_LANE_RESET_MASK) == 0x00
 
-    # 3. 5-lane concurrent xbar + OD safety + FIFO DMA smoke
+    # 3. 5-lane concurrent TTA xbar + 4-state Mealy LUT16 + OD safety + FIFO DMA smoke
     p_lane0 = [
-        enc(0x6, 0, rd=0, imm9=0x3C),  # movl r0, 0x3C
-        enc(0x4, 4, rs=0, imm9=1),     # xbar_send 1, r0
-        enc(0xD, 0, imm9=0x01),        # evt_trig 0x01
-        enc(0x1, 0, imm9=1),           # pin_set 1
-        enc(0xF, 0),                   # halt
+        tta_pack(DST_PIN_OE, SRC_IMM, imm11=0x01, opt=1),       # pin_oe_byte 0x01 (uo[2])
+        tta_pack(DST_R0, SRC_IMM, imm11=0x3C),                  # movi r0, 0x3C
+        tta_pack(DST_TX_XBAR, SRC_R0, imm11=0x8 | 1),           # xbar_send 1, r0
+        tta_pack(DST_LINE_CFG, SRC_IMM, imm11=(0x01 << 2) | 3), # evt_set 0x01
+        tta_pack(DST_PIN_OUT, SRC_IMM, imm11=0x01, opt=1),      # pin_out_byte 0x01
+        tta_pack(DST_HALT_TRAP, SRC_IMM, imm11=0),              # halt
     ]
     p_lane1 = [
-        enc(0x0, 5, imm9=0x01),        # wait_evt 0x01
-        enc(0x4, 5, rd=2),             # xbar_recv r2
-        enc(0x4, 3, rs=2),             # push_rs r2
-        enc(0xD, 1, imm9=0x01),        # evt_clr 0x01
-        enc(0xF, 0),                   # halt
+        tta_pack(DST_WAIT, SRC_IMM, imm11=(2 << 8) | 0x01),     # wait_evt 0x01
+        tta_pack(DST_R2, SRC_RX_XBAR, imm11=1),                 # xbar_recv r2
+        tta_pack(DST_TX_XBAR, SRC_R2, imm11=0),                 # push_rx r2
+        tta_pack(DST_LINE_CFG, SRC_IMM, imm11=(0x01 << 10) | 3),# evt_clr 0x01 (cfg_val[15:8]=0x01)
+        tta_pack(DST_HALT_TRAP, SRC_IMM, imm11=0),              # halt
     ]
-    p_lane2 = [enc(0xF, 0)]
+    p_lane2 = [
+        tta_pack(DST_R0, SRC_IMM, imm11=0x66),                  # r0 = 0x0066
+        tta_pack(DST_R0, 9, imm11=0x78, opt=1),                 # r0 = 0x7866 (MLT-3)
+        tta_pack(DST_LINE_CFG, SRC_R0, imm11=0),                # lut_cfg 0x7866
+        tta_pack(DST_HALT_TRAP, SRC_IMM, imm11=0),              # halt
+    ]
     p_lane3 = [
-        enc(0x9, 2, imm9=0x03),        # cfg_od 0x03
-        enc(0x1, 3, imm9=0x08),        # pin_set_bit 0, 1
-        enc(0x1, 3, imm9=0x09),        # pin_set_bit 1, 1
-        enc(0x1, 3, imm9=0x00),        # pin_set_bit 0, 0
-        enc(0xF, 0),                   # halt
+        tta_pack(DST_LINE_CFG, SRC_IMM, imm11=(0x03 << 2) | 1), # od_cfg 0x03
+        tta_pack(DST_PIN_OUT, SRC_IMM, imm11=(1 << 3) | 0),     # pin_out_bit 0, 1
+        tta_pack(DST_PIN_OUT, SRC_IMM, imm11=(1 << 3) | 1),     # pin_out_bit 1, 1
+        tta_pack(DST_PIN_OUT, SRC_IMM, imm11=(0 << 3) | 0),     # pin_out_bit 0, 0
+        tta_pack(DST_HALT_TRAP, SRC_IMM, imm11=0),              # halt
     ]
     p_lane4 = [
-        enc(0x4, 0),                   # pull
-        enc(0x7, 0, rd=0, rs=4),       # mov r0, osr
-        enc(0x6, 2, rd=0, imm9=1),     # addi r0, 1
-        enc(0x4, 3, rs=0),             # push_rs r0
-        enc(0xF, 0),                   # halt
+        tta_pack(DST_R0, SRC_RX_XBAR, imm11=0),                 # pull TX FIFO -> r0
+        tta_pack(DST_R1, SRC_IMM, imm11=1),                     # movi r1, 1
+        tta_pack(DST_R0, SRC_ADD),                              # r0 = r0 + r1
+        tta_pack(DST_TX_XBAR, SRC_R0, imm11=0),                 # push_rx r0
+        tta_pack(DST_HALT_TRAP, SRC_IMM, imm11=0),              # halt
     ]
 
     for lane, prog in enumerate([p_lane0, p_lane1, p_lane2, p_lane3, p_lane4]):

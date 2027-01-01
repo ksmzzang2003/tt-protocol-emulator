@@ -11,7 +11,7 @@ PROJECT_SOURCES = \
 	chronos_fifo.sv \
 	chronos_crc32.sv \
 	chronos_line_unit.sv \
-	chronos_lane.sv \
+	chronos_tta_lane.sv \
 	chronos_xbar.sv \
 	chronos_host_spi.sv \
 	chronos_pin_matrix.sv \

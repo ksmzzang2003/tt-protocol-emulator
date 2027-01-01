@@ -1,0 +1,12 @@
+{
+  "suite": "Chronos-7 Post-PnR Gate-Level Suite",
+  "netlist": "tt_submission/tt_um_chronos.v",
+  "tests_passed": 9,
+  "tests_total": 9,
+  "total_cycles": 44551,
+  "wall_s": 0.4731,
+  "kcycles_per_s": 94.16,
+  "meta_lane_cs_high": true,
+  "meta_lane_peer_jitter_cycles": 0,
+  "live_hotswap_peer_jitter_cycles": 0
+}

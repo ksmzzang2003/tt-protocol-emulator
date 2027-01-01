@@ -278,4 +278,78 @@ theorem ws2812b_exact_800khz     : 60_000_000 / (24 + 51) = 800_000 ∧ 48 + 27 
 theorem dshot600_exact_600kbps   : 60_000_000 / (38 + 62) = 600_000 ∧ 75 + 25 = 100 := by decide
 theorem meta_toggle_periods      : 2 * (1 + 5) = 12 ∧ 2 * (1 + 9) = 20 := by decide
 
+-- 7. Chronos-7 Pure-Kernel Extensions: OD logicalOut, 1-Wire CRC-8/0x8C, NCO ppm, & 28 Flagships
+def odLogicalOut (pinOut pinOe odMask : BitVec 8) : BitVec 8 :=
+  (pinOut &&& (~~~odMask)) ||| ((~~~pinOe) &&& odMask)
+
+theorem od_logical_out_preserves_released (pinOut pinOe odMask : BitVec 8) (k : Nat) (hk : k < 8) :
+    (odLogicalOut pinOut pinOe odMask).getLsbD k =
+    (if odMask.getLsbD k then !pinOe.getLsbD k else pinOut.getLsbD k) := by
+  unfold odLogicalOut
+  simp [hk]
+  cases odMask[k] <;> cases pinOut[k] <;> cases pinOe[k] <;> rfl
+
+def onewireBit8 (c : BitVec 8) (b : Bool) : BitVec 8 :=
+  (c >>> 1) ^^^ (if xor (c.getLsbD 0) b then 0x8C#8 else 0#8)
+
+def onewireByte8 (c : BitVec 8) (b : Nat) : BitVec 8 :=
+  let s i c := onewireBit8 c (((b >>> i) &&& 1) != 0)
+  s 7 (s 6 (s 5 (s 4 (s 3 (s 2 (s 1 (s 0 c)))))))
+
+def onewireCrc8 (bs : List Nat) : BitVec 8 := bs.foldl onewireByte8 0x00#8
+
+theorem onewire_bit_equiv (c : BitVec 8) (b : Bool) :
+    crcStepFactored (c.zeroExtend 32) 0x8C#32 7 true b = (onewireBit8 c b).zeroExtend 32 := by
+  unfold crcStepFactored onewireBit8 widthMask
+  have hm : (1#32 <<< (7 + 1)) - 1#32 = 0xFF#32 := by decide
+  rw [hm]; apply BitVec.eq_of_getLsbD_eq; intro k hk
+  have h8k : (0xFF#32 : BitVec 32).getLsbD k = decide (k < 8) := by revert k hk; decide
+  have h8s : (0xFF#32 : BitVec 32).getLsbD (1 + k) = decide (1 + k < 8) := by revert k hk; decide
+  have hp : (0x8C#32 : BitVec 32).getLsbD k = (decide (k < 8) && (0x8C#8 : BitVec 8).getLsbD k) := by revert k hk; decide
+  have hp8 : ∀ (j : Nat), ¬(j < 8) → (0x8C#8 : BitVec 8).getLsbD j = false := fun j hj => BitVec.getLsbD_of_ge _ j (by omega)
+  have h0eq : (c.zeroExtend 32).getLsbD 0 = c.getLsbD 0 := by simp
+  have heq_rhs : (c.zeroExtend 32 &&& 0xFF#32).getLsbD (1 + k) = c.getLsbD (1 + k) := by
+    simp [BitVec.getLsbD_and, BitVec.getLsbD_setWidth, h8s]
+    by_cases h1 : 1 + k < 8
+    · simp [h1, show 1 + k < 32 by omega]
+    · simp [h1, BitVec.getLsbD_of_ge c (1 + k) (by omega)]
+  cases h0 : c.getLsbD 0 <;> cases b <;>
+    simp only [h0eq, h0, Bool.false_xor, Bool.true_xor, Bool.not_true,
+               Bool.false_eq_true, ↓reduceIte, BitVec.getLsbD_xor, BitVec.getLsbD_ushiftRight,
+               BitVec.getLsbD_setWidth, BitVec.getLsbD_zero, BitVec.getLsbD_and, hk, decide_true,
+               Bool.true_and, Bool.xor_false, heq_rhs, hp, h8k]
+  all_goals by_cases hlt : k < 8 <;> simp [hlt, hp8 k]
+
+theorem onewire_crc8_28FF : onewireCrc8 [0x28, 0xFF] = 0x82#8 := by
+  have h1 : onewireByte8 0x00#8 0x28 = 0xE1#8 := by decide
+  have h2 : onewireByte8 0xE1#8 0xFF = 0x82#8 := by decide
+  simp [onewireCrc8, h1, h2]
+
+-- NCO baud-rate error bounds across SS (75 MHz), typ (60 MHz), and USB (48 MHz)
+theorem nco_uart115200_75mhz_ppm :
+    let inc := 101 -- round(115200 * 65536 / 75_000_000)
+    (75_000_000 * inc - 115_200 * 65536) * 1_000_000 < 4_000 * 115_200 * 65536 := by decide
+theorem nco_uart115200_60mhz_ppm :
+    let inc := 126 -- round(115200 * 65536 / 60_000_000)
+    (115_200 * 65536 - 60_000_000 * inc) * 1_000_000 < 2_000 * 115_200 * 65536 := by decide
+theorem nco_uart921600_48mhz_ppm :
+    let inc := 1258 -- round(921600 * 65536 / 48_000_000)
+    (921_600 * 65536 - 48_000_000 * inc) * 1_000_000 < 500 * 921_600 * 65536 := by decide
+
+-- Exact 28-flagship assembled word certificates (matches docs/results/tta_flagships.json)
+def flagship28Words : List (String × Nat) := [
+  ("uart_tx", 13), ("spi_master_m0", 13), ("i2c_master_od", 31), ("usb_ls_tx", 17),
+  ("eth_10base_t_tx", 82), ("can_node_od", 41), ("modbus_rtu_tx", 39), ("ws2812b_tx", 24),
+  ("dshot600_tx", 29), ("mlt3_100basetx_tx", 11), ("deglitch_rx", 9), ("meta_self_synth", 32),
+  ("uart_rx", 16), ("spi_master_m3", 13), ("spi_slave_m0", 13), ("qspi_tx", 22),
+  ("i2c_slave_od", 33), ("onewire_tx", 27), ("usb_ls_rx", 20), ("eth_10base_t_icmp_tx", 82),
+  ("eth_10base_t_rx", 43), ("modbus_rtu_rx", 30), ("ami_t1_4state_tx", 11), ("i2s_audio_tx", 24),
+  ("swd_dp_read", 41), ("jtag_tap_shift", 36), ("ps2_kbd_tx", 23), ("spi_to_uart_bridge", 14)
+]
+
+theorem flagship28_count_eq_28 : flagship28Words.length = 28 := by decide
+theorem flagship28_total_words : (flagship28Words.map Prod.snd).sum = 789 := by decide
+theorem flagship28_all_fit_sram : flagship28Words.all (fun p => p.snd ≤ 256) = true := by decide
+theorem flagship28_max_le_82 : flagship28Words.all (fun p => p.snd ≤ 82) = true := by decide
+
 end ChronosMin

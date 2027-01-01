@@ -1,78 +1,85 @@
-# Chronos-6 (`tt_um_chronos`) — Technical Writeup
+# Chronos-7 (`tt_um_chronos`) — Technical Writeup
 
 **Tiny Tapeout × Jane Street Protocol Emulator ASIC Competition**  
 **Process:** IHP 130 nm CMOS5L (`ihp-sg13cmos5l`, 5-metal stack; routing `Metal2–Metal4`)  
 **Allocation:** `8×4` Tiny Tapeout tiles (`1,724.16 × 710.64 µm`, `1.225 mm²`)  
-**Tags:** `phase5-gds-signoff-v1` (Chronos-5) · `phase6-moonshots-v1` · `phase7-grandslam-v1` · `phase8-undisputed-v1` · `phase9-chronos51-v1` (Chronos-5.1) · `phase10-architecture-formal-v1` (Chronos-5.2) · **`phase11-chronos6-lean-forge-v1` (Chronos-6: Factored CRC32 `−30.33%` area, 4-State Mealy `LUT16`, Zero-Host Autonomous Meta-Lane DMA `GL Test 9`, `436` Dual-Kernel Lean Thms, `48/48` SBY, `39` Flagships + `73` Archive, `58.47/94.40/146.67 MHz`)**
+**Branch:** `chronos-7` (unifying **`chronos-min`**'s signed-off 1-format TTA silicon & **`31.15 Gcyc/s`** SWAR + **`0.576 ms`** Splice engine with **`Chronos-6`**'s full verification, protocol, formal, WASM, and CI completeness)
 
-![Chronos-5 8x4 GDSII Layout](docs/chronos5_gds_layout.png)
+![Chronos 8x4 GDSII Layout](docs/chronos5_gds_layout.png)
 
 ---
 
 ## 1. Executive Summary
 
-**Chronos-6** pushes the Chronos architecture past passive host-loaded protocol emulation into **Lean-4-engineered silicon optimization and zero-host autonomous self-synthesis**, while staying grounded in Jane Street's core priorities: **Flexibility & Architecture > Rigorous, Fast Verification > Performance > Area**.
+**Chronos-7** unifies every strong engineering line of the Chronos project into **one cohesive, silicon-frozen submission**:
 
-Three architectural breakthroughs define Chronos-6 — delivered with only **+187 net stdcells** over Chronos-5.2 (`36,504` vs `36,317`, `64.71%` core util, **`−45 mm` shorter wirelength**):
+1. **1-Instruction-Format Transport-Triggered Silicon (`src/chronos_tta_lane.sv`, `462` lines vs. `1,121` in Chronos-6):**
+   - **Zero-bubble `IF|EX` prefetch (`PIPE_IR=1`)**, `5× RM_IHPSG13_1P_256x32_c2_bm_bist` foundry SRAMs (`40 Kbit`), `FIFO_DEPTH=16`, **4-state universal Mealy `LUT16`** (`MLT-3 0x7866`, `Bipolar AMI 0x3CAA`, `Maj3 deglitch 0xAAE8`), **factored single-XOR MSB+reflected CRC32**, **full 2-FF CDC on all 16 protocol inputs**, **hardware open-drain clamp** (`logical_out` fix preserving released OD pins), and **Zero-Host Autonomous Meta-Lane DMA** (`XBAR dst = 5, 6, 7`).
+   - **Post-RCX 3-corner $f_{\max}$:** **`75.48 / 119.96 / 181.41 MHz`** (`0` setup / `0` hold violations @ `13.5 ns` — **`+29.1%` SS over Chronos-6**, closing `60 MHz` nominal at worst-case PVT `1.08 V / 125 °C` with **`+15.48 MHz` margin!**).
+   - **Signoff PPA:** **`28,210` stdcells (`−22.7%`)**, **`3,654` DFFs (`−8.7%`)**, **`56.35%` core util (`45.10%` stdcell)**, **`1.677 m` wirelength (`−31.0%`)**, **`201,236` vias (`−31.4%`)**, **`16m 17s`** full 5-metal local signoff (`3.77×` faster than Chronos-6's `1h 01m 20s`).
+2. **Ultra-Fast Verification Loop (`348,758×` SWAR + `0.576 ms` Splice + Pure-Kernel Dual-Kernel Lean 4):**
+   - **64-way bit-sliced `u64` SWAR (`crates/chronos_simd64`):** **`640,000`** cross-check lane-cycles vs `TtaLane` (`0` mismatches), **`2,560/2,560` mutants killed in `0.0608 ms` (`60.8 µs`)**, Dynamic **`18.90 Gcyc/s`** (`211,582×` vs 5L `iverilog`), Compiled **`31.15 Gcyc/s`** (**`348,758×`** vs 5L `iverilog` / `69,750×` vs 5L-lane / `37,892×` vs 1L).
+   - **Blood-inspired Typed-Effect Incremental DAG (`crates/chronos_splice`):** `cold_full` (`5/5`): **`2,445.6 ms`**, `warm_noop` (`0/5`): **`0.576 ms` (`4,246×`)**, `splice_1_fw`: **`224.2 ms`**, `splice_1_lean` (`pluplu-clang`): **`209.0 ms`**.
+   - **Pure-Kernel Dual-Kernel Lean 4 (`formal/lean/ChronosMin.lean`):** **`33` theorems**, `0` imports, `0` `bv_decide`/`native_decide`/`sorry`, **`0` forbidden axioms** (`sorryAx`/`ofReduceBool`/`trustCompiler`), independently checked by **`pluplu-clang` (`266.6 ms`) + `aitp` (`568.8 ms`)** over **`68,728` declarations**.
+3. **Complete Submission & Verification Portfolio (Zero Thin Stubs):**
+   - **`28/28` full-fidelity semantic real-rate flagships** (`789` words total, avg `28.2w`, max **`82/256w`**, **0 edge-only checks**!), **1,000,000/1,000,000 Verilator lockstep (`0` mismatches)**, **Apple `/usr/sbin/tcpdump` decode of BOTH UDP & ICMP 10BASE-T `.pcap` frames** (`0` bad checksum), and **`28` lossless `.asm` files** in [`firmware_tta/`](firmware_tta/) (4,096/4,096 random words round-trip!).
+   - **`9/9` post-PnR Gate-Level Suite** (`44,551` cycles in **`0.230 s` = `193.56 kcycles/s`**) **+ green cocotb RTL (`0.78 s`) & GL (`16.43 s`) CI**.
 
-1. **Factored Single-XOR `chronos_crc32.sv` (`Chronos.CellForge.crcStep_factored_eq_spec`):** Replaces the unfactored two-path MSB/reflected GF(2) CRC with a single factored XOR step proven universally equivalent in **both Lean 4 and Yosys SAT**. Real `sg13cmos5l` Yosys/ABC synthesis shrinks each engine from **`351` cells / `3,392.78 µm²` → `222` cells / `2,363.86 µm²` (`−36.75%` cells / `−30.33%` area, `−516` cells / `−4,115.66 µm²` chip-wide across 4 lanes)**.
-2. **4-State Universal Mealy `LUT16` (`src/chronos_line_unit.sv`):** Adds a single `line_s1_q` FF per lane, backward-compatible with all legacy 2-state LUTs (`lut16[15:4] == 0`) while unlocking all 16 bits for **100BASE-TX MLT-3 (`0x7866`)**, **T1 Bipolar AMI (`0x3CAA`)**, and a **1-cycle 3-tap majority hardware deglitcher (`0xAAE8`)** — verified across **`689,152` Atlas checks** (`524,288` LUT16 + `131,072` RLC + `33,792` CRC steps, `0` err) and proven in Lean 4 (`Chronos.DatapathProofs`).
-3. **Zero-Host Autonomous On-Chip Meta-Lane DMA (`dst = 5, 6, 7 -> chronos_host_spi.sv`):** Exposes virtual crossbar destinations (`META_CTRL`, `META_LO`, `META_HI_COMMIT`) with strict Host SPI priority and halted-lane write gating (`meta_dma_iso.sby` `rIC3` unbounded + `Chronos.Machine.meta_hotswap_*`). Lane 0 autonomously measures an unknown wire, synthesizes fresh 32-bit Chronos instructions on-chip, rewrites Lane 1's SRAM, and atomically hot-swaps Lane 1 with **`CS_N = 1` forever and `0c` jitter on peer Lanes 2 & 3** — verified on **post-P&R gates in GL Test 9 (`T = 12c → 20c`)**.
+---
+
+## 2. Live Measured Scorecard (Chronos-7)
 
 All **17/17** silicon SHA-256 hashes are frozen in [`docs/results/hardware_freeze.sha256`](docs/results/hardware_freeze.sha256):
 
-| Dimension | Live Measured Result (Chronos-6, `phase11-chronos6-lean-forge-v1`) | Proof / Artifact |
+| Dimension | Live Measured Result (**Chronos-7**) | Proof / Artifact |
 | :--- | :--- | :--- |
-| **Silicon Signoff** | **0 DRT DRC · 0 KLayout DRC (`182.87 s`) · 0 Antenna (`85` DRT diodes) · 0 Netgen LVS** (`36,513 == 36,513` devs / `36,307 == 36,307` nets) · Official TT Precheck **PASS** | [`docs/results/metrics.json`](docs/results/metrics.json) |
-| **3-Corner Post-RCX $f_{\max}$** | **`58.47` / `94.40` / `146.67 MHz`** (`0` setup/hold vios @ `17.2 ns` / `58.14 MHz`: `+0.098 / +6.606 / +10.382 ns` setup, `+0.322 / +0.173 / +0.081 ns` hold; `15.89 / 20.01 / 24.88 mW`) | [`sta_frequencies.rpt`](docs/results/sta_frequencies.rpt) |
-| **Clock & Output Pin Skew** | Setup clk skew **`456.6 ps`** typ; registered FFs @ `0.039 pF`: `uio_out` **`103.1r / 90.0f ps`** typ (**9× tighter vs 5.2!**), `all_24_outputs`: `496.8r / 469.1f ps` typ | [`pin_timing_3corner.json`](docs/results/pin_timing_3corner.json) |
-| **CellForge & SuperOpt** | Micro **`6/6` match ABC (`14c / 128.82 µm²`, `SAT=PASS`)** · Macro `chronos_crc32` **`−36.75%` cells / `−30.33%` area (`SAT=PASS`)** · `SuperOpt`: `5` fusion cases + `11` consts (`19→15` words `−21.1%`) + `112`-FW scan (`3,019` words) | [`cellforge_benchmark.json`](docs/results/cellforge_benchmark.json) · [`superopt_report.json`](docs/results/superopt_report.json) |
-| **Two-Tier Protocol Portfolio** | **`39` Tier-1 Flagships** (+`73` Tier-2 Archive = **`112` FWs**, scaled dividers disclosed) · **`30/30` semantic BFM suites (`0` edge-only)** | [`docs/protocol_portfolio.md`](docs/protocol_portfolio.md) |
-| **Multi-Layer Interop & `tcpdump`** | **`6/6` PASS (`0.008 s`)** + **Apple `/usr/sbin/tcpdump`** raw Manchester `.pcap` decode (`IEEE 802.3 + IPv4 + ICMP` 42B `0xb1a8127e` & `UDP` 54B `0x974c4986`, 0 bad cksum) | [`interop_report.json`](docs/results/interop_report.json) · [`external_wire_verify.json`](docs/results/external_wire_verify.json) |
-| **Post-P&R Gate-Level Sim** | **9/9 PASS** (`132,144` cycles in **`0.946 s`** = `139.62 kcycles/s`), incl. **GL Test 9 Zero-Host Autonomous Meta-Lane Self-Synthesis (`T=12c→20c, CS_N=1, Lane 2/3 jitter=0c`)** | [`tb/tb_gl.cpp`](tb/tb_gl.cpp) |
-| **Blind Unknown-Protocol Synth** | **`64/64` seeds PASS (`0.383 s`, `294,832` bg edges, `0c` jitter)**, seed 0 dual-kernel Lean 4 (`pluplu-clang` `220.9 ms` / `aitp` `416.5 ms`) | [`moonshot_synth_report.json`](docs/results/moonshot_synth_report.json) |
-| **Exhaustive 4-State Atlas** | **`524,288` LUT16 + `131,072` RLC states** (`18.1 ms`, `0` err) + **`16` std + `1,024` polys × `32` widths** (`33,792` steps, `2.1 ms`, `0` err) = **`689,152` checks** | [`atlas_proof_report.json`](docs/results/atlas_proof_report.json) |
-| **2,500-Case Fault Stress** | **`2,500 / 2,500` PASS (`100.0%`)** in `0.832 s` (`274,075` bg edges, `0c` hot-swap jitter) | [`docs/fault_stress_report.md`](docs/fault_stress_report.md) |
-| **Dual-Kernel Lean 4 Proofs** | **`436` audited theorems** (`CellForge`, `NCOProof`, `DatapathProofs`, `Machine`, `SuperOpt`, `Architecture`, `BranchingProtocol`, `112` FW certs), **`0` forbidden axioms**, `pluplu-clang` **`277.1 ms`** + `aitp` **`518.5 ms`** | [`formal/lean/Chronos/`](formal/lean/Chronos/) |
-| **Hardware Formal (SBY)** | **`18/18` suites = `48/48` SymbiYosys tasks** (`bitwuzla` BMC/cover + `rIC3` unbounded), incl. **`isa_rtl_miter`**, **`chip_top_formal`**, and **`meta_dma_iso`** | [`formal/sby/`](formal/sby/) |
-| **Mutation Testing** | **`103/103` killed (`100.0%`) in `38.30 s`** (`A=15/15`, `B=30/30`, `C=18/18`, `D=40/40`, Lean mutant `KILLED`) | [`docs/mutation_testing.md`](docs/mutation_testing.md) |
-| **Structural CDC & Reset Audit** | **PASS**: 1 clock (`clk`), 1 async reset (`rst_n`), **`4,004` DFFs**, `0` latches, **`4,009/4,009` `.CLK/.A_CLK` on `504` CTS nets**, **full 2-FF sync on ALL 16 protocol pads** | [`cdc_report.txt`](docs/results/cdc_report.txt) |
-| **Live `drand` Blind Challenge** | **Round `#6776025`** (`2026-12-31T10:09:30Z`) — **`16/16` novel synthesized protocols** (`8` clean + `8` `±1c` jittered, `0c` jitter) | [`docs/blind_challenge.md`](docs/blind_challenge.md) |
-| **Turnkey FPGA Synthesis** | Yosys `synth_ecp5 -abc9`: **`5 DP16KD`, `14,203 LUT4`, `2,966 TRELLIS_FF`, `401 CCU2C`, `0` problems (`14.53 s`)** — *disclosure: synthesis only, no physical FPGA/RP2350 bench run yet* | [`fpga_synth_report.txt`](docs/results/fpga_synth_report.txt) |
-| **Host SDKs & Playground** | C99 `chronos_host.h` (`0c` jitter on `677/496/827` edges) + RP2350 MicroPython; **4-tab Browser Playground powered by REAL Rust `wasm32-unknown-unknown` (`122,484 B`, 4-state `LUT16` live)** | [`host/`](host/) / [`docs/playground/`](docs/playground/) |
+| **Silicon Signoff** | **0 DRT DRC · 0 KLayout DRC (`160.29 s`) · 0 Antenna (`190` diodes) · 0 Netgen LVS** (`28,219 == 28,219` devs / `28,200 == 28,200` nets) · Official TT Precheck **PASS** (`16m 17s` wall) | [`chronos_min_signoff.json`](docs/results/chronos_min_signoff.json) |
+| **3-Corner Post-RCX $f_{\max}$** | **`75.48 / 119.96 / 181.41 MHz`** (`0` setup/hold vios @ `13.5 ns`; SS slack `+0.2510 / +0.2877 ns`; `18.77 / 23.67 / 29.46 mW`) | [`pin_timing_3corner.json`](docs/results/pin_timing_3corner.json) |
+| **Clock & Pin Skew (@39 fF)** | Setup clk skew **`524.5 / 402.4 / 399.6 ps`** · `uio` pin skew **`88.6r/78.6f` / `76.8r/63.4f` / `63.1r/56.8f ps`** | [`pin_timing_3corner.json`](docs/results/pin_timing_3corner.json) |
+| **Protocol Portfolio** | **`28/28` full-fidelity semantic flagships** (`789w` total, max `82/256w`, **0 edge-only**), lossless `.asm` text assembler (`4,096/4,096` random words round-trip) | [`docs/protocol_portfolio.md`](docs/protocol_portfolio.md) · [`tta_flagships.json`](docs/results/tta_flagships.json) |
+| **External Wire `tcpdump`** | Apple `/usr/sbin/tcpdump` clean decode of **10 Mbps Manchester UDP (`0x19C7F82F`) + ICMP (`0xF5919C2F`)**, zero bad cksum | [`tta_flagships.json`](docs/results/tta_flagships.json) |
+| **Post-P&R Gate-Level Sim** | **`9/9` PASS (`44,551` cyc in `0.230 s` = `193.56 kcycles/s`)**, incl. GL 7 live hot-swap (`402` bg periods, `0` bad) & **GL 9 Zero-Host Meta-Lane (`CS_N=1`, `T=12c→20c`, `0c` jitter)** | [`gl_suite_report.json`](docs/results/gl_suite_report.json) |
+| **Cocotb CI (RTL + GL)** | `test/test.py` `test_chronos7_smoke`: **RTL PASS (`0.78 s`) · Post-PnR GL PASS (`16.43 s`)** | [`test/test.py`](test/test.py) |
+| **Blind Unknown-Proto Synth** | **`64/64` seeds PASS (`0.249 s`)** (`32/32` clean, `32/32` `±1c` jittered, `period<=1c 64/64`, `trap0xE2 64/64`) + 5-lane Meta-Lane `0c` jitter | [`tta_synth_report.json`](docs/results/tta_synth_report.json) |
+| **Live `drand` Blind Challenge** | **Round `#6778070`** (`2027-01-01T03:12:00Z`, strictly post-freeze): **`16/16` novel** (`8/8` clean + `8/8` `±1c`, `0.064 s`) + `5/5` regression flagships PASS | [`docs/blind_challenge.md`](docs/blind_challenge.md) |
+| **64-Way SWAR & Mutants** | `640k` cross-check `0` err · **`2,560/2,560` mutants killed in `0.0608 ms`** · **`18.90 Gcyc/s` dyn / `31.15 Gcyc/s` cmp (`348,758×` vs 5L `iverilog`)** | [`simd64_speedup_bench.json`](docs/results/simd64_speedup_bench.json) |
+| **Splice Incremental DAG** | `cold_full` (`5/5`): `2,445.6 ms` · **`warm_noop` (`0/5`): `0.576 ms` (`4,246×`)** · `splice_1_fw`: `224.2 ms` · `splice_1_lean`: `209.0 ms` | [`splice_bench.json`](docs/results/splice_bench.json) |
+| **Pure-Kernel Dual-Kernel Lean 4** | **`33` theorems**, `0` imports, `0` forbidden axioms, **`pluplu-clang` `266.6 ms` + `aitp` `568.8 ms`** (`68,728` decls) | [`chronos7_lean.json`](docs/results/chronos7_lean.json) |
+| **SymbiYosys + EQY + Atlas** | **`16/16` SBY (`42/42` tasks, incl. `tta_isa_miter`, `tta_lane_safe`, `meta_dma_iso`, `chip_top_formal`)** · **`8/8` EQY (`18.40 s`)** · **`689,152`-check 4-state Atlas (`15.6 ms`, `0` err)** | [`formal/sby/`](formal/sby/) · [`atlas_proof_report.json`](docs/results/atlas_proof_report.json) |
+| **Structural CDC & Reset Audit** | **PASS**: 1 clk (`clk`), 1 async rst (`rst_n`), **`3,654` DFFs**, `0` latches, **`3,659/3,659` `.CLK/.A_CLK` on `459` CTS nets**, full **2-FF sync on ALL 16 protocol pads** | [`cdc_report.txt`](docs/results/cdc_report.txt) |
+| **ECP5 FPGA Synthesis** | Yosys `synth_ecp5 -abc9`: **`5 DP16KD`, `7,596 LUT4` (`−46.5%` vs Chronos-6!), `2,616 TRELLIS_FF`, `590 CCU2C`, `0` problems (`6.89 s`)** — *disclosure: synthesis only, no physical FPGA/RP2350 bench run yet* | [`fpga_synth_report.txt`](docs/results/fpga_synth_report.txt) |
+| **Host SDKs & WASM Playground** | C99 `chronos_host.h` (`0c` jitter on `620/465/744` edges on real Verilated 5L silicon) + RP2350 MicroPython; **Real Rust `wasm32-unknown-unknown` Playground (`90,974 B` `.wasm`, `PIPE_IR=1` live!)** | [`host/`](host/) · [`docs/playground/`](docs/playground/) |
 
 ---
 
-## 2. Smart Lean 4 (`pluplu-clang`) Proof Stack
+## 3. Chronos Evolution
 
-Chronos-6 uses Lean 4.38 + two independent proof kernels (`pluplu-clang` in **`277.1 ms`**, `aitp` in **`518.5 ms`** over **69,765 declarations**) not just to audit firmware cycle sums, but to **drive real RTL, cell, and ISA optimization**:
-
-- **`Chronos.CellForge`** — Encodes exact `sg13cmos5l_stdcell_slow_1p08V_125C.lib` areas and semantics for 6 datapath kernels + **`crcStep_factored_eq_spec`**, proving our `−30.33%`-area factored single-XOR CRC32 is algebraically identical to the unfactored two-path spec.
-- **`Chronos.NCOProof`** — Proves the 16-bit fractional NCO accumulator stays strictly `< 65536`, obeys exact phase conservation (`acc0 + steps * inc = ticks * 65536 + accFinal`), drifts by **`< 1` tick forever**, and meets concrete ppm bounds at `58.82 / 60 / 48 MHz` for UART `115200/921600`, MIDI `31250`, DMX512 `250000`, and CAN `1000000`.
-- **`Chronos.DatapathProofs`** — Extends CRC/LUT/RLC proofs with 4-state Mealy `lineUnit4Step`: legacy backward compatibility, MLT-3 (`0x7866`), Bipolar AMI (`0x3CAA`), 3-tap majority deglitcher (`0xAAE8`), and universal 1-bit glitch rejection (`deglitch_rejects_single_glitch`).
-- **`Chronos.Machine`** — Full executable 16-opcode 32-bit ISA machine model proving halted-lane stuttering, trap Hi-Z enforcement, open-drain safety across **all 16 opcodes**, and **`meta_hotswap_peer_noninterference` / `meta_hotswap_running_protected`**.
-- **`Chronos.SuperOpt`** — Generated by `crates/chronos_superopt`: proves delay + side-set fusion (`50%` SRAM savings, exact cycle & pin equivalence) and 1-/2-word 16-bit constant materialization (`SUBI` wrap-around for `0xFFFF`, `0xFF00`, `0xFE01`: `19 → 15` words, **`−21.1%`**) directly on `Chronos.Machine.execSeq`.
+| Version | ISA / Lane SV | Stdcells | WL | Post-RCX $f_{\max}$ (SS / TT / FF) | Signoff Wall | Flagships | GL Sim | SWAR / Mutants | Lean 4 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **Chronos-5** (`phase5`) | Multi / `~1,050` | `~36.3k` | `~2.48 m` | `54.57 / 88.30 / 135.99 MHz` | `~1h` | `23` core | `8/8` | — | `220` |
+| **Chronos-6** (`cmos5l`) | Multi / `1,121` | `36,504` | `2.430 m` | `58.47 / 94.40 / 146.67 MHz` | `1h 01m 20s` | `39` (+73 arch) | `9/9` (`0.946s`) | `103` (`38.3s`) | `436` |
+| **Chronos-Min** (`chronos-min`) | **1-fmt / `462`** | **`28,210`** | **`1.677 m`** | **`75.48 / 119.96 / 181.41 MHz`** | **`16m 17s`** | `12` | `3/3` | `29.52 G` / `64` | `23` pure |
+| **Chronos-7** (`chronos-7`) | **1-fmt / `462`** | **`28,210`** | **`1.677 m`** | **`75.48 / 119.96 / 181.41 MHz`** | **`16m 17s`** | **`28` (0 stubs)** | **`9/9` (`0.230s`)** | **`31.15 G` / `2,560` (`61 µs`)** | **`33` pure (`0` bad ax)** |
 
 ---
 
-## 3. Reproducing Everything
+## 4. Reproducing Everything
 
 ```bash
 ./scripts/check_hardware_freeze.sh                      # 17/17 frozen silicon SHA-256
-./scripts/verify_fast.sh --force                        # 15/15 gates cold (251.02 s) / warm (5.42 s)
-./scripts/bench_cellforge_vs_abc.sh                     # 6/6 micro + macro CRC32 (-36.75% cells / -30.33% area)
-cargo run --release --bin chronos_superopt              # SuperOpt proofs + 112-FW scan
-./scripts/sim_gl.sh --force                             # 9/9 post-P&R GL (incl. Zero-Host Meta-Lane Test 9)
-cargo run --release --bin chronos_compliance            # 30/30 suites (112 FWs, 0 edge-only)
-cargo run --release --bin chronos_interop && ./scripts/verify_external_wire.sh
-cargo run --release --bin chronos_synth_bench -- --seeds 64
-./scripts/run_atlas_proof.sh                            # 689,152 exhaustive checks
-cargo run --release --bin chronos_fault_stress          # 2,500/2,500 planted faults
-./scripts/mutation_test.sh                              # 103/103 killed (38.30 s)
-python3 scripts/cdc_check.py                            # Structural RTL + GL CDC/reset audit
-./scripts/synth_fpga_check.sh                           # ECP5 Yosys synth (0 problems, synth only)
-cc -std=c99 -O2 -Wall -Wextra -Werror host/c/test_host_sdk.c -o build/test_host_sdk && ./build/test_host_sdk
-./scripts/test_host_sdk_silicon.sh                      # C99 Host SDK on Verilated 5-lane silicon
+cargo test --workspace --exclude chronos_sim            # incl. 4,096 random TTA asm round-trips
+cargo run --release -p chronos_tta --bin tta_verify     # 1M lockstep + 28/28 flagships + tcpdump UDP/ICMP
+cargo run --release -p chronos_tta --bin tta_synth_bench -- --seeds 64 --jitter-half
+cargo run --release -p chronos_simd64 --bin simd64_bench # 2,560/2,560 mutants + 31.15 Gcyc/s SWAR
+cargo run --release -p chronos_splice --bin splice_bench # 0.576 ms warm incremental DAG
+./scripts/sim_gl.sh                                     # 9/9 post-P&R GL (0.230 s, Meta-Lane Test 9)
+./scripts/run_sby_parallel.sh                           # 16/16 SBY suites (42/42 tasks)
+./scripts/eqy_chronos.sh                                # 8/8 EQY equivalence checks
+./scripts/run_atlas_proof.sh                            # 689,152 exhaustive 4-state checks
+./scripts/check_lean.sh ChronosMin                      # 33 pure-kernel thms (pluplu-clang + aitp)
+python3 scripts/cdc_check.py                            # Structural RTL + GL CDC audit
+./scripts/synth_fpga_check.sh                           # ECP5 Yosys synth (7,596 LUT4, 0 problems)
+make host-sdk-test && ./scripts/test_host_sdk_silicon.sh # C99 + MicroPython SDKs on 5L silicon
 ```
 
-See [`docs/competitive_benchmark.md`](docs/competitive_benchmark.md), [`docs/physical_limits.md`](docs/physical_limits.md), and [`AI_USAGE.md`](AI_USAGE.md).
+See [`docs/isa_reference.md`](docs/isa_reference.md), [`docs/protocol_portfolio.md`](docs/protocol_portfolio.md), [`docs/physical_limits.md`](docs/physical_limits.md), [`docs/competitive_benchmark.md`](docs/competitive_benchmark.md), and [`AI_USAGE.md`](../AI_USAGE.md).

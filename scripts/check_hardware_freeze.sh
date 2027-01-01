@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Cryptographic Hardware Freeze check for signed-off Chronos-6 silicon (phase11-chronos6-lean-forge-v1).
+# Cryptographic Hardware Freeze check for signed-off Chronos-7 silicon (1-Format TTA Silicon Freeze).
 # Ensures RTL, SRAM blackbox, LibreLane config, SDC, PDN, and info.yaml stay bit-for-bit frozen
 # while firmware, formal proofs, benchmarks, browser demos, and host SDKs iterate rapidly.
 #
@@ -18,7 +18,7 @@ FROZEN_FILES=(
   "src/chronos_fifo.sv"
   "src/chronos_crc32.sv"
   "src/chronos_line_unit.sv"
-  "src/chronos_lane.sv"
+  "src/chronos_tta_lane.sv"
   "src/chronos_xbar.sv"
   "src/chronos_host_spi.sv"
   "src/chronos_pin_matrix.sv"
@@ -46,4 +46,4 @@ if [ ! -f "$MANIFEST" ]; then
 fi
 
 shasum -a 256 -c "$MANIFEST" >/dev/null
-echo "OK   [hw-freeze] ${#FROZEN_FILES[@]}/${#FROZEN_FILES[@]} frozen silicon files match Chronos-6 (phase11-chronos6-lean-forge-v1) SHA-256"
+echo "OK   [hw-freeze] ${#FROZEN_FILES[@]}/${#FROZEN_FILES[@]} frozen silicon files match Chronos-7 (1-Format TTA Silicon Freeze) SHA-256"

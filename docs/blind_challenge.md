@@ -1,20 +1,20 @@
-# Live `drand` Post-Freeze Blind Challenge (Chronos-5.1)
+# Live `drand` Post-Freeze Blind Challenge (Chronos-7)
 
-Proves **Chronos-5.1** generalizes cleanly to **16 fresh post-beacon custom synthesized protocols** (`8` clean + `8` `±1c` jittered, single-burst `FIFO_DEPTH=16`, zero `3*T` probe cheat) derived strictly from live `drand` randomness after the hardware freeze.
+Proves **Chronos-7 (1-format TTA silicon)** generalizes cleanly to **16 fresh post-beacon custom synthesized protocols** (`8` clean + `8` `±1c` jittered, single-burst `FIFO_DEPTH=16`, zero `3*T` probe cheat) derived strictly from live `drand` randomness after the hardware freeze.
 
 ## Beacon Provenance
 
 | Field | Value |
 | :--- | :--- |
-| Hardware Freeze | `Chronos-5.1 (phase8-undisputed-v1)` (`manifest sha256: 8f5037d87dd9a856...`) |
-| Freeze Timestamp (UTC) | `2026-12-31T10:09:13+00:00` |
+| Hardware Freeze | `Chronos-7 (1-Format TTA Silicon Freeze)` (`manifest sha256: eb34095b2907813d...`) |
+| Freeze Timestamp (UTC) | `2027-01-01T03:02:44+00:00` |
 | Live `drand` Endpoint | `https://api.drand.sh/public/latest` |
-| `drand` Round | **`6776025`** |
-| `drand` Timestamp (UTC) | `2026-12-31T10:09:30+00:00` (**post-freeze verified**) |
-| Randomness (SHA-256) | `12c8cace6491e5b1c985b52a1cad0955fa0f6cb73abe08fd0d816fddc8e7bbdd` |
-| Signature (BLS12-381) | `b95831ec18eff2a686f566c2a5e9a2dd...12f84eebf9aef93f` |
+| `drand` Round | **`6778070`** |
+| `drand` Timestamp (UTC) | `2027-01-01T03:12:00+00:00` (**post-freeze verified**) |
+| Randomness (SHA-256) | `8f43616e028feb63ec7da68c31dded522f6ff9d35219ff347d156a97277f6195` |
+| Signature (BLS12-381) | `b4eb70fd8763553d13137c2766b0079b...6a22a786f9ac1f54` |
 
-## 16 Novel Synthesized Protocols (Post-Beacon `chronos_synth_bench`, Single-Burst FIFO16)
+## 16 Novel Synthesized Protocols (Post-Beacon `tta_synth_bench`, Single-Burst FIFO16)
 
 | Metric | Live Result |
 | :--- | :---: |
@@ -24,29 +24,27 @@ Proves **Chronos-5.1** generalizes cleanly to **16 fresh post-beacon custom synt
 | Period accuracy (`<= 1c`) | **16 / 16** |
 | Valid frame replies | **16 / 16** |
 | Malformed glitch traps (`0xE2`) | **16 / 16** |
-| Live hot-swap `0`-cycle jitter | **16 / 16** (73,489 bg edges) |
-| Seed #0 `pluplu-clang` | **`207.6 ms`** |
-| Seed #0 `aitp` | **`427.5 ms`** |
-| Wall time (16 full-chip runs) | `0.111 s` |
+| 5-Lane Meta-Lane hot-swap | `META_RESULT cs_high=1 t1_before=12 t1_after=20 p2_samples=36 p2_bad=0 p3_samples=36 p3_bad=0` |
+| Wall time (16 runs) | `0.064 s` |
 
 ### Derived 64-bit Novel Protocol Seeds
 
 ```text
-708be5c76f54327c, 3944f02e3417a2f3, e89018424123195e, f5ecfdd51421364b, e5a5e4673c5b6d96, cd9cc64ec7cd1d81, a6757a34433f5b07, c700851bd9a201bf, ed0d0c0b6c2c3b32, 6c7ff7f7cd8ce4d7, 9d9390d071994e8b, 0b0f7e06b53b521e, 98a17c3deb0fa33d, 47dbd6c24afef5df, 13d23171d1a64d9c, 372b29154bc4ebc3
+cb37046899de8e83, 740b8b176ca74ae3, 044abfd71869e733, c94f678b5ee1fa5c, 625b7c30b3a1e094, 41d44e0b9564bf4d, 18f5bda0408559d8, e122131023763b7a, fabce46eb3478b2a, 9af26c80c044632a, 156685ee37632f37, 03a4333dd11e9752, f2f3165f44653efe, 9b155b5c4027d9f1, 232df5e74248c3a3, eb47faf36dd82935
 ```
 
-## Separate Regression Spot-Checks (Existing Firmware Pool — NOT Novel Protocols)
+## Separate Regression Spot-Checks (28-Flagship Pool)
 
-| Firmware | Compliance Suite | Result |
-| :--- | :---: | :---: |
-| `lin_responder` | Suite 20 | **PASS** |
-| `j1850_vpw_tx` | Suite 20 | **PASS** |
-| `dmx512_tx` | Suite 20 | **PASS** |
-| `spi_flash_read` | Suite 22 | **PASS** |
-| `mil1553_bc` | Suite 20 | **PASS** |
+| Flagship | Result |
+| :--- | :---: |
+| `usb_ls_rx` | **PASS** |
+| `eth_10base_t_icmp_tx` | **PASS** |
+| `uart_tx` | **PASS** |
+| `modbus_rtu_tx` | **PASS** |
+| `deglitch_rx` | **PASS** |
 
 ## Reproduce
 
 ```bash
-./target/release/chronos_synth_bench --seed 708be5c76f54327c,3944f02e3417a2f3,e89018424123195e,f5ecfdd51421364b,e5a5e4673c5b6d96,cd9cc64ec7cd1d81,a6757a34433f5b07,c700851bd9a201bf,ed0d0c0b6c2c3b32,6c7ff7f7cd8ce4d7,9d9390d071994e8b,0b0f7e06b53b521e,98a17c3deb0fa33d,47dbd6c24afef5df,13d23171d1a64d9c,372b29154bc4ebc3 --jitter-half
+./target/release/tta_synth_bench --seed cb37046899de8e83,740b8b176ca74ae3,044abfd71869e733,c94f678b5ee1fa5c,625b7c30b3a1e094,41d44e0b9564bf4d,18f5bda0408559d8,e122131023763b7a,fabce46eb3478b2a,9af26c80c044632a,156685ee37632f37,03a4333dd11e9752,f2f3165f44653efe,9b155b5c4027d9f1,232df5e74248c3a3,eb47faf36dd82935 --jitter-half
 ```

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Structural Clock-Domain Crossing (CDC), Reset, and Input-Synchronizer Audit
-for frozen Chronos-5 RTL (`src/*.sv`) and flattened post-P&R netlist (`tt_submission/tt_um_chronos.v`).
+for frozen Chronos-7 RTL (`src/*.sv`) and flattened post-P&R netlist (`tt_submission/tt_um_chronos.v`).
 """
 import os
 import pathlib
@@ -15,8 +15,8 @@ OUT_FILE = ROOT / "docs" / "results" / "cdc_report.txt"
 
 def audit_rtl():
     sv_files = sorted(SRC_DIR.glob("*.sv"))
-    # Exclude smoke_lane.sv (Phase 0 microbenchmark, not part of chip)
-    sv_files = [p for p in sv_files if p.name != "smoke_lane.sv"]
+    # Exclude smoke_lane.sv (Phase 0 microbenchmark) and legacy chronos_lane.sv (not part of Chronos-7 chip)
+    sv_files = [p for p in sv_files if p.name not in ("smoke_lane.sv", "chronos_lane.sv")]
 
     findings = []
     clocks = set()
@@ -143,7 +143,7 @@ def main():
 
     lines = [
         "======================================================================",
-        " Chronos-5 Structural CDC, Reset & Input-Synchronizer Audit Report",
+        " Chronos-7 Structural CDC, Reset & Input-Synchronizer Audit Report",
         "======================================================================",
         "",
         "[1] Frozen RTL Analysis (src/*.sv, excluding smoke_lane.sv)",
@@ -179,7 +179,7 @@ def main():
     lines += [
         "",
         "[3] Architectural CDC Notes",
-        "  - Chronos-5 is strictly single-clock-domain (`clk`): zero internal CDC crossings.",
+        "  - Chronos-7 is strictly single-clock-domain (`clk`): zero internal CDC crossings.",
         "  - Host SPI (`ui_in[0..2]` = CS_N, SCK, MOSI) is oversampled synchronously in `clk`",
         "    using dedicated multi-FF synchronizers (`cs_sync_q` 2-FF, `sck_sync_q` 3-FF edge",
         "    detector, `mosi_sync_q` 2-FF) with zero derived clocks.",

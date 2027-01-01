@@ -84,9 +84,7 @@ version = "0.1.0"
 name = "chronos_wasm"
 version = "0.1.0"
 dependencies = [
- "chronos_asm",
- "chronos_golden",
- "isa_spec",
+ "chronos_tta",
 ]
 
 [[package]]

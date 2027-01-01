@@ -7,6 +7,4 @@ edition.workspace = true
 crate-type = ["cdylib"]
 
 [dependencies]
-isa_spec = { path = "../isa_spec" }
-chronos_asm = { path = "../chronos_asm" }
-chronos_golden = { path = "../chronos_golden" }
+chronos_tta = { path = "../chronos_tta" }

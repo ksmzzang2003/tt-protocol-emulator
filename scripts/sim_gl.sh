@@ -52,7 +52,7 @@ HASH_INPUTS=(
   "$ROOT/test/sram_model/RM_IHPSG13_1P_core_behavioral_bm_bist.v"
   "$ROOT/test/sram_model/RM_IHPSG13_1P_256x32_c2_bm_bist.v"
   "$GL_NETLIST"
-  "$ROOT/tb/tb_gl.cpp"
+  "$ROOT/sim/tta/tta_gl_suite.cpp"
   "$ROOT/scripts/sim_gl.sh"
 )
 if [ "${#EXTRA_SOURCES[@]}" -gt 0 ]; then
@@ -85,10 +85,11 @@ else
   if [ "${#EXTRA_SOURCES[@]}" -gt 0 ]; then
     V_ARGS+=("${EXTRA_SOURCES[@]}")
   fi
-  V_ARGS+=("$GL_NETLIST" "$ROOT/tb/tb_gl.cpp")
+  V_ARGS+=("$GL_NETLIST" "$ROOT/sim/tta/tta_gl_suite.cpp")
   verilator "${V_ARGS[@]}"
   echo "$BUILD_DIGEST" > "$BUILD_STAMP"
 fi
 
-echo "=== [3/3] Running post-P&R gate-level verification suite ==="
-"$BIN"
+echo "=== [3/3] Dumping Chronos-7 GL hexes & running 9/9 post-P&R gate-level suite ==="
+cargo run --release -q -p chronos_tta --bin dump_gl_hex -- "$ROOT/build/gl_hex"
+"$BIN" "$ROOT/build/gl_hex"

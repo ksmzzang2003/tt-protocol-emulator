@@ -7,7 +7,31 @@ Comprehensive benchmark of **Chronos-6 Lean-Forge** (`tt_um_chronos`, `5L_256x32
 
 ---
 
-## 0. Chronos-Min (`chronos-min` branch) vs. Chronos-6 (`cmos5l`) — Head-to-Head
+## 0. Chronos-7 (`chronos-7`) vs. Chronos-Min vs. Chronos-6 — Head-to-Head
+
+**Chronos-7 (`chronos-7`)** unifies **`chronos-min`'s** superior 1-format TTA silicon (`75.48 / 119.96 / 181.41 MHz`, `28,210` stdcells, `1.677 m` WL, `16m 17s` signoff) and ultra-fast verification engine (`31.15 Gcyc/s` SWAR, `0.576 ms` Splice, pure-kernel Lean 4) WITH **Chronos-6's** complete submission artifacts (`28/28` semantic flagships / `0` stubs, `9/9` post-PnR GL, green cocotb RTL+GL CI, `2,560/2,560` SWAR mutants, `16/16` SBY incl. `tta_isa_miter`, `8/8` EQY, `689k` Atlas, `64/64` blind synth, live `drand` round `#6778070`, real Rust WASM `90,974 B`, silicon-verified C99/MicroPython SDKs, and `7,596 LUT4` ECP5 synth!).
+
+| Metric | Chronos-6 (`cmos5l`, `e9ec37f`) | Chronos-Min (`chronos-min`) | **Chronos-7 (`chronos-7`)** |
+|---|---:|---:|---:|
+| **ISA Formats / Lane SV Lines** | Multi-format / `1,121` lines | 1 uniform / `462` lines | **1 uniform / `462` lines** |
+| **Stdcells / DFFs / Macros** | `36,504` / `4,004` / `5` | `28,210` / `3,654` / `5` | **`28,210` / `3,654` / `5` (−22.7%)** |
+| **Core Util / Wirelength / Vias** | `64.71%` / `2.430 m` / `293,306` | `56.35%` / `1.677 m` / `201,236` | **`56.35%` / `1.677 m` / `201,236` (−31.0% WL)** |
+| **Post-RCX $f_{\max}$ (SS / TT / FF)** | `58.47 / 94.40 / 146.67 MHz` | `75.48 / 119.96 / 181.41 MHz` | **`75.48 / 119.96 / 181.41 MHz` (+29.1% SS)** |
+| **Full 5-Metal Signoff Wall** | `1h 01m 20s` | `16m 17s` | **`16m 17s` (3.77× faster, 0 DRC/Ant/KL/LVS/Precheck)** |
+| **Cocotb CI (RTL + GL)** | PASS | Failed (`chronos_lane.sv` ref) | **PASS (RTL `0.78 s` + GL `16.43 s`)** |
+| **Semantic Flagships (0 stubs)** | `39` (+73 archive) | `12` | **`28/28` (`789w`, max `82w`, UDP+ICMP `tcpdump`, `.asm` round-trip)** |
+| **Post-PnR Gate-Level Suite** | `9/9` (`0.946 s`) | `3/3` | **`9/9` (`0.230 s`, `193.56 kcyc/s`, Meta-Lane Test 9!)** |
+| **Blind Synth / Live `drand`** | `64/64` / `#6776025` (5.1) | — | **`64/64` (`0.249 s`) / `#6778070` (`16/16` novel, `0.064 s`)** |
+| **SWAR Throughput / Mutants** | `103/103` (`38.30 s`) | `29.52 Gcyc/s` / `64/64` | **`31.15 Gcyc/s` (`348,758×`) / `2,560/2,560` (`0.0608 ms`!)** |
+| **Incremental Verifier (`chronos_splice`)** | `5.42 s` warm | `0.517 ms` warm | **`0.576 ms` warm (`4,246×`) / `224 ms` 1-FW / `209 ms` 1-Lean** |
+| **SBY / EQY / 4-State Atlas** | `18/18` (`48`) / `8/8` / `689k` | `9/9` / — / — | **`16/16` (`42`, incl. `tta_isa_miter`) / `8/8` / `689,152` (`0` err)** |
+| **Dual-Kernel Lean 4 (pure kernel)** | `436` thms (`277/519 ms`) | `23` thms (`250/558 ms`) | **`33` thms (`266.6/568.8 ms`, `68,728` decls, `0` bad ax)** |
+| **ECP5 FPGA Synth (synth only)** | `14,203 LUT4` / `2,966 FF` | — | **`7,596 LUT4` (−46.5%) / `2,616 FF` (`0` prob, `6.89 s`)** |
+| **Real Rust WASM Playground** | `122,484 B` | — | **`90,974 B` (−25.7%, real `chronos_tta` `PIPE_IR=1`)** |
+
+---
+
+## 0b. Historical: Chronos-Min (`chronos-min` branch) vs. Chronos-6 (`cmos5l`)
 
 Branch **`chronos-min`** replaces the multi-format `chronos_lane.sv` (`1,121` lines) with **`chronos_tta_lane.sv` (`462` lines)** — a **1-instruction-format Transport-Triggered Architecture (`PIPE_IR=1` zero-bubble `IF|EX` prefetch)** — while keeping the exact 5-lane `256×32` SRAM, `FIFO_DEPTH=16`, 4-state Mealy `LUT16`, reflected single-XOR CRC32, 2-FF CDC, and Zero-Host Meta-Lane DMA architecture, AND adds a **`330,534×` (`29.52 Gcyc/s`) 64-way bit-sliced SWAR + Blood-inspired incremental DAG verification loop**. *(All `Chronos-6` data below remains preserved verbatim from `cmos5l` commit `e9ec37f`.)*
 

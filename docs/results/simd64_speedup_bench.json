@@ -8,28 +8,33 @@
   },
   "crosscheck": {
     "lane_cycles": 640000,
-    "wall_s": 0.0120,
+    "wall_s": 0.0148,
     "mismatches": 0
   },
   "mutant_sweep_64": {
     "killed": 64,
     "total": 64,
-    "wall_ms": 0.0065
+    "wall_ms": 0.0298
+  },
+  "mutant_campaign_2560": {
+    "killed": 2560,
+    "total": 2560,
+    "wall_ms": 0.0366
   },
   "dynamic_swar": {
     "lane_cycles": 614400000,
-    "wall_s": 0.0264,
-    "gcycles_per_s": 23.287,
-    "speedup_vs_5l_iverilog_lane": 52147.7,
-    "speedup_vs_1l_iverilog": 28329.8,
-    "speedup_vs_5l_iverilog_chip": 260744.2
+    "wall_s": 0.0416,
+    "gcycles_per_s": 14.753,
+    "speedup_vs_5l_iverilog_lane": 33037.6,
+    "speedup_vs_1l_iverilog": 17948.0,
+    "speedup_vs_5l_iverilog_chip": 165191.5
   },
   "compiled_swar": {
     "lane_cycles": 614400000,
-    "wall_s": 0.0200,
-    "gcycles_per_s": 30.792,
-    "speedup_vs_5l_iverilog_lane": 68954.3,
-    "speedup_vs_1l_iverilog": 37460.1,
-    "speedup_vs_5l_iverilog_chip": 344779.2
+    "wall_s": 0.0301,
+    "gcycles_per_s": 20.384,
+    "speedup_vs_5l_iverilog_lane": 45646.3,
+    "speedup_vs_1l_iverilog": 24797.8,
+    "speedup_vs_5l_iverilog_chip": 228236.8
   }
 }

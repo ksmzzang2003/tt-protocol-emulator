@@ -13,7 +13,9 @@
 
 use std::collections::VecDeque;
 
+pub mod asm;
 pub mod flagships;
+pub mod flagships_ext;
 
 // ---- Destinations (bits 31:28) ----
 pub const DST_NOP: u8 = 0;

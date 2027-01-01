@@ -29,24 +29,22 @@ sby_dir = root / "formal/sby"
 cache_dir = root / "build/cache"
 
 MODULES = [
-    "smoke_lane",
     "chronos_fifo",
     "chronos_crc32",
     "chronos_line_unit",
     "chronos_xbar",
     "chronos_host_spi",
     "chronos_pin_matrix",
-    "chronos_lane",
     "host_spi_protect",
     "pin_reclaim_iso",
     "xbar_arb_fair",
     "crc_widths",
     "line_rlc_seq",
     "fifo_seq_order",
-    "lane_trap_hiz",
-    "isa_rtl_miter",
-    "chip_top_formal",
     "meta_dma_iso",
+    "tta_lane_safe",
+    "tta_isa_miter",
+    "chip_top_formal",
 ]
 
 def count_tasks(mod: str) -> int:

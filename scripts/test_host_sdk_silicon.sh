@@ -20,7 +20,7 @@ verilator --cc --exe --build -j 0 --Mdir "$OUT" \
   "$ROOT/src/chronos_fifo.sv" \
   "$ROOT/src/chronos_crc32.sv" \
   "$ROOT/src/chronos_line_unit.sv" \
-  "$ROOT/src/chronos_lane.sv" \
+  "$ROOT/src/chronos_tta_lane.sv" \
   "$ROOT/src/chronos_xbar.sv" \
   "$ROOT/src/chronos_host_spi.sv" \
   "$ROOT/src/chronos_pin_matrix.sv" \

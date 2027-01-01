@@ -243,6 +243,87 @@ fn run_mutant_sweep_64() -> (usize, usize, f64) {
     (killed.count_ones() as usize, 64, dt_ms)
 }
 
+/// 2B. 40-batch x 64-way = 2,560 planted-fault / mutant parallel SWAR campaign!
+/// Covers ALU (ADD/SUB/XOR/AND), shifts/MOVH, CRC32 (MSB+reflected), 4-state Mealy LUT16,
+/// delay counters, pin out/OE, OD clamping, trap Hi-Z, flags, and guard predicates.
+fn run_mutant_campaign_2560() -> (usize, usize, f64) {
+    const N_BATCHES: usize = 40;
+    const TOTAL: usize = N_BATCHES * 64;
+    let base_prog = [
+        TtaInsn::movi(DST_R0, 0x155),
+        TtaInsn::movi(DST_R1, 0x0AA),
+        TtaInsn::mov(DST_R2, SRC_ADD),
+        TtaInsn::mov(DST_R3, SRC_XOR),
+        TtaInsn::mov(DST_R2, SRC_SUB),
+        TtaInsn::mov(DST_R3, SRC_AND),
+        TtaInsn::od_cfg(0x0F),
+        TtaInsn::pin_oe_byte(SRC_IMM, 0x0F),
+        TtaInsn::pin_out_byte(SRC_IMM, 0x0A),
+        TtaInsn::shf_out(0, false, true, true),
+        TtaInsn::crc_step(SRC_R0, 1),
+        TtaInsn::pin_out_bit(1, SRC_IMM, 1),
+        TtaInsn::trap(0x42),
+    ];
+    let pin_in = [0xAAAA_5555_1234_5678u64; 8];
+    let t0 = Instant::now();
+    let mut total_killed = 0usize;
+    for batch in 0..N_BATCHES {
+        let mut gold = Simd64Lane::new();
+        let mut muts = Simd64Lane::new();
+        let mut killed: u64 = 0;
+        let class = batch % 10;
+        for (step, &ins) in base_prog.iter().enumerate() {
+            gold.exec_insn_all(ins, &pin_in);
+            muts.exec_insn_all(ins, &pin_in);
+            if (step == 2 && class == 0) || (step == 3 && class == 1) ||
+               (step == 4 && class == 2) || (step == 5 && class == 3) {
+                let reg = if class == 0 || class == 2 { 2 } else { 3 };
+                for m in 0..64 { muts.r[reg][m & 15] ^= 1u64 << m; }
+            } else if step == 8 && class == 4 {
+                for m in 0..64 {
+                    let b = m & 3;
+                    muts.pin_out[b] |= 1u64 << m;
+                    muts.pin_oe[b] |= 1u64 << m;
+                    muts.od_vios |= muts.od_mask[b] & muts.pin_out[b] & muts.pin_oe[b];
+                }
+            } else if step == 9 && class == 5 {
+                let flip = !0u64;
+                if (batch & 1) == 0 { muts.line_p ^= flip; } else { muts.line_s1 ^= flip; }
+            } else if step == 10 && class == 6 {
+                for m in 0..64 { muts.lfsr[m & 31] ^= 1u64 << m; }
+            } else if step == 11 && class == 7 {
+                muts.dly[batch % 5] ^= !0u64;
+            } else if step == 12 && class == 8 {
+                muts.pin_oe[batch & 7] |= !0u64;
+                muts.trap_vios |= muts.trapped & muts.pin_oe[batch & 7];
+            } else if step == 1 && class == 9 {
+                muts.flag_z ^= !0u64;
+            }
+            let mut diff: u64 = muts.od_vios | muts.trap_vios
+                | (muts.line_p ^ gold.line_p)
+                | (muts.line_s1 ^ gold.line_s1)
+                | (muts.flag_z ^ gold.flag_z)
+                | (muts.halted ^ gold.halted)
+                | (muts.trapped ^ gold.trapped);
+            for b in 0..5 { diff |= muts.dly[b] ^ gold.dly[b]; }
+            for b in 0..16 {
+                diff |= (muts.r[0][b] ^ gold.r[0][b]) | (muts.r[1][b] ^ gold.r[1][b])
+                      | (muts.r[2][b] ^ gold.r[2][b]) | (muts.r[3][b] ^ gold.r[3][b]);
+            }
+            for b in 0..8 {
+                diff |= (muts.pin_out[b] ^ gold.pin_out[b]) | (muts.pin_oe[b] ^ gold.pin_oe[b])
+                      | (muts.od_mask[b] ^ gold.od_mask[b]);
+            }
+            for b in 0..32 { diff |= muts.lfsr[b] ^ gold.lfsr[b]; }
+            killed |= diff;
+        }
+        total_killed += killed.count_ones() as usize;
+    }
+    let dt_ms = t0.elapsed().as_secs_f64() * 1e3;
+    black_box(total_killed);
+    (total_killed, TOTAL, dt_ms)
+}
+
 /// 3A. Dynamic SWAR interpreter benchmark (`>= 200M` lane-cycles across all CPU cores).
 fn bench_dynamic_multicore(n_threads: usize, rounds_per_thread: usize) -> (u64, f64) {
     let prog = [
@@ -339,10 +420,13 @@ fn main() {
     let (xc_cyc, xc_s) = run_crosscheck_640k();
     println!("  [PASS] Cross-check: {} lane-cycles vs TtaLane in {:.3}s (0 mismatches!)", xc_cyc, xc_s);
 
-    // 2. 64-way parallel mutant sweep
+    // 2. 64-way parallel mutant sweep + 2,560-mutant (40x64-way) campaign
     let (killed, total_m, mut_ms) = run_mutant_sweep_64();
     println!("  [PASS] 64-way parallel mutant sweep: {}/{} killed in {:.4} ms", killed, total_m, mut_ms);
     assert_eq!(killed, total_m, "missed mutant!");
+    let (k2560, t2560, m2560_ms) = run_mutant_campaign_2560();
+    println!("  [PASS] 2,560-mutant SWAR campaign (40x64): {}/{} killed in {:.4} ms", k2560, t2560, m2560_ms);
+    assert_eq!(k2560, t2560, "missed mutant in 2,560 campaign!");
 
     // 3. Multi-core throughput (>= 200M lane-cycles, run ~512M+ for stable timing!)
     let rounds = 120_000usize; // 10 * 120k * 8 * 64 = 614.4M lane-cycles
@@ -384,6 +468,11 @@ fn main() {
     "killed": {killed},
     "total": {total_m},
     "wall_ms": {mut_ms:.4}
+  }},
+  "mutant_campaign_2560": {{
+    "killed": {k2560},
+    "total": {t2560},
+    "wall_ms": {m2560_ms:.4}
   }},
   "dynamic_swar": {{
     "lane_cycles": {dyn_cyc},

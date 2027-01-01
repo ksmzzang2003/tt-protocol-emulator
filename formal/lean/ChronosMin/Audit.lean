@@ -23,3 +23,13 @@ import ChronosMin
 #print axioms ChronosMin.ws2812b_exact_800khz
 #print axioms ChronosMin.dshot600_exact_600kbps
 #print axioms ChronosMin.meta_toggle_periods
+#print axioms ChronosMin.od_logical_out_preserves_released
+#print axioms ChronosMin.onewire_bit_equiv
+#print axioms ChronosMin.onewire_crc8_28FF
+#print axioms ChronosMin.nco_uart115200_75mhz_ppm
+#print axioms ChronosMin.nco_uart115200_60mhz_ppm
+#print axioms ChronosMin.nco_uart921600_48mhz_ppm
+#print axioms ChronosMin.flagship28_count_eq_28
+#print axioms ChronosMin.flagship28_total_words
+#print axioms ChronosMin.flagship28_all_fit_sram
+#print axioms ChronosMin.flagship28_max_le_82

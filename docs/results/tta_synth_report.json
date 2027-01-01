@@ -1,0 +1,20 @@
+{
+  "seeds_tested": 64,
+  "clean_ok": 32,
+  "clean_total": 32,
+  "jitter_1c_ok": 32,
+  "jitter_1c_total": 32,
+  "period_within_1c": 64,
+  "valid_reply_ok": 64,
+  "glitch_reject_ok": 64,
+  "zero_jitter_hotswap_ok": 64,
+  "families": {
+    "nrz_uart": {"ok": 16, "total": 16},
+    "pwm": {"ok": 16, "total": 16},
+    "manchester": {"ok": 16, "total": 16},
+    "clocked_2wire": {"ok": 16, "total": 16}
+  },
+  "chip_5lane_hotswap": "META_RESULT cs_high=1 t1_before=12 t1_after=20 p2_samples=36 p2_bad=0 p3_samples=36 p3_bad=0",
+  "bench_wall_s": 0.3203,
+  "all_passed": true
+}

@@ -41,29 +41,28 @@ def run_job(name: str, cmd: str):
 t_start = time.perf_counter()
 wave1_jobs = [
     ("hw-freeze", "./scripts/check_hardware_freeze.sh"),
-    ("codegen-check", "if [ -x target/release/chronos_codegen ]; then ./target/release/chronos_codegen --check; else cargo run --release -q --bin chronos_codegen -- --check; fi"),
-    ("certgen-check", "if [ -x target/release/chronos_certgen ]; then ./target/release/chronos_certgen --check; else cargo run --release -q --bin chronos_certgen -- --check; fi"),
     ("test-rust", "cargo test --workspace --exclude chronos_sim --quiet"),
     ("lint-sv", (
         "source ./env.sh && "
         "verilator --lint-only -Wall -Wno-PINCONNECTEMPTY -Wno-UNUSEDPARAM -Wno-UNUSEDSIGNAL -Wno-DECLFILENAME -Isrc "
         "src/chronos_sram_bb.v src/chronos_fifo.sv src/chronos_crc32.sv src/chronos_line_unit.sv "
-        "src/chronos_lane.sv src/chronos_xbar.sv src/chronos_host_spi.sv src/chronos_pin_matrix.sv "
+        "src/chronos_tta_lane.sv src/chronos_xbar.sv src/chronos_host_spi.sv src/chronos_pin_matrix.sv "
         "src/tt_um_chronos.sv --top-module tt_um_chronos && "
         "verilator --lint-only -Wall -DSIM -DFUNCTIONAL -Wno-PINCONNECTEMPTY -Wno-UNUSEDPARAM -Wno-UNUSEDSIGNAL "
         "-Wno-DECLFILENAME -Wno-TIMESCALEMOD -Wno-UNDRIVEN -Isrc "
         "test/sram_model/RM_IHPSG13_1P_core_behavioral_bm_bist.v "
         "test/sram_model/RM_IHPSG13_1P_256x32_c2_bm_bist.v "
         "src/chronos_fifo.sv src/chronos_crc32.sv src/chronos_line_unit.sv "
-        "src/chronos_lane.sv src/chronos_xbar.sv src/chronos_host_spi.sv src/chronos_pin_matrix.sv "
+        "src/chronos_tta_lane.sv src/chronos_xbar.sv src/chronos_host_spi.sv src/chronos_pin_matrix.sv "
         "src/tt_um_chronos.sv --top-module tt_um_chronos"
     )),
-    ("check-lean", "./scripts/check_lean.sh Chronos " + " ".join(ff)),
+    ("check-lean", "./scripts/check_lean.sh ChronosMin " + " ".join(ff)),
     ("sby-formal", "./scripts/run_sby_parallel.sh " + " ".join(ff)),
     ("eqy-gate", "./scripts/eqy_chronos.sh " + " ".join(ff)),
-    ("ppa-chip", "./scripts/ppa_chip.sh 5000 speed " + " ".join(ff)),
-    ("sim-xpess", "./scripts/sim_xpess.sh " + " ".join(ff)),
-    ("build-sim", "cargo build --release -q -p chronos_sim --bins"),
+    ("atlas-proof", "./scripts/run_atlas_proof.sh"),
+    ("cdc-check", "python3 scripts/cdc_check.py"),
+    ("host-sdk-sil", "./scripts/test_host_sdk_silicon.sh"),
+    ("build-tta", "cargo build --release -q -p chronos_tta -p chronos_simd64 --bins"),
 ]
 
 gl_netlist = root / "tt_submission/tt_um_chronos.v"
@@ -75,9 +74,9 @@ failed = False
 
 with concurrent.futures.ThreadPoolExecutor(max_workers=len(wave1_jobs)) as ex:
     futs = {ex.submit(run_job, name, cmd): name for name, cmd in wave1_jobs}
-    build_sim_fut = next(f for f, n in futs.items() if n == "build-sim")
+    build_sim_fut = next(f for f, n in futs.items() if n == "build-tta")
 
-    # Launch Wave 2 immediately once build-sim finishes!
+    # Launch Wave 2 immediately once build-tta finishes!
     wave2_futs = {}
     for fut in concurrent.futures.as_completed(list(futs.keys())):
         res = fut.result()
@@ -90,9 +89,9 @@ with concurrent.futures.ThreadPoolExecutor(max_workers=len(wave1_jobs)) as ex:
             print(f"--- output ({name}) ---\n{out[-2500:]}\n---")
         if fut is build_sim_fut and rc == 0:
             for w2_name, w2_cmd in [
-                ("sim-lane-diff", "./target/release/chronos_lane_diff"),
-                ("sim-chip", "./target/release/chronos_chip_sim"),
-                ("sim-compliance", "./target/release/chronos_compliance"),
+                ("tta-verify", "./target/release/tta_verify"),
+                ("tta-synth-64", "./target/release/tta_synth_bench --seeds 64 --jitter-half --out docs/results/tta_synth_report.json"),
+                ("simd64-2560", "./target/release/simd64_bench"),
             ]:
                 wave2_futs[ex.submit(run_job, w2_name, w2_cmd)] = w2_name
 
