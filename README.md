@@ -15,7 +15,7 @@
 **Tiny Tapeout × Jane Street Protocol Emulator ASIC Competition**
 **Target Process:** IHP 130 nm CMOS5L (`ihp-sg13cmos5l`, 5-metal stack; signal routing `Metal2..Metal4`)
 **Allocation:** `8×4` Tiny Tapeout tiles (`1,724.16 × 710.64 µm`, `1.225 mm²` die)
-**Status:** **Chronos-7 — 1-instruction-format transport-triggered silicon, signed off** · **Post-RCX `75.48 / 119.96 / 181.41 MHz`** (`0` setup/hold violations @ `13.5 ns`, `+29.1%` SS over Chronos-6) · **`28,210` stdcells (`−22.7%`)** · **`28/28` full-fidelity semantic flagships (0 edge-only checks)** · **`9/9` post-P&R gate-level suite** · **GDS / gate-level test / official TT precheck PASS in CI (2027-01-01)** · **`2,560/2,560` SWAR mutants killed in `60.8 µs`** · **`33` pure-kernel Lean 4 theorems (`0` forbidden axioms)**
+**Status:** **Chronos-7 — 1-instruction-format transport-triggered silicon, signed off** · **Post-RCX `75.48 / 119.96 / 181.41 MHz`** (`0` setup/hold violations @ `13.5 ns`, `+29.1%` SS over Chronos-6) · **`28,210` stdcells (`−22.7%`)** · **`28/28` full-fidelity semantic flagships (0 edge-only checks)** · **`9/9` post-P&R gate-level suite** · **GDS / gate-level test / official TT precheck PASS in CI (2027-01-01)** · **`2,560/2,560` SWAR mutants killed in `60.8 µs`** · **`76` pure-kernel Lean 4 theorems (`33` `ChronosMin` + `43` `ChronosExec` RTL replay/decoders, `0` forbidden axioms)**
 
 **Built by a fast verification loop:** four ASIC generations explored because every gate is cheap — SWAR simulation at `31.15 Gcyc/s` (`348,758×` vs `iverilog`), `2,560/2,560` mutants killed in `60.8 µs`, warm incremental re-verification in `0.576 ms`; reproduce the whole parallel gate set with `./scripts/verify_fast.sh` (see [WRITEUP §3](WRITEUP.md#3-the-verification-loop-is-the-design-method)).
 
@@ -60,7 +60,7 @@ All **17/17** silicon SHA-256 hashes are frozen in [`docs/results/hardware_freez
 | **Protocol Portfolio** | **`28/28` flagships (0 stubs)** | Full-fidelity semantic real-rate flagships, `789` words total, max `82/256w`, **0 edge-only checks**; lossless `.asm` in [`firmware_tta/`](firmware_tta/) (`4,096/4,096` random words round-trip); `tcpdump` decode of UDP + ICMP 10BASE-T `.pcap` |
 | **Post-P&R Gate-Level Sim** | **`9/9` PASS (`0.230 s`)** | `44,551` cycles, incl. GL 7 live hot-swap and GL 9 Zero-Host Meta-Lane (`CS_N=1`, `0c` jitter); cocotb RTL + GL CI green |
 | **Verification Speed** | **`31.15 Gcyc/s` SWAR · `0.576 ms` splice** | `2,560/2,560` mutants killed in `60.8 µs`; typed-effect incremental DAG warm no-op `0.576 ms` (`4,246×`) |
-| **Formal Proofs** | **`33` Lean 4 theorems, `0` forbidden axioms** | Pure-kernel, independently checked by `pluplu-clang` + `aitp`; `16/16` SBY suites (`42/42` tasks), `8/8` EQY, `689,152`-check 4-state Atlas |
+| **Formal Proofs** | **`76` Lean 4 theorems (`33`+`43`), `0` forbidden axioms** | Pure-kernel, independently checked by `pluplu-clang` + `aitp` (incl. 28/28 RTL session replay & frame decoders); `16/16` SBY suites (`42/42` tasks), `8/8` EQY, `689,152`-check 4-state Atlas |
 | **FPGA Synthesis (ECP5)** | **`0` problems** | `5 DP16KD`, `7,596 LUT4` (`−46.5%` vs Chronos-6) *(synth only — no physical FPGA/RP2350 bench run yet)* |
 
 ---
@@ -87,7 +87,7 @@ src/            Chronos-7 RTL (5 TTA lanes, Mealy4 LUT16, factored CRC32, Meta-L
 crates/         Rust SSOT (ISA spec, assembler, golden model, SWAR sim, splice DAG, WASM, CellForge, SuperOpt)
 firmware_tta/   28 full-fidelity flagship protocol programs (*.asm, lossless round-trip)
 firmware/       Chronos-6 protocol firmware archive (39 Tier-1 Flagships + 73 Tier-2 Archive)
-formal/         Lean 4 pure-kernel proofs (33 thms), SymbiYosys suites, EQY specs
+formal/         Lean 4 pure-kernel proofs (76 thms: 33 ChronosMin + 43 ChronosExec), SymbiYosys suites, EQY specs
 sim/ tb/ test/  Verilator benches, 9/9 post-P&R GL sim, cocotb RTL + GL tests
 host/ fpga/     C99 + RP2350 MicroPython Host SDKs; ECP5 FPGA synthesis package
 docs/           WRITEUP, protocol portfolio, physical limits, results/*.json, WASM playground
@@ -107,4 +107,5 @@ cargo run --release -p chronos_simd64 --bin simd64_bench # 2,560/2,560 mutants +
 ./scripts/sim_gl.sh                                     # 9/9 post-P&R GL (0.230 s, Meta-Lane Test 9)
 ./scripts/run_sby_parallel.sh                           # 16/16 SBY suites (42/42 tasks)
 ./scripts/check_lean.sh ChronosMin                      # 33 pure-kernel thms (pluplu-clang + aitp)
+./scripts/check_lean.sh ChronosExec                     # 43 pure-kernel RTL replay + frame decoder thms
 ```

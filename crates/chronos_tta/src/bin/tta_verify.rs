@@ -39,6 +39,16 @@ struct RtlLane {
     child: Child,
     stdin: BufWriter<ChildStdin>,
     stdout: BufReader<ChildStdout>,
+    /// Lean trace recorder: `Some(lane_tag)` records every host op + per-cycle RTL response.
+    rec_tag: Option<u8>,
+    rec: Vec<String>,
+}
+
+/// Global store of recorded RTL sessions `(lane_tag, events)` for Lean 4 replay certificates.
+static LEAN_SESSIONS: std::sync::Mutex<Vec<(u8, Vec<String>)>> = std::sync::Mutex::new(Vec::new());
+
+fn resp_obs(r: &Resp) -> String {
+    format!("{} {} {} {} {} {}", r.pc, r.pin_out, r.pin_oe, r.od_mask, r.flags, r.trap_code)
 }
 
 impl RtlLane {
@@ -50,7 +60,28 @@ impl RtlLane {
             .expect("spawn tta_lane_sim");
         let stdin = BufWriter::with_capacity(65536, child.stdin.take().unwrap());
         let stdout = BufReader::with_capacity(65536, child.stdout.take().unwrap());
-        Self { child, stdin, stdout }
+        Self { child, stdin, stdout, rec_tag: None, rec: Vec::new() }
+    }
+
+    fn spawn_rec(bin: &str, tag: u8) -> Self {
+        let mut s = Self::spawn(bin);
+        s.rec_tag = Some(tag);
+        s
+    }
+
+    fn flush_rec(&mut self) {
+        if let Some(tag) = self.rec_tag {
+            if !self.rec.is_empty() {
+                LEAN_SESSIONS.lock().unwrap().push((tag, std::mem::take(&mut self.rec)));
+            }
+        }
+    }
+
+    #[inline]
+    fn log(&mut self, s: String) {
+        if self.rec_tag.is_some() {
+            self.rec.push(s);
+        }
     }
 
     fn send_cmd(&mut self, c: Cmd) {
@@ -70,23 +101,38 @@ impl RtlLane {
     }
 
     fn reset(&mut self) {
+        self.flush_rec();
+        self.log("R".into());
         self.send_cmd(Cmd { op: 0, ..Default::default() });
     }
 
     fn load_program(&mut self, words: &[u32]) {
         for (i, &w) in words.iter().enumerate() {
+            self.log(format!("W {} {}", i, w));
             self.send_cmd(Cmd { op: 1, u8_a: i as u8, word: w, ..Default::default() });
         }
     }
 
     fn push_tx(&mut self, b: u8) {
+        self.log(format!("P {}", b));
         self.send_cmd(Cmd { op: 2, u8_a: b, ..Default::default() });
     }
 
     fn pop_rx(&mut self) -> u8 {
         self.send_cmd(Cmd { op: 3, ..Default::default() });
         self.stdin.flush().unwrap();
-        self.recv_resp().rx_byte
+        let r = self.recv_resp();
+        self.log(format!("Q {} {}", r.rx_byte, resp_obs(&r)));
+        r.rx_byte
+    }
+
+    fn log_step(&mut self, c: &Cmd, r: &Resp) {
+        if self.rec_tag.is_some() {
+            let (op, u8_a, pin_in, evt_in, gcyc, xb_data, word) = (c.op, c.u8_a, c.pin_in, c.evt_in, c.gcyc, c.xb_data, c.word);
+            let txb: i32 = if op == 6 { (word & 0xFF) as i32 } else { -1 };
+            let s = format!("S {} {} {} {} {} {} {}", u8_a, pin_in, evt_in, gcyc, xb_data, txb, resp_obs(r));
+            self.rec.push(s);
+        }
     }
 
     fn step_batch(&mut self, cmds: &[Cmd], out: &mut Vec<Resp>) {
@@ -96,16 +142,21 @@ impl RtlLane {
         }
         self.stdin.flush().unwrap();
         out.reserve(cmds.len());
-        for _ in 0..cmds.len() {
-            out.push(self.recv_resp());
+        for i in 0..cmds.len() {
+            let r = self.recv_resp();
+            self.log_step(&cmds[i], &r);
+            out.push(r);
         }
     }
 
     fn step1(&mut self, run_en: bool, lane_rst: bool, gcyc: u16, pin_in: u8, evt_in: u8, xb_v: bool, xb_d: u16) -> Resp {
         let flags = (run_en as u8) | ((lane_rst as u8) << 1) | ((xb_v as u8) << 2);
-        self.send_cmd(Cmd { op: 4, u8_a: flags, pin_in, evt_in, gcyc, xb_data: xb_d, word: 0 });
+        let c = Cmd { op: 4, u8_a: flags, pin_in, evt_in, gcyc, xb_data: xb_d, word: 0 };
+        self.send_cmd(c);
         self.stdin.flush().unwrap();
-        self.recv_resp()
+        let r = self.recv_resp();
+        self.log_step(&c, &r);
+        r
     }
 
     fn step1_tx(&mut self, run_en: bool, gcyc: u16, tx_byte: Option<u8>) -> Resp {
@@ -113,12 +164,16 @@ impl RtlLane {
             Some(b) => (6u8, b as u32),
             None => (4u8, 0u32),
         };
-        self.send_cmd(Cmd { op, u8_a: run_en as u8, pin_in: 0, evt_in: 0, gcyc, xb_data: 0, word });
+        let c = Cmd { op, u8_a: run_en as u8, pin_in: 0, evt_in: 0, gcyc, xb_data: 0, word };
+        self.send_cmd(c);
         self.stdin.flush().unwrap();
-        self.recv_resp()
+        let r = self.recv_resp();
+        self.log_step(&c, &r);
+        r
     }
 
     fn quit(mut self) {
+        self.flush_rec();
         self.send_cmd(Cmd { op: 5, ..Default::default() });
         let _ = self.stdin.flush();
         let _ = self.child.wait();
@@ -487,7 +542,7 @@ fn main() {
 
     // 3. All 12/12 semantic flagship tests on ACTUAL Verilated RTL!
     println!("\n=== {}/{} Semantic Flagship Tests (Verilated RTL) ===", fws.len(), fws.len());
-    let mut rtl = RtlLane::spawn(&rtl_bin);
+    let mut rtl = RtlLane::spawn_rec(&rtl_bin, 0);
     let mut results_json = Vec::new();
     let mut pass_cnt = 0usize;
 
@@ -1334,7 +1389,7 @@ fn main() {
     // 3.28 Multi-Lane XBAR -> UART Live Bridge (2 real Verilated RTL lanes coupled cycle-by-cycle!)
     {
         let (l0_prog, l1_prog) = flagships_ext::spi_to_uart_bridge_pair(10);
-        let mut rtl1 = RtlLane::spawn(&rtl_bin);
+        let mut rtl1 = RtlLane::spawn_rec(&rtl_bin, 1);
         rtl.reset(); rtl.load_program(&l0_prog);
         rtl1.reset(); rtl1.load_program(&l1_prog);
         let msg = b"BRG7";
@@ -1364,6 +1419,10 @@ fn main() {
         results_json.push(format!("{{\"name\":\"spi_to_uart_bridge\",\"words\":{},\"pass\":true,\"detail\":\"decoded=BRG7\"}}", l1_prog.len()));
         pass_cnt += 1;
     }
+
+    // Stop Lean flagship trace recording before the 3-lane concurrent demo composition.
+    rtl.flush_rec();
+    rtl.rec_tag = None;
 
     // 3.29 Concurrent 3-protocol demo: UART + SPI + I2C on 3 RTL lanes at once.
     // Same flagship firmwares as sections 3.1-3.3, stepped in one shared
@@ -1432,6 +1491,32 @@ fn main() {
     }
 
     rtl.quit();
+
+    // Dump recorded RTL sessions for Lean 4 cycle-exact replay certificates (formal/lean/Chronos7Exec).
+    {
+        let names: Vec<String> = results_json
+            .iter()
+            .filter_map(|j| j.split("\"name\":\"").nth(1).and_then(|s| s.split('"').next()).map(|s| s.to_string()))
+            .collect();
+        let sessions = LEAN_SESSIONS.lock().unwrap();
+        let mut out = String::new();
+        let mut main_idx = 0usize;
+        for (tag, evs) in sessions.iter() {
+            let name = if *tag == 0 {
+                let n = names.get(main_idx).cloned().unwrap_or_else(|| format!("session{}", main_idx));
+                main_idx += 1;
+                if n == "spi_to_uart_bridge" { "spi_to_uart_bridge_l0".to_string() } else { n }
+            } else {
+                "spi_to_uart_bridge_l1".to_string()
+            };
+            out.push_str(&format!("SESSION {}\n", name));
+            for e in evs { out.push_str(e); out.push('\n'); }
+            out.push_str("END\n");
+        }
+        std::fs::create_dir_all("build/lean_traces").unwrap();
+        std::fs::write("build/lean_traces/sessions.txt", out).unwrap();
+        println!("WROTE build/lean_traces/sessions.txt ({} RTL lane sessions for Lean replay)", sessions.len());
+    }
 
     // 3.12 Zero-Host Autonomous Meta-Lane Self-Synthesis on FULL 5-LANE Verilated `tt_um_chronos`!
     {

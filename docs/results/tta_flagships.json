@@ -1,7 +1,7 @@
 {
   "lockstep_cycles": 1000000,
-  "lockstep_wall_s": 0.6341,
-  "lockstep_mcycles_per_s": 1.58,
+  "lockstep_wall_s": 0.2589,
+  "lockstep_mcycles_per_s": 3.86,
   "flagships_passed": 28,
   "flagships_total": 28,
   "flagship_results": [

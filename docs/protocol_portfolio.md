@@ -37,4 +37,6 @@ Every single protocol below is **semantically decoded, CRC-verified, open-drain-
 | 28 | [`spi_to_uart_bridge`](../firmware_tta/spi_to_uart_bridge.asm) | `14` | Dual-lane XBAR→UART live bridge: decoded `"BRG7"` |
 
 > [!NOTE]
-> The 100% pure-kernel Lean 4 certificate in [`formal/lean/ChronosMin.lean`](../formal/lean/ChronosMin.lean) formally verifies `flagship28_count_eq_28`, `flagship28_total_words = 789`, `flagship28_all_fit_sram` (`≤ 256`), and `flagship28_max_le_82` (`≤ 82`).
+> The 100% pure-kernel Lean 4 certificates formally verify:
+> - [`formal/lean/ChronosMin.lean`](../formal/lean/ChronosMin.lean): `flagship28_count_eq_28`, `flagship28_total_words = 789`, `flagship28_all_fit_sram` (`≤ 256`), and `flagship28_max_le_82` (`≤ 82`).
+> - [`formal/lean/ChronosExec/`](../formal/lean/ChronosExec/): **43** audited theorems (`0` `sorryAx` / `Lean.ofReduceBool` / `Lean.trustCompiler`) covering cycle-exact replay of all **28 Verilated RTL flagship sessions (16,617 cycles)**, global invariants (`openDrainSafe_all_28`, `trapFree_all_28`), and wire-format/RX frame decoders (`uart_tx` `"ChronosTTA"`, `spi_master_m0` `0xA5`, WS2812B/DShot600 pulses, RX/CRC outputs). Regenerable via `scripts/gen_chronos_exec_traces.py` and `scripts/gen_chronos_exec_certs.py` (`.lean`).

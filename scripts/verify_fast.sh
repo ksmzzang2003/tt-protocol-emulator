@@ -57,6 +57,7 @@ wave1_jobs = [
         "src/tt_um_chronos.sv --top-module tt_um_chronos"
     )),
     ("check-lean", "./scripts/check_lean.sh ChronosMin " + " ".join(ff)),
+    ("check-lean-exec", "./scripts/check_lean.sh ChronosExec " + " ".join(ff)),
     ("sby-formal", "./scripts/run_sby_parallel.sh " + " ".join(ff)),
     ("eqy-gate", "./scripts/eqy_chronos.sh " + " ".join(ff)),
     ("atlas-proof", "./scripts/run_atlas_proof.sh"),
