@@ -99,6 +99,7 @@ scripts/        Automation: verify_fast, harden_local, sim_gl, run_sby_parallel,
 ./scripts/check_hardware_freeze.sh                      # 17/17 frozen silicon SHA-256
 cargo test --workspace --exclude chronos_sim            # incl. 4,096 random TTA asm round-trips
 cargo run --release -p chronos_tta --bin tta_verify     # 1M lockstep + 28/28 flagships + tcpdump UDP/ICMP
+cargo run --release -p chronos_tta --bin concurrent_3proto_demo # UART+SPI+I2C on 3 lanes at once, all wires decoded
 cargo run --release -p chronos_simd64 --bin simd64_bench # 2,560/2,560 mutants + 31.15 Gcyc/s SWAR
 ./scripts/sim_gl.sh                                     # 9/9 post-P&R GL (0.230 s, Meta-Lane Test 9)
 ./scripts/run_sby_parallel.sh                           # 16/16 SBY suites (42/42 tasks)

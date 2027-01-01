@@ -1365,6 +1365,72 @@ fn main() {
         pass_cnt += 1;
     }
 
+    // 3.29 Concurrent 3-protocol demo: UART + SPI + I2C on 3 RTL lanes at once.
+    // Same flagship firmwares as sections 3.1-3.3, stepped in one shared
+    // cycle loop; every wire decoded, mid-frame overlap asserted. Demo
+    // composition only: no flagship or hardware change, not counted in 28.
+    {
+        let uart_prog = flagships::uart_tx(10);
+        let spi_prog = flagships::spi_master_m0(25);
+        let i2c_prog = flagships::i2c_master_od(12);
+        let mut rtl_spi = RtlLane::spawn(&rtl_bin);
+        let mut rtl_i2c = RtlLane::spawn(&rtl_bin);
+        rtl.reset(); rtl.load_program(&uart_prog);
+        rtl_spi.reset(); rtl_spi.load_program(&spi_prog);
+        rtl_i2c.reset(); rtl_i2c.load_program(&i2c_prog);
+        let msg = b"C7!";
+        for &b in msg { rtl.push_tx(b); }
+        rtl_spi.push_tx(0xA5);
+        rtl_i2c.push_tx(0x42); rtl_i2c.push_tx(0x9B);
+        let miso_byte: u8 = 0x3C;
+        let mut uart_trace = Vec::new();
+        let mut mosi = 0u8;
+        let mut prev_sck = 0u8;
+        let mut spi_bit_idx = 0usize;
+        let mut od_vios = 0u32;
+        let mut saw_start = false; let mut saw_stop = false;
+        let mut prev_sda = 1u8; let mut prev_scl = 1u8;
+        let mut i2c_bits = Vec::new();
+        let mut overlap_cycles = 0u32;
+        for c in 0..4000u16 {
+            let cur_miso = if spi_bit_idx < 8 { (miso_byte >> (7 - spi_bit_idx)) & 1 } else { 0 };
+            let ru = rtl.step1(true, false, c, 0, 0, false, 0);
+            let rs = rtl_spi.step1(true, false, c, cur_miso << 3, 0, false, 0);
+            let ri = rtl_i2c.step1(true, false, c, 0, 0, false, 0);
+            uart_trace.push((ru.pin_out, ru.pin_oe));
+            let sck = (rs.pin_out >> 1) & 1;
+            if sck == 1 && prev_sck == 0 && ((rs.pin_out >> 2) & 1) == 0 {
+                mosi = (mosi << 1) | (rs.pin_out & 1);
+            }
+            if sck == 0 && prev_sck == 1 && ((rs.pin_out >> 2) & 1) == 0 {
+                spi_bit_idx += 1;
+            }
+            prev_sck = sck;
+            if (ri.od_mask & ri.pin_out & ri.pin_oe) != 0 { od_vios += 1; }
+            let sda = if (ri.pin_oe & 1) != 0 { ri.pin_out & 1 } else { 1 };
+            let scl = if (ri.pin_oe & 2) != 0 { (ri.pin_out >> 1) & 1 } else { 1 };
+            if scl == 1 && prev_scl == 1 && prev_sda == 1 && sda == 0 { saw_start = true; }
+            if scl == 1 && prev_scl == 1 && prev_sda == 0 && sda == 1 { saw_stop = true; }
+            if saw_start && scl == 1 && prev_scl == 0 { i2c_bits.push(sda); }
+            prev_sda = sda; prev_scl = scl;
+            let halted = [(ru.flags & 1) != 0, (rs.flags & 1) != 0, (ri.flags & 1) != 0];
+            if halted.iter().all(|&h| !h) { overlap_cycles += 1; }
+            if halted.iter().all(|&h| h) { break; }
+        }
+        let decoded = decode_uart_bytes(&uart_trace, 10);
+        assert_eq!(decoded, msg, "concurrent UART mismatch: {:?}", decoded);
+        assert_eq!(mosi, 0xA5, "concurrent SPI MOSI {:02x}", mosi);
+        assert_eq!(rtl_spi.pop_rx(), 0x3C, "concurrent SPI MISO");
+        assert_eq!(od_vios, 0, "concurrent I2C OD violations");
+        assert!(saw_start && saw_stop && i2c_bits.len() >= 17, "concurrent I2C framing");
+        let b0 = i2c_bits[0..8].iter().fold(0u8, |a, &x| (a << 1) | x);
+        let b1 = i2c_bits[9..17].iter().fold(0u8, |a, &x| (a << 1) | x);
+        assert_eq!((b0, b1), (0x42, 0x9B), "concurrent I2C bytes {:02x} {:02x}", b0, b1);
+        assert!(overlap_cycles >= 50, "concurrent overlap only {} cycles", overlap_cycles);
+        rtl_spi.quit(); rtl_i2c.quit();
+        println!("  [PASS] 29 concurrent_3proto: UART \"C7!\" + SPI 0xA5/0x3C + I2C 0x42/0x9B, overlap={}c", overlap_cycles);
+    }
+
     rtl.quit();
 
     // 3.12 Zero-Host Autonomous Meta-Lane Self-Synthesis on FULL 5-LANE Verilated `tt_um_chronos`!
