@@ -4,6 +4,7 @@
 **Process:** IHP 130 nm CMOS5L (`ihp-sg13cmos5l`, 5-metal stack; routing `Metal2–Metal4`)  
 **Allocation:** `8×4` Tiny Tapeout tiles (`1,724.16 × 710.64 µm`, `1.225 mm²`)  
 **Branch:** `chronos-7`
+**Demo video (95 s, narrated):** [`docs/chronos7-demo.mp4`](docs/chronos7-demo.mp4)
 
 ![Chronos 8x4 GDSII Layout](docs/chronos5_gds_layout.png)
 
