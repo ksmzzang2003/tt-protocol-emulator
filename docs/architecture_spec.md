@@ -2,8 +2,8 @@
 
 **Target Process:** `ihp-sg13cmos5l` (130 nm CMOS, 5 metal layers; signal routing `Metal2..Metal4`)  
 **Tiny Tapeout Allocation:** `8×4` tiles (`1,724.16 × 710.64 µm` = **`1,225,257 µm²`** die / **`1,208,173 µm²`** core)  
-**ISA SSOT:** `crates/isa_spec/src/lib.rs` ([isa_reference.md](file:///Users/suminkim/tt-protocol-emulator/docs/isa_reference.md))  
-**GDS Signoff Report:** [phase5_signoff_report.md](file:///Users/suminkim/tt-protocol-emulator/docs/phase5_signoff_report.md)
+**ISA SSOT:** `crates/isa_spec/src/lib.rs` ([isa_reference.md](isa_reference.md))  
+**GDS Signoff Report:** [phase5_signoff_report.md](phase5_signoff_report.md)
 
 ---
 

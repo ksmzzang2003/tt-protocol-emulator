@@ -177,8 +177,8 @@
       <canvas id="cv-hotswap" width="1200" height="290" style="margin-top:12px"></canvas>
       <div class="stats-grid" style="margin-top:12px">
         <div class="stat"><div class="k">Lane 0..2 Max Jitter</div><div class="v">0 cycles</div></div>
-        <div class="stat"><div class="k">GL Test 6 Edges</div><div class="v">822 / 603 / 1004</div></div>
-        <div class="stat"><div class="k">64-Seed Bg Edges</div><div class="v" id="hs-bg-edges">294,861</div></div>
+        <div class="stat"><div class="k">GL Test 7 / 9 (0c Jitter)</div><div class="v">402 + 72 bg periods</div></div>
+        <div class="stat"><div class="k">64-Seed Hot-Swap</div><div class="v" id="hs-bg-edges">64/64 (0c jitter)</div></div>
         <div class="stat"><div class="k">Lane 4 Swap Window</div><div class="v" id="hs-state" style="color:var(--accent)">IDLE (v1)</div></div>
       </div>
     </div>
@@ -217,7 +217,7 @@
       <h2>Chronos-7 8×4 Physical Die Explorer (<code>ihp-sg13cmos5l</code>, 1,724.16 × 710.64 µm · 28,210 cells)</h2>
       <div class="stats-grid" id="die-stats"></div>
       <div class="die-wrap">
-        <img src="../chronos7_gds_layout.png" alt="Chronos-7 8x4 Signed-Off GDS Layout" />
+        <img src="chronos7_gds_layout.png" alt="Chronos-7 8x4 Signed-Off GDS Layout" />
         <svg viewBox="0 0 1000 412">
           <!-- 2 Top SRAM macros matching real signed-off Chronos-7 GDS -->
           <rect x="128" y="3" width="250" height="75" fill="rgba(56,189,248,0.14)" stroke="#38bdf8" stroke-width="2" rx="4"/>
@@ -411,7 +411,7 @@ function runStudioSim() {
   const sumEl = document.getElementById('sim-summary');
   if (res.loading) {
     sumEl.style.color = 'var(--amber)';
-    sumEl.textContent = res.error ? `WASM load failed: ${res.error}` : 'Loading real Rust WASM simulator (chronos_asm + chronos_golden::Lane)...';
+    sumEl.textContent = res.error ? `WASM load failed: ${res.error}` : 'Loading real Rust WASM simulator (chronos_tta::asm + TtaLane)...';
     return;
   }
   if (res.error) {
@@ -425,7 +425,7 @@ function runStudioSim() {
   const lfsrStr = ` | LFSR=0x${res.lfsr.toString(16).padStart(8,'0')}`;
   const stateStr = res.trapped ? ` [TRAPPED 0x${res.trapCode.toString(16).padStart(2,'0')} Hi-Z]` : (res.halted ? ' [HALTED]' : '');
   sumEl.textContent =
-    `Rust WASM (chronos_golden::Lane): ${res.cycles} cycles, ${res.words} / 256 words${res.od ? `, OD=0x${res.od.toString(16)}` : ''}${lfsrStr}${stateStr}${rxStr}`;
+    `Rust WASM (chronos_tta::TtaLane): ${res.cycles} cycles, ${res.words} / 256 words${res.od ? `, OD=0x${res.od.toString(16)}` : ''}${lfsrStr}${stateStr}${rxStr}`;
 }
 document.getElementById('btn-run-sim').onclick = runStudioSim;
 renderList(); loadFw(selFw);
@@ -460,7 +460,11 @@ document.getElementById('btn-hotswap').onclick = () => {
   document.getElementById('hs-state').style.color = '#34d399';
 };
 if (D.benchmarks.synth_64) {
-  document.getElementById('hs-bg-edges').textContent = D.benchmarks.synth_64.total_background_edges_monitored.toLocaleString();
+  const s = D.benchmarks.synth_64;
+  document.getElementById('hs-bg-edges').textContent =
+    s.total_background_edges_monitored != null
+      ? s.total_background_edges_monitored.toLocaleString()
+      : `${s.zero_jitter_hotswap_ok ?? s.valid_reply_ok}/${s.seeds_tested} (0c jitter)`;
 }
 
 // Tab 3: Capture -> Synth -> Certify
@@ -471,8 +475,8 @@ function runSynthDemo() {
   if (fam === 'nrz_uart') {
     const bits = [1,0,1,0,1,1,1,0,0,0,1,0,1,0];
     bits.forEach(b => { deltas.push(t); for (let k = 0; k < t; k++) wave.push([b, 0]); });
-    asm = `; AUTO-SYNTHESIZED (nrz_uart, T=${t}c)\n.lane 1\n.timing_begin synth_bit exact=${t}\n    pin_set 0 [${t-1}]\n.timing_end synth_bit`;
-    lean = `def synth_bit : Program := [ { op := .opPinOp, delay := ${t-1} } ]\ntheorem synth_bit_exact : execCycles synth_bit = ${t} := by decide\ntheorem synth_bit_zeroDrift : ZeroDriftBitLoop synth_bit ${t} :=\n  zeroDrift_of_exact_body synth_bit_exact`;
+    asm = `; AUTO-SYNTHESIZED (nrz_uart, T=${t}c) — Chronos-7 1-Format TTA\nL0:\n    pin_out 0, 1 dly=${t-1}\n    pin_out 0, 0 dly=${t-1}\n    br_nz L0`;
+    lean = `-- ChronosMin / ChronosExec (pure kernel, 0 bad axioms)\ndef synth_bit : Program := [ { dst := .pinOut, imm := 1, dly := ${t-1} } ]\ntheorem synth_bit_exact : execCycles synth_bit = ${t} := by decide`;
   } else if (fam === 'pwm') {
     const t0 = 16, t1 = 36, gap = 20;
     [0,1,0,1,1,0].forEach(b => {
@@ -480,8 +484,8 @@ function runSynthDemo() {
       for (let k = 0; k < h; k++) wave.push([1, 0]);
       for (let k = 0; k < gap; k++) wave.push([0, 0]);
     });
-    asm = `; AUTO-SYNTHESIZED (pwm, T0=${t0}c, T1=${t1}c, gap=${gap}c)\n.lane 1\n.timing_begin synth_bit exact=${t0}\n    pin_set 1 [${t0-1}]\n.timing_end synth_bit`;
-    lean = `def synth_bit : Program := [ { op := .opPinOp, delay := ${t0-1} } ]\ntheorem synth_bit_exact : execCycles synth_bit = ${t0} := by decide`;
+    asm = `; AUTO-SYNTHESIZED (pwm, T0=${t0}c, T1=${t1}c, gap=${gap}c) — Chronos-7 1-Format TTA\nL0:\n    pin_out 0, 1 dly=${t0-1}\n    pin_out 0, 0 dly=${gap-1}`;
+    lean = `-- ChronosMin / ChronosExec (pure kernel, 0 bad axioms)\ndef synth_bit : Program := [ { dst := .pinOut, imm := 1, dly := ${t0-1} } ]\ntheorem synth_bit_exact : execCycles synth_bit = ${t0} := by decide`;
   } else if (fam === 'manchester') {
     const h = 16;
     [0,1,0,0,1,1,0,1].forEach(b => {
@@ -489,8 +493,8 @@ function runSynthDemo() {
       for (let k = 0; k < h; k++) wave.push([a, 0]);
       for (let k = 0; k < h; k++) wave.push([c, 0]);
     });
-    asm = `; AUTO-SYNTHESIZED (manchester, H=${h}c)\n.lane 1\n.timing_begin synth_bit exact=${h}\n    pin_set 1 [${h-1}]\n.timing_end synth_bit`;
-    lean = `def synth_bit : Program := [ { op := .opPinOp, delay := ${h-1} } ]\ntheorem synth_bit_exact : execCycles synth_bit = ${h} := by decide`;
+    asm = `; AUTO-SYNTHESIZED (manchester, H=${h}c) — Chronos-7 1-Format TTA\nL0:\n    pin_out 0, 1 dly=${h-1}\n    pin_out 0, 0 dly=${h-1}`;
+    lean = `-- ChronosMin / ChronosExec (pure kernel, 0 bad axioms)\ndef synth_bit : Program := [ { dst := .pinOut, imm := 1, dly := ${h-1} } ]\ntheorem synth_bit_exact : execCycles synth_bit = ${h} := by decide`;
   } else {
     const h = 12;
     for (let i = 0; i < 8; i++) {
@@ -498,8 +502,8 @@ function runSynthDemo() {
       for (let k = 0; k < h; k++) wave.push([i % 2, 1]);
       for (let k = 0; k < h; k++) wave.push([i % 2, 0]);
     }
-    asm = `; AUTO-SYNTHESIZED (clocked_2wire, H=${h}c)\n.lane 1\n.timing_begin synth_bit exact=${h}\n    shift_out 1, 1 side 0x0 [${h-1}]\n.timing_end synth_bit`;
-    lean = `def synth_bit : Program := [ { op := .opShiftOut, delay := ${h-1} } ]\ntheorem synth_bit_exact : execCycles synth_bit = ${h} := by decide`;
+    asm = `; AUTO-SYNTHESIZED (clocked_2wire, H=${h}c) — Chronos-7 1-Format TTA\nL0:\n    shf_out 0, 1 side=0 dly=${h-1}\n    pin_out 0, 0 side=1 dly=${h-1}`;
+    lean = `-- ChronosMin / ChronosExec (pure kernel, 0 bad axioms)\ndef synth_bit : Program := [ { dst := .shfOut, imm := 1, dly := ${h-1} } ]\ntheorem synth_bit_exact : execCycles synth_bit = ${h} := by decide`;
   }
   drawLogic(document.getElementById('cv-synth'), wave.slice(0, 260), fam === 'clocked_2wire' ? ['DATA', 'CLK'] : ['WIRE', 'CAPT']);
   document.getElementById('synth-infer').textContent = `Blind edge_delta=[${deltas.slice(0,8).join(', ')}, ...] → Inferred ${fam.toUpperCase()} (0-cycle drift Lean 4 theorem emitted)`;
@@ -549,6 +553,26 @@ if (D.benchmarks.postpnr_equiv_unproven === 0) {
 }
 if (D.benchmarks.fpga_synth) {
   ss.innerHTML += `<div class="stat"><div class="k">ECP5 FPGA Synth</div><div class="v">${D.benchmarks.fpga_synth.lut4.toLocaleString()} LUT4 / ${D.benchmarks.fpga_synth.dp16kd} BRAM</div></div>`;
+}
+if (D.benchmarks.blind_agent_trial && D.benchmarks.blind_agent_trial.summary_by_model) {
+  const m = D.benchmarks.blind_agent_trial.summary_by_model;
+  const p = D.benchmarks.blind_agent_trial.summary_by_phase || {};
+  const bOk = (p.B_pro?.gl_ok ?? 0) + (p.B_flash?.gl_ok ?? 0);
+  const bTot = (p.B_pro?.total ?? 0) + (p.B_flash?.total ?? 0);
+  ss.innerHTML += `<div class="stat"><div class="k">Blind Agent (Zero-Tool)</div><div class="v" style="font-size:14px">pro ${m.pro.gl_ok}/${m.pro.total} · flash ${m.flash.gl_ok}/${m.flash.total} · B: ${bOk}/${bTot}</div></div>`;
+}
+if (D.benchmarks.phys_channel_report) {
+  const pc = D.benchmarks.phys_channel_report;
+  ss.innerHTML += `<div class="stat"><div class="k">$0 Analog GL Lab</div><div class="v" style="font-size:14px">${pc.tests_passed}/${pc.tests_total} + ${pc.negative_controls_passed}/3 neg (${(pc.total_gl_cycles/1e6).toFixed(2)}M cyc)</div></div>`;
+}
+if (D.benchmarks.sdf_3corner_report && D.benchmarks.sdf_3corner_report.runs) {
+  const runs = D.benchmarks.sdf_3corner_report.runs;
+  const ok = runs.filter(r => r.pass).length;
+  ss.innerHTML += `<div class="stat"><div class="k">4-Corner SDF Gate-Sim</div><div class="v">${ok}/${runs.length} PASS</div></div>`;
+}
+if (D.benchmarks.silicon_pvt_physics && D.benchmarks.silicon_pvt_physics.pvt_6corner_sweep) {
+  const pv = D.benchmarks.silicon_pvt_physics;
+  ss.innerHTML += `<div class="stat"><div class="k">6-Corner PVT/OCV</div><div class="v" style="font-size:14px">${pv.pvt_6corner_sweep.length} corners (±10% OCV)</div></div>`;
 }
 if (dr) {
   const novel = dr.novel_synth_results || dr.synth_results;

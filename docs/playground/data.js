@@ -1096,7 +1096,7 @@ window.CHRONOS_DATA = {
         "jitter_ns": 2.0,
         "udp_fcs": "0x19C7F82F",
         "icmp_fcs": "0xF5919C2F",
-        "pcap": "/Users/suminkim/tt-protocol-emulator/docs/results/chronos7_phys_10baset.pcap",
+        "pcap": "docs/results/chronos7_phys_10baset.pcap",
         "tcpdump_verified": true,
         "python_rfc_checksums_ok": true,
         "tcpdump_summary": [

@@ -1,6 +1,6 @@
 # Feedback-Loop Acceleration & Elon's 5-Step Engineering Report
 
-Every number in this document is **live-measured** on native ARM64 Apple Silicon (10 cores) in `/Users/suminkim/tt-protocol-emulator`.
+Every number in this document is **live-measured** on native ARM64 Apple Silicon (10 cores) in this repository.
 
 ---
 

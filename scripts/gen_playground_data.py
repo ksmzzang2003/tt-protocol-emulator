@@ -98,6 +98,10 @@ def main():
     pvt_phys = load_json_opt("silicon_pvt_physics.json")
     sdf_3c = load_json_opt("sdf_3corner_report.json")
     phys_ch = load_json_opt("phys_channel_report.json")
+    if phys_ch and "T5_cat5_noisy_10baset" in phys_ch:
+        pcap_val = phys_ch["T5_cat5_noisy_10baset"].get("pcap", "")
+        if pcap_val.startswith("/"):
+            phys_ch["T5_cat5_noisy_10baset"]["pcap"] = f"docs/results/{pathlib.Path(pcap_val).name}"
 
     fpga_txt = (RES_DIR / "fpga_synth_report.txt").read_text() if (RES_DIR / "fpga_synth_report.txt").is_file() else ""
     fpga_top = fpga_txt.split("=== tt_um_chronos_fpga_top ===")[-1] if "=== tt_um_chronos_fpga_top ===" in fpga_txt else fpga_txt

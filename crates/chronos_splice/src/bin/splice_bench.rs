@@ -60,7 +60,13 @@ fn build_repo_dag(root: &Path) -> Vec<Node> {
             effect: Effect::LeanCheck,
             inputs: vec![root.join("formal/lean/ChronosMin.lean")],
             deps: vec![],
-            shell_cmd: format!("/Users/suminkim/lean_kernel_arena/baselines/pluplu/build/pluplu-clang -j 8 {r}/build/chronosmin.ndjson >/dev/null"),
+            shell_cmd: format!(
+                "{} -j 8 {r}/build/chronosmin.ndjson >/dev/null",
+                std::env::var("PLUPLU_BIN").unwrap_or_else(|_| format!(
+                    "{}/lean_kernel_arena/baselines/pluplu/build/pluplu-clang",
+                    std::env::var("HOME").unwrap_or_default()
+                ))
+            ),
             cwd: root.to_path_buf(),
         },
     ]

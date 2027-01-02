@@ -113,6 +113,7 @@ for idx, fr in enumerate(frames):
     assert fcs != 0
 
 data = json.loads(jpath.read_text())
+data["T5_cat5_noisy_10baset"]["pcap"] = "docs/results/chronos7_phys_10baset.pcap"
 data["T5_cat5_noisy_10baset"]["tcpdump_verified"] = True
 data["T5_cat5_noisy_10baset"]["python_rfc_checksums_ok"] = True
 data["T5_cat5_noisy_10baset"]["tcpdump_summary"] = [l.strip() for l in td_out.splitlines() if ("UDP" in l or "ICMP echo request" in l)][:4]
