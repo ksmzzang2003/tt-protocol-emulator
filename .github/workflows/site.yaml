@@ -3,7 +3,7 @@ name: site
 on:
   push:
     branches:
-      - cmos5l
+      - chronos-7
   workflow_run:
     workflows: ["gds"]
     types: [completed]
@@ -21,6 +21,12 @@ concurrency:
 
 jobs:
   build-and-deploy:
+    # Only deploy the chronos-7 submission: ignore gds completions from
+    # other branches and failed gds runs.
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_branch == 'chronos-7')
     runs-on: ubuntu-24.04
     environment:
       name: github-pages
@@ -38,7 +44,7 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_run" ] && [ "${{ github.event.workflow_run.conclusion }}" = "success" ]; then
             RUN_ID="${{ github.event.workflow_run.id }}"
           else
-            RUN_ID="$(gh api "repos/${{ github.repository }}/actions/workflows/gds.yaml/runs?status=success&per_page=1" --jq '.workflow_runs[0].id')"
+            RUN_ID="$(gh api "repos/${{ github.repository }}/actions/workflows/gds.yaml/runs?branch=chronos-7&status=success&per_page=1" --jq '.workflow_runs[0].id')"
           fi
           if [ -z "$RUN_ID" ] || [ "$RUN_ID" = "null" ]; then
             echo "ERROR: No successful gds.yaml workflow run found!" >&2
@@ -91,18 +97,18 @@ jobs:
             <meta charset="UTF-8">
             <meta http-equiv="X-UA-Compatible" content="IE=edge">
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <title>Chronos-5 — 3D GDS Viewer</title>
+            <title>Chronos-7 — 3D GDS Viewer</title>
           </head>
           <body>
             <script>
               location.href = "https://gds-viewer.tinytapeout.com/?pdk=${PDK}&model=" + encodeURIComponent(location.href + '/tinytapeout.oas');
             </script>
-            <p>Redirecting to Tiny Tapeout 3D Viewer... <a href="./playground/">Open Chronos-5 Interactive Playground</a></p>
+            <p>Redirecting to Tiny Tapeout 3D Viewer... <a href="./playground/">Open Chronos-7 Interactive Playground</a></p>
           </body>
           </html>
           EOF
 
-          # Chronos-5 Interactive Protocol Playground at /playground/
+          # Chronos-7 Interactive Protocol Playground at /playground/
           cp -r docs/playground/* _site/playground/
 
           # Layout PNG referenced as ../chronos5_gds_layout.png from /playground/
