@@ -1,7 +1,7 @@
 SHELL := /usr/bin/env bash
 ROOT  := $(CURDIR)
 
-.PHONY: all codegen-check certgen-check test-rust lint-sv check-lean check-freeze bench-sim sim-lane-diff sim-chip sim-compliance interop external-wire synth-bench dsl-test mutation-test cdc-check drand-challenge atlas-proof fault-stress fpga-synth playground-data host-sdk-test host-sdk-silicon fast-ppa ppa-chip formal eqy eqy-postpnr harden harden-fast fast-drc precheck or-sta or-grt or-rsz sim-gl phys-sta sim-sdf sim-phys verify-all verify-fast verify-cold
+.PHONY: all codegen-check certgen-check test-rust lint-sv check-lean check-freeze bench-sim sim-lane-diff sim-chip sim-compliance interop external-wire synth-bench dsl-test mutation-test cdc-check drand-challenge blind-agent-eval atlas-proof fault-stress fpga-synth playground-data host-sdk-test host-sdk-silicon fast-ppa ppa-chip formal eqy eqy-postpnr harden harden-fast fast-drc precheck or-sta or-grt or-rsz sim-gl phys-sta sim-sdf sim-phys verify-all verify-fast verify-cold
 
 all: verify-all
 
@@ -68,6 +68,9 @@ cdc-check:
 
 drand-challenge:
 	@python3 scripts/drand_blind_challenge.py
+
+blind-agent-eval:
+	@./scripts/run_blind_agent_eval.sh
 
 playground-data:
 	@python3 scripts/gen_playground_data.py

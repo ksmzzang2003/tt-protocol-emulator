@@ -1,0 +1,23 @@
+{
+  "isa_doc": "docs/isa_reference.md",
+  "silicon_netlist": "tt_submission/tt_um_chronos.v",
+  "isolation": "zero-tool, zero-repo-access subagents receiving verbatim docs/isa_reference.md + 1 protocol spec only; unedited Try-1 output",
+  "summary_by_model": {
+    "pro": {"total": 6, "asm_ok": 6, "rtl_ok": 6, "gl_ok": 6},
+    "flash": {"total": 6, "asm_ok": 6, "rtl_ok": 4, "gl_ok": 4}
+  },
+  "results": [
+    {"model":"pro","protocol":"wiegand26_tx","words":84,"asm_ok":true,"rtl_ok":true,"gl_ok":true,"detail":"26/26 pulses exact (0x0B42468, 0 collisions)"},
+    {"model":"pro","protocol":"dmx512_tx","words":21,"asm_ok":true,"rtl_ok":true,"gl_ok":true,"detail":"BREAK=96c MAB=12c 5B 8N2 exact [00, FF, 80, 40, 01]"},
+    {"model":"pro","protocol":"nec_ir_tx","words":99,"asm_ok":true,"rtl_ok":true,"gl_ok":true,"detail":"lead=64c/32c 32b exact [55, AA, 13, EC]"},
+    {"model":"pro","protocol":"sent_j2716_tx","words":118,"asm_ok":true,"rtl_ok":true,"gl_ok":true,"detail":"sync=112c nibbles=[5, 10, 3, 15]"},
+    {"model":"pro","protocol":"hdlc_stuff_tx","words":215,"asm_ok":true,"rtl_ok":true,"gl_ok":true,"detail":"0x7E..0x7E unstuffed=[FF, 3E] stuffed_zeros=2"},
+    {"model":"pro","protocol":"dht22_sensor_od","words":54,"asm_ok":true,"rtl_ok":true,"gl_ok":true,"detail":"presence=20c/20c 16b exact [A5, 3C] od_vios=0"},
+    {"model":"flash","protocol":"wiegand26_tx","words":64,"asm_ok":true,"rtl_ok":true,"gl_ok":true,"detail":"26/26 pulses exact (0x0B42468, 0 collisions)"},
+    {"model":"flash","protocol":"dmx512_tx","words":21,"asm_ok":true,"rtl_ok":true,"gl_ok":true,"detail":"BREAK=96c MAB=12c 5B 8N2 exact [00, FF, 80, 40, 01]"},
+    {"model":"flash","protocol":"nec_ir_tx","words":47,"asm_ok":true,"rtl_ok":false,"gl_ok":false,"detail":"RTL_ERR: bytes mismatch got=[A9, 01, EB, 01] exp=[55, AA, 13, EC] | GL_ERR: bytes mismatch got=[A9, 01, EB, 01] exp=[55, AA, 13, EC]"},
+    {"model":"flash","protocol":"sent_j2716_tx","words":45,"asm_ok":true,"rtl_ok":true,"gl_ok":true,"detail":"sync=112c nibbles=[5, 10, 3, 15]"},
+    {"model":"flash","protocol":"hdlc_stuff_tx","words":197,"asm_ok":true,"rtl_ok":false,"gl_ok":false,"detail":"RTL_ERR: payload mismatch got=[7B, 01] exp=[FF, 3E] | GL_ERR: payload mismatch got=[7B, 01] exp=[FF, 3E]"},
+    {"model":"flash","protocol":"dht22_sensor_od","words":48,"asm_ok":true,"rtl_ok":true,"gl_ok":true,"detail":"presence=20c/20c 16b exact [A5, 3C] od_vios=0"}
+  ]
+}

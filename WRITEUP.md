@@ -55,6 +55,7 @@ All **17/17** silicon SHA-256 hashes are frozen in [`docs/results/hardware_freez
 | **Cocotb CI (RTL + GL)** | `test/test.py` `test_chronos7_smoke`: **RTL PASS (`0.78 s`) · Post-PnR GL PASS (`16.43 s`)** | [`test/test.py`](test/test.py) |
 | **Blind Unknown-Proto Synth** | **`64/64` seeds PASS (`0.249 s`)** (`32/32` clean, `32/32` `±1c` jittered, `period<=1c 64/64`, `trap0xE2 64/64`) + 5-lane Meta-Lane `0c` jitter | [`tta_synth_report.json`](docs/results/tta_synth_report.json) |
 | **Live `drand` Blind Challenge** | **Round `#6778070`** (`2027-01-01T03:12:00Z`, strictly post-freeze): **`16/16` novel** (`8/8` clean + `8/8` `±1c`, `0.064 s`) + `5/5` regression flagships PASS | [`docs/blind_challenge.md`](docs/blind_challenge.md) |
+| **Blind Coding-Agent Trial (Try-1)** | **`pro`: `6/6` (100%) · `flash`: `4/6` (66.7%)** on **both RTL & frozen 28,210-cell post-PnR GL** (`12/12` ASM, `0` tool calls audited across 12 transcripts, unedited Try-1, 6 unseen protocols) | [`docs/blind_agent_trial.md`](docs/blind_agent_trial.md) · [`blind_agent_trial.json`](docs/results/blind_agent_trial.json) |
 | **64-Way SWAR & Mutants** | `640k` cross-check `0` err · **`2,560/2,560` mutants killed in `0.0608 ms`** · **`18.90 Gcyc/s` dyn / `31.15 Gcyc/s` cmp (`348,758×` vs 5L `iverilog`)** | [`simd64_speedup_bench.json`](docs/results/simd64_speedup_bench.json) |
 | **Splice Incremental DAG** | `cold_full` (`5/5`): `2,445.6 ms` · **`warm_noop` (`0/5`): `0.576 ms` (`4,246×`)** · `splice_1_fw`: `224.2 ms` · `splice_1_lean`: `209.0 ms` | [`splice_bench.json`](docs/results/splice_bench.json) |
 | **Pure-Kernel Dual-Kernel Lean 4** | **`76` theorems (`33` `ChronosMin` + `43` `ChronosExec`)**, `0` forbidden axioms; `ChronosExec` replays **28/28 RTL sessions (`16,617` cyc)** + frame decoders (`pluplu-clang` `484.6 ms`) | [`chronos7_lean.json`](docs/results/chronos7_lean.json) · [`formal/lean/ChronosExec/`](formal/lean/ChronosExec/) |
@@ -102,6 +103,7 @@ cargo run --release -p chronos_splice --bin splice_bench # 0.576 ms warm increme
 ./scripts/phys_sta_sweep.sh                             # OpenSTA 6-corner PVT, OCV, jitter, load, MTBF
 ./scripts/sim_sdf_3corner.sh                            # 4-corner IOPATH SDF (t_co 1430/890/580 ps)
 ./scripts/sim_phys_bench.sh                             # 7/7 analog stress + 3/3 neg ctrls + tcpdump
+./scripts/run_blind_agent_eval.sh                       # 12 Try-1 blind agent runs on RTL + post-PnR GL
 ./scripts/run_sby_parallel.sh                           # 16/16 SBY suites (42/42 tasks)
 ./scripts/eqy_chronos.sh                                # 8/8 EQY equivalence checks
 ./scripts/run_atlas_proof.sh                            # 689,152 exhaustive 4-state checks
@@ -112,7 +114,7 @@ python3 scripts/cdc_check.py                            # Structural RTL + GL CD
 make host-sdk-test && ./scripts/test_host_sdk_silicon.sh # C99 + MicroPython SDKs on 5L silicon
 ```
 
-See [`docs/isa_reference.md`](docs/isa_reference.md), [`docs/protocol_portfolio.md`](docs/protocol_portfolio.md), [`docs/physical_limits.md`](docs/physical_limits.md), [`docs/competitive_benchmark.md`](docs/competitive_benchmark.md), and [`AI_USAGE.md`](../AI_USAGE.md).
+See [`docs/isa_reference.md`](docs/isa_reference.md), [`docs/protocol_portfolio.md`](docs/protocol_portfolio.md), [`docs/blind_agent_trial.md`](docs/blind_agent_trial.md), [`docs/physical_limits.md`](docs/physical_limits.md), [`docs/competitive_benchmark.md`](docs/competitive_benchmark.md), and [`AI_USAGE.md`](AI_USAGE.md).
 ---
 
 ## Appendix: Verification Machinery

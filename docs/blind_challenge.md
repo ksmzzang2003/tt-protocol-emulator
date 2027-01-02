@@ -48,3 +48,7 @@ cb37046899de8e83, 740b8b176ca74ae3, 044abfd71869e733, c94f678b5ee1fa5c, 625b7c30
 ```bash
 ./target/release/tta_synth_bench --seed cb37046899de8e83,740b8b176ca74ae3,044abfd71869e733,c94f678b5ee1fa5c,625b7c30b3a1e094,41d44e0b9564bf4d,18f5bda0408559d8,e122131023763b7a,fabce46eb3478b2a,9af26c80c044632a,156685ee37632f37,03a4333dd11e9752,f2f3165f44653efe,9b155b5c4027d9f1,232df5e74248c3a3,eb47faf36dd82935 --jitter-half
 ```
+
+## See Also: Zero-Tool Blind Coding-Agent Trial
+
+For human/agent ISA-precision flexibility testing on **6 never-before-seen real-world wire protocols** (Try-1, unedited, zero tools, verified on both Verilated RTL and the frozen 28,210-cell post-PnR gate-level netlist: **`pro` 6/6, `flash` 4/6, `12/12` ASM**), see [`docs/blind_agent_trial.md`](blind_agent_trial.md).
