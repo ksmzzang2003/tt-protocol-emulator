@@ -16,6 +16,8 @@
 **Allocation:** `8×4` Tiny Tapeout tiles (`1,724.16 × 710.64 µm`, `1.225 mm²` die)
 **Status:** **Chronos-7 — 1-instruction-format transport-triggered silicon, signed off** · **Post-RCX `75.48 / 119.96 / 181.41 MHz`** (`0` setup/hold violations @ `13.5 ns`, `+29.1%` SS over Chronos-6) · **`28,210` stdcells (`−22.7%`)** · **`28/28` full-fidelity semantic flagships (0 edge-only checks)** · **`9/9` post-P&R gate-level suite** · **GDS / gate-level test / official TT precheck PASS in CI (2027-01-01)** · **`2,560/2,560` SWAR mutants killed in `60.8 µs`** · **`33` pure-kernel Lean 4 theorems (`0` forbidden axioms)**
 
+**Built by a fast verification loop:** four ASIC generations explored because every gate is cheap — SWAR simulation at `31.15 Gcyc/s` (`348,758×` vs `iverilog`), `2,560/2,560` mutants killed in `60.8 µs`, warm incremental re-verification in `0.576 ms`; reproduce the whole parallel gate set with `./scripts/verify_fast.sh` (see [WRITEUP §3](WRITEUP.md#3-the-verification-loop-is-the-design-method)).
+
 ![Chronos 8x4 GDSII Layout](docs/chronos5_gds_layout.png)
 
 ---

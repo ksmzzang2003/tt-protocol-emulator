@@ -21,7 +21,7 @@
 
 **Minimalism paid for itself.** Removing features did not cost performance; it bought it. The smaller lane closed timing at **75.48 MHz** in the worst process corner, above the 60 MHz nominal clock with +15.48 MHz margin, where the larger previous generation reached only 58.47 MHz and missed nominal at worst-case PVT. Area fell to **28,210 standard cells (−22.7%)**. The design passed the full Tiny Tapeout GDS flow, gate-level tests (9/9), and precheck.
 
-The rest of this document is the evidence: a measured scorecard, the design's evolution, reproduction commands, and an appendix on the verification machinery.
+The rest of this document is the evidence: a measured scorecard, the verification loop that made the design explorable, the design's evolution, reproduction commands, and an appendix on the verification machinery.
 
 ---
 
@@ -64,7 +64,19 @@ All **17/17** silicon SHA-256 hashes are frozen in [`docs/results/hardware_freez
 
 ---
 
-## 3. Chronos Evolution
+## 3. The Verification Loop Is the Design Method
+
+Chronos-7's minimalism was not a taste preference; it was what a fast verification loop made affordable to discover. The working rule from day one was that **feedback-loop speed is itself a design variable**: whenever a check was slow, the first move was to replace the checker, not to run it less often. Event-driven simulation (`iverilog`) was replaced by Verilator-compiled native models and then by purpose-built engines; the stock Lean kernel was replaced by two independent fast kernels; full re-verification after every edit was replaced by an incremental dependency DAG. Each replacement bought iterations, and the iterations are what produced the architecture.
+
+The chain is concrete. Because a 64-way bit-sliced SWAR engine simulates at **31.15 Gcyc/s** — **348,758×** the 5-lane `iverilog` baseline — mutation testing stopped being a sampling exercise: **2,560/2,560 mutants are killed in 60.8 µs**, so the whole mutant set runs on every change instead of overnight. Because the Splice incremental DAG re-verifies a warm tree in **0.576 ms** (4,246× faster than cold), and the 33 pure-kernel Lean theorems are re-checked by two independent kernels in **266.6 ms + 568.8 ms**, no gate in the loop is expensive enough to skip. `scripts/verify_fast.sh` runs the gates — freeze hashes, cargo tests, Verilator lint, Lean, SBY (42/42 tasks), EQY (8/8), the 689,152-check Atlas, CDC audit, gate-level suite, and the 1M-cycle lockstep — as parallel waves and reports wall time and effective parallelism, so the loop's own speed is measured, not assumed. Even signoff shrank from **1h 01m to 16m 17s**, and the post-P&R gate-level suite runs **9/9 in 0.230 s**.
+
+That loop speed is why there are four generations in this repository instead of one. Chronos-5 and Chronos-6 explored a multi-format lane; Chronos-6's verification said, unambiguously, that it missed the 60 MHz nominal clock at the worst corner (58.47 MHz SS). With a slow loop, that result arrives too late to act on and the design ships anyway. Here it triggered a from-scratch rethink — Chronos-Min's single instruction format — and then Chronos-7, which keeps the 1-format lane and restores the full verification and protocol portfolio on top of it. The outcome of that exploration is the scorecard above: **75.48 MHz** at the SS corner with +15.48 MHz margin, 28,210 standard cells, and blind unknown-protocol synthesis at **64/64** plus a post-freeze drand-seeded challenge at **16/16**. None of those numbers required a bigger design; they required enough cheap iterations to find the smaller one and prove it.
+
+The same distrust applies to the loop itself. AI-generated claims are treated as untrusted until a machine checks them (see [`AI_USAGE.md`](AI_USAGE.md)): silicon is pinned by 17/17 freeze hashes, wire behavior is decoded by an external `tcpdump`, and the blind challenges were seeded after the freeze so the design could not have been tuned to them. Details and reproduction commands for every engine named here are in the [Appendix](#appendix-verification-machinery) and [§5](#5-reproducing-everything).
+
+---
+
+## 4. Chronos Evolution
 
 | Version | ISA / Lane SV | Stdcells | WL | Post-RCX $f_{\max}$ (SS / TT / FF) | Signoff Wall | Flagships | GL Sim | SWAR / Mutants | Lean 4 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -75,7 +87,7 @@ All **17/17** silicon SHA-256 hashes are frozen in [`docs/results/hardware_freez
 
 ---
 
-## 4. Reproducing Everything
+## 5. Reproducing Everything
 
 ```bash
 ./scripts/check_hardware_freeze.sh                      # 17/17 frozen silicon SHA-256
