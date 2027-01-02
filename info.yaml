@@ -2,7 +2,7 @@
 project:
   title:        "Chronos-7 Protocol Emulator"
   author:       "Sumin Kim"
-  discord:      ""
+  discord:      "ksmzzang2003"
   description:  "Minimalist 5-lane 1-instruction-format transport-triggered protocol emulator: new protocols are firmware, proven by blind unknown-protocol synthesis"
   language:     "SystemVerilog"
   clock_hz:     60000000
