@@ -21,11 +21,12 @@ Comprehensive benchmark of **Chronos-6 Lean-Forge** (`tt_um_chronos`, `5L_256x32
 | **Cocotb CI (RTL + GL)** | PASS | Failed (`chronos_lane.sv` ref) | **PASS (RTL `0.78 s` + GL `16.43 s`)** |
 | **Semantic Flagships (0 stubs)** | `39` (+73 archive) | `12` | **`28/28` (`789w`, max `82w`, UDP+ICMP `tcpdump`, `.asm` round-trip)** |
 | **Post-PnR Gate-Level Suite** | `9/9` (`0.946 s`) | `3/3` | **`9/9` (`0.230 s`, `193.56 kcyc/s`, Meta-Lane Test 9!)** |
-| **Blind Synth / Live `drand`** | `64/64` / `#6776025` (5.1) | — | **`64/64` (`0.249 s`) / `#6778070` (`16/16` novel, `0.064 s`)** |
+| **Blind Synth / Live `drand` / Agents** | `64/64` / `#6776025` (5.1) / — | — / — / — | **`64/64` (`0.249 s`) / `#6778070` (`16/16`) / `10/10` pro, `8/10` flash Try-1 GL (`B: 8/8`)** |
 | **SWAR Throughput / Mutants** | `103/103` (`38.30 s`) | `29.52 Gcyc/s` / `64/64` | **`31.15 Gcyc/s` (`348,758×`) / `2,560/2,560` (`0.0608 ms`!)** |
 | **Incremental Verifier (`chronos_splice`)** | `5.42 s` warm | `0.517 ms` warm | **`0.576 ms` warm (`4,246×`) / `224 ms` 1-FW / `209 ms` 1-Lean** |
 | **SBY / EQY / 4-State Atlas** | `18/18` (`48`) / `8/8` / `689k` | `9/9` / — / — | **`16/16` (`42`, incl. `tta_isa_miter`) / `8/8` / `689,152` (`0` err)** |
-| **Dual-Kernel Lean 4 (pure kernel)** | `436` thms (`277/519 ms`) | `23` thms (`250/558 ms`) | **`33` thms (`266.6/568.8 ms`, `68,728` decls, `0` bad ax)** |
+| **Dual-Kernel Lean 4 (pure kernel)** | `436` thms (`277/519 ms`) | `23` thms (`250/558 ms`) | **`76` thms (`33` `ChronosMin` + `43` `ChronosExec` RTL replay, `0` bad ax)** |
+| **Silicon-Physics Virtual Lab (`\$0`)** | — | — | **6-corner PVT (`±10%` OCV, `MTBF>10¹³ yr`) · `4/4` SDF · `7/7`+`3/3` analog (`1.23M` GL cyc)** |
 | **ECP5 FPGA Synth (synth only)** | `14,203 LUT4` / `2,966 FF` | — | **`7,596 LUT4` (−46.5%) / `2,616 FF` (`0` prob, `6.89 s`)** |
 | **Real Rust WASM Playground** | `122,484 B` | — | **`90,974 B` (−25.7%, real `chronos_tta` `PIPE_IR=1`)** |
 

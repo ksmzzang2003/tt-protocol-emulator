@@ -156,8 +156,8 @@ When bit `k` of `od_mask` is `1` and `pin_oe[k] == 1`:
 | `sub <r0..r3>` | `dst <= (r0 - r1) mod 65536`, sets `flag_z` (**1 operand only!**) |
 | `xor <r0..r3>` | `dst <= r0 ^ r1`, sets `flag_z` (**1 operand only!**) |
 | `and <r0..r3>` | `dst <= r0 & r1`, sets `flag_z` (**1 operand only!**) |
-| `shl <r0..r3>` | `dst <= (r0 << 1) mod 65536`, sets `flag_z` (**always shifts `r0`!**) |
-| `shr <r0..r3>` | `dst <= r0 >> 1`, sets `flag_z` (**always shifts `r0`!**) |
+| `shl <r0..r3>` | `dst <= (r0 << 1) mod 65536`, sets `flag_z` (**always shifts `r0` left by EXACTLY 1 bit — never by `r1`!**) |
+| `shr <r0..r3>` | `dst <= r0 >> 1`, sets `flag_z` (**always shifts `r0` right by EXACTLY 1 bit — never by `r1`!**) |
 | `pin_out <pin>, <src\|0\|1>` | Drive single bit `pin` (`0..7`) from `src[0]` or literal `0`/`1` |
 | `pin_out_byte <src\|imm>` | Drive all 8 bits of `pin_out` (with `od_mask` clamp) |
 | `pin_oe <pin>, <src\|0\|1>` | Set single bit `pin_oe[pin]` |
@@ -171,7 +171,7 @@ When bit `k` of `od_mask` is `1` and `pin_oe[k] == 1`:
 | `xbar_recv <r0..r3>` | Blocking receive 16-bit XBAR word, sets `flag_z` |
 | `xbar_recv_nb <r0..r3>` | Non-blocking receive 16-bit XBAR word, sets `flag_z` |
 | `shf_out <pin> [msb\|lsb] [line] [crc]` | Output `r0[7]` (`msb`, `r0 <<= 1`) **or** `r0[0]` (`lsb`, default, `r0 >>= 1`) to `pin_out[pin]`. Optional `line` routes bit through 4-state Mealy `LUT16`; optional `crc` steps `lfsr`. |
-| `shf_in <pin> [msb\|lsb] [line] [crc]` | Sample `pin_in[pin]` (or `line` output) into `r0[0]` (`msb`, `r0 <<= 1`) **or** `r0[15]` (`lsb`, default, `r0 >>= 1`). Optional `crc` steps `lfsr`. |
+| `shf_in <pin> [msb\|lsb] [line] [crc]` | Sample `pin_in[pin]` (or `line` output) into `r0[0]` (`msb`, `r0 <<= 1`: after 8 calls byte is in `r0[7:0]`, ready for `push r0`) **or** `r0[15]` (`lsb`, default, `r0 >>= 1`: after 8 calls byte is in **`r0[15:8]`** — shift right 8× via `shr r0` before `push r0`!). Optional `crc` steps `lfsr`. |
 | `jmp <target\|label>` | Unconditional jump (`2c` if `dly=0`, **`1 + dly`** if `dly >= 1`) |
 | `djnz <target\|label>` | `r3 <= r3 - 1`, `flag_z <= (old_r3 == 1)`, jump if `old_r3 != 1` |
 | `wait_edge <pin>, <mode>` | `mode`: `0`=rising, `1`=falling, `2`=both. Latches `delta`. |
@@ -184,6 +184,7 @@ When bit `k` of `od_mask` is `1` and `pin_oe[k] == 1`:
 | `crc_seed_lo <src\|imm>` | Zero-extend write `lfsr <= {16'd0, val}` |
 | `crc_seed_hi <src\|imm>` | Write `lfsr[31:16]` |
 | `crc_step <src\|imm>` | Manually step CRC with bit `0` of `src`/`imm` |
+| `mov <r0..r3>, crc` / `mov <r0..r3>, crc, 1` | Read hardware CRC result: `lfsr[15:0]` (`imm=0`, default) or `lfsr[31:16]` (`imm=1`) |
 | `lut_cfg <src\|imm> [init1]` | Write `lut16` (`init1` sets `line_p=1`, else `0`; clears `line_s1`) |
 | `od_cfg <src\|imm>` | Write 8-bit `od_mask` (imm max `255`) |
 | `rlc_cfg <en> <tgt> <thr>` | Configure run-length counter (`en`/`tgt` in `0..1`, `thr` in `0..7`) |
@@ -227,18 +228,19 @@ pin_out 0, 1           ; release back to Hi-Z HIGH
 
 ## 7. Common Pitfall Checklist (Verify Before Returning Code!)
 
-1. **ALU syntax:** `add r0`, `sub r0`, `xor r0`, `and r0`, `shl r0`, `shr r0` take **ONE** register operand (destination). They always read `r0` (and `r1` for binary ops)! Writing `add r0, r1` is a syntax error or drops `r1`.
-2. **`dly` range:** `0 <= dly <= 31`. Never write `dly=32` or higher!
-3. **`movi` range:** `0 <= imm <= 2047` (`0x7FF`). Use `movi r0, lo8` + `movh dst, hi8` for 16-bit values `> 2047`.
-4. **Testing a single bit of `r0`:** Save `r0` in `r2`, load bitmask into `r1`, do `and r0`, check `ifz`/`ifnz jmp ... dly=1`, then restore `mov r0, r2`!
-5. **`shf_out msb` uses `r0[7]`**, NOT `r0[15]`! And it shifts `r0` left by 1, so after 8 calls on a byte loaded via `pull r0`, all 8 bits MSB-first have been sent.
-6. **Guard placement & cycle cost:** Put `ifz` / `ifnz` at the **start** of the line. Remember a skipped guarded instruction still takes `1 + dly` cycles!
-7. **Counting `djnz` iterations:** `movi r3, N` followed by `djnz` executes the body **exactly `N` times** (not `N+1`). Always use `dly >= 1` on `jmp`/`djnz` when exact cycle alignment is required.
-8. **Preserving `r3`:** Never clobber `r3` inside a `djnz` loop (e.g., for an inner delay — save outer count in `r2` or unroll!).
-9. **Checking `pin_in` after `wait_edge`:** `pin_in[1:0]` passes through a 2-FF synchronizer (both edges shifted equally by +2 cycles). On open-drain buses, wait for the line to be observed high before waiting for a falling edge if `prev_pin` starts at `0`.
-10. **Open-drain polarity:** With `od_cfg 0x01` and `pin_oe_byte 0x01`, `pin_out 0, 1` releases to Hi-Z HIGH and `pin_out 0, 0` pulls LOW.
-11. **Zero invented mnemonics:** Only use mnemonics listed in Section 5 above (e.g., no `cmp`, `beq`, `bne`, `call`, `ret`, `inc`, `dec`, `or`, `not`, `push_imm`).
-12. **Program length:** Total instructions MUST be `<= 256` words.
+1. **ALU syntax & 1-bit shifts:** `add r0`, `sub r0`, `xor r0`, `and r0`, `shl r0`, `shr r0` take **ONE** register operand (destination). Binary ops always read `r0` and `r1`; **`shl <dst>` and `shr <dst>` ALWAYS shift `r0` by EXACTLY 1 BIT (`r0 << 1` or `r0 >> 1`) — they NEVER use `r1` as a shift count!** To shift by 8 bits (e.g., packing `{b1, b0}`), run `shl r0` 8 times (or in a `djnz` loop).
+2. **`shf_in` byte placement:** `shf_in <pin> msb` shifts into `r0[0]`, so after 8 bits the byte is already in `r0[7:0]` (ready for `push r0`). `shf_in <pin> lsb` shifts into `r0[15]`, so after 8 bits the byte is in **`r0[15:8]`** — you MUST execute 8× `shr r0` before `push r0` (which pushes `r0[7:0]`)!
+3. **`dly` range:** `0 <= dly <= 31`. Never write `dly=32` or higher!
+4. **`movi` range:** `0 <= imm <= 2047` (`0x7FF`). Use `movi r0, lo8` + `movh dst, hi8` for 16-bit values `> 2047`.
+5. **Testing a single bit of `r0`:** Save `r0` in `r2`, load bitmask into `r1`, do `and r0`, check `ifz`/`ifnz jmp ... dly=1`, then restore `mov r0, r2`!
+6. **`shf_out msb` uses `r0[7]`**, NOT `r0[15]`! And it shifts `r0` left by 1, so after 8 calls on a byte loaded via `pull r0`, all 8 bits MSB-first have been sent.
+7. **Guard placement & cycle cost:** Put `ifz` / `ifnz` at the **start** of the line. Remember a skipped guarded instruction still takes `1 + dly` cycles!
+8. **Counting `djnz` iterations:** `movi r3, N` followed by `djnz` executes the body **exactly `N` times** (not `N+1`). Always use `dly >= 1` on `jmp`/`djnz` when exact cycle alignment is required.
+9. **Preserving `r3`:** Never clobber `r3` inside a `djnz` loop (e.g., for an inner delay — save outer count in `r2` or unroll!).
+10. **Checking `pin_in` after `wait_edge`:** `pin_in[1:0]` passes through a 2-FF synchronizer (both edges shifted equally by +2 cycles). On open-drain buses, wait for the line to be observed high before waiting for a falling edge if `prev_pin` starts at `0`.
+11. **Open-drain polarity:** With `od_cfg 0x01` and `pin_oe_byte 0x01`, `pin_out 0, 1` releases to Hi-Z HIGH and `pin_out 0, 0` pulls LOW.
+12. **Zero invented mnemonics:** Only use mnemonics listed in Section 5 above (e.g., no `cmp`, `beq`, `bne`, `call`, `ret`, `inc`, `dec`, `or`, `not`, `push_imm`).
+13. **Program length:** Total instructions MUST be `<= 256` words.
 
 ---
 

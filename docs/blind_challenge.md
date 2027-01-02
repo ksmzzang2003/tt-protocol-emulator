@@ -51,4 +51,4 @@ cb37046899de8e83, 740b8b176ca74ae3, 044abfd71869e733, c94f678b5ee1fa5c, 625b7c30
 
 ## See Also: Zero-Tool Blind Coding-Agent Trial
 
-For human/agent ISA-precision flexibility testing on **6 never-before-seen real-world wire protocols** (Try-1, unedited, zero tools, verified on both Verilated RTL and the frozen 28,210-cell post-PnR gate-level netlist: **`pro` 6/6, `flash` 4/6, `12/12` ASM**), see [`docs/blind_agent_trial.md`](blind_agent_trial.md).
+For human/agent ISA-precision flexibility testing on **10 never-before-seen real-world wire protocols** (Try-1, unedited, zero tools, verified on both Verilated RTL and the frozen 28,210-cell post-PnR gate-level netlist: **`pro` 10/10, `flash` 8/10 — Phase B CRC/RX/Duplex `8/8`, `20/20` ASM**), see [`docs/blind_agent_trial.md`](blind_agent_trial.md).

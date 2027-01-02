@@ -1,23 +1,37 @@
 {
   "isa_doc": "docs/isa_reference.md",
   "silicon_netlist": "tt_submission/tt_um_chronos.v",
-  "isolation": "zero-tool, zero-repo-access subagents receiving verbatim docs/isa_reference.md + 1 protocol spec only; unedited Try-1 output",
+  "isolation": "zero-tool, zero-repo-access subagents receiving docs/isa_reference.md + 1 protocol spec only; unedited Try-1 output",
   "summary_by_model": {
-    "pro": {"total": 6, "asm_ok": 6, "rtl_ok": 6, "gl_ok": 6},
-    "flash": {"total": 6, "asm_ok": 6, "rtl_ok": 4, "gl_ok": 4}
+    "pro": {"total": 10, "asm_ok": 10, "rtl_ok": 10, "gl_ok": 10},
+    "flash": {"total": 10, "asm_ok": 10, "rtl_ok": 8, "gl_ok": 8}
+  },
+  "summary_by_phase": {
+    "A_flash": {"total": 6, "asm_ok": 6, "rtl_ok": 4, "gl_ok": 4},
+    "A_pro": {"total": 6, "asm_ok": 6, "rtl_ok": 6, "gl_ok": 6},
+    "B_flash": {"total": 4, "asm_ok": 4, "rtl_ok": 4, "gl_ok": 4},
+    "B_pro": {"total": 4, "asm_ok": 4, "rtl_ok": 4, "gl_ok": 4}
   },
   "results": [
-    {"model":"pro","protocol":"wiegand26_tx","words":84,"asm_ok":true,"rtl_ok":true,"gl_ok":true,"detail":"26/26 pulses exact (0x0B42468, 0 collisions)"},
-    {"model":"pro","protocol":"dmx512_tx","words":21,"asm_ok":true,"rtl_ok":true,"gl_ok":true,"detail":"BREAK=96c MAB=12c 5B 8N2 exact [00, FF, 80, 40, 01]"},
-    {"model":"pro","protocol":"nec_ir_tx","words":99,"asm_ok":true,"rtl_ok":true,"gl_ok":true,"detail":"lead=64c/32c 32b exact [55, AA, 13, EC]"},
-    {"model":"pro","protocol":"sent_j2716_tx","words":118,"asm_ok":true,"rtl_ok":true,"gl_ok":true,"detail":"sync=112c nibbles=[5, 10, 3, 15]"},
-    {"model":"pro","protocol":"hdlc_stuff_tx","words":215,"asm_ok":true,"rtl_ok":true,"gl_ok":true,"detail":"0x7E..0x7E unstuffed=[FF, 3E] stuffed_zeros=2"},
-    {"model":"pro","protocol":"dht22_sensor_od","words":54,"asm_ok":true,"rtl_ok":true,"gl_ok":true,"detail":"presence=20c/20c 16b exact [A5, 3C] od_vios=0"},
-    {"model":"flash","protocol":"wiegand26_tx","words":64,"asm_ok":true,"rtl_ok":true,"gl_ok":true,"detail":"26/26 pulses exact (0x0B42468, 0 collisions)"},
-    {"model":"flash","protocol":"dmx512_tx","words":21,"asm_ok":true,"rtl_ok":true,"gl_ok":true,"detail":"BREAK=96c MAB=12c 5B 8N2 exact [00, FF, 80, 40, 01]"},
-    {"model":"flash","protocol":"nec_ir_tx","words":47,"asm_ok":true,"rtl_ok":false,"gl_ok":false,"detail":"RTL_ERR: bytes mismatch got=[A9, 01, EB, 01] exp=[55, AA, 13, EC] | GL_ERR: bytes mismatch got=[A9, 01, EB, 01] exp=[55, AA, 13, EC]"},
-    {"model":"flash","protocol":"sent_j2716_tx","words":45,"asm_ok":true,"rtl_ok":true,"gl_ok":true,"detail":"sync=112c nibbles=[5, 10, 3, 15]"},
-    {"model":"flash","protocol":"hdlc_stuff_tx","words":197,"asm_ok":true,"rtl_ok":false,"gl_ok":false,"detail":"RTL_ERR: payload mismatch got=[7B, 01] exp=[FF, 3E] | GL_ERR: payload mismatch got=[7B, 01] exp=[FF, 3E]"},
-    {"model":"flash","protocol":"dht22_sensor_od","words":48,"asm_ok":true,"rtl_ok":true,"gl_ok":true,"detail":"presence=20c/20c 16b exact [A5, 3C] od_vios=0"}
+    {"phase":"A","model":"pro","protocol":"wiegand26_tx","words":84,"asm_ok":true,"rtl_ok":true,"gl_ok":true,"detail":"26/26 pulses exact (0x0B42468, 0 collisions)"},
+    {"phase":"A","model":"pro","protocol":"dmx512_tx","words":21,"asm_ok":true,"rtl_ok":true,"gl_ok":true,"detail":"BREAK=96c MAB=12c 5B 8N2 exact [00, FF, 80, 40, 01]"},
+    {"phase":"A","model":"pro","protocol":"nec_ir_tx","words":99,"asm_ok":true,"rtl_ok":true,"gl_ok":true,"detail":"lead=64c/32c 32b exact [55, AA, 13, EC]"},
+    {"phase":"A","model":"pro","protocol":"sent_j2716_tx","words":118,"asm_ok":true,"rtl_ok":true,"gl_ok":true,"detail":"sync=112c nibbles=[5, 10, 3, 15]"},
+    {"phase":"A","model":"pro","protocol":"hdlc_stuff_tx","words":215,"asm_ok":true,"rtl_ok":true,"gl_ok":true,"detail":"0x7E..0x7E unstuffed=[FF, 3E] stuffed_zeros=2"},
+    {"phase":"A","model":"pro","protocol":"dht22_sensor_od","words":54,"asm_ok":true,"rtl_ok":true,"gl_ok":true,"detail":"presence=20c/20c 16b exact [A5, 3C] od_vios=0"},
+    {"phase":"B","model":"pro","protocol":"sensirion_crc8_tx","words":37,"asm_ok":true,"rtl_ok":true,"gl_ok":true,"detail":"sync=16c 24b MSB exact [BE, EF, CRC8=92]"},
+    {"phase":"B","model":"pro","protocol":"biphase_mark_rx","words":253,"asm_ok":true,"rtl_ok":true,"gl_ok":true,"detail":"BMC 16b RX FIFO exact [A5, 5E]"},
+    {"phase":"B","model":"pro","protocol":"ssi_encoder_rx","words":55,"asm_ok":true,"rtl_ok":true,"gl_ok":true,"detail":"SSI 16 CLK pulses + RX FIFO exact [D4, 2B]"},
+    {"phase":"B","model":"pro","protocol":"microwire_duplex_slave","words":38,"asm_ok":true,"rtl_ok":true,"gl_ok":true,"detail":"full-duplex MISO=[5A, C3] + RX=[CA, FE] exact"},
+    {"phase":"A","model":"flash","protocol":"wiegand26_tx","words":64,"asm_ok":true,"rtl_ok":true,"gl_ok":true,"detail":"26/26 pulses exact (0x0B42468, 0 collisions)"},
+    {"phase":"A","model":"flash","protocol":"dmx512_tx","words":21,"asm_ok":true,"rtl_ok":true,"gl_ok":true,"detail":"BREAK=96c MAB=12c 5B 8N2 exact [00, FF, 80, 40, 01]"},
+    {"phase":"A","model":"flash","protocol":"nec_ir_tx","words":47,"asm_ok":true,"rtl_ok":false,"gl_ok":false,"detail":"RTL_ERR: bytes mismatch got=[A9, 01, EB, 01] exp=[55, AA, 13, EC] | GL_ERR: bytes mismatch got=[A9, 01, EB, 01] exp=[55, AA, 13, EC]"},
+    {"phase":"A","model":"flash","protocol":"sent_j2716_tx","words":45,"asm_ok":true,"rtl_ok":true,"gl_ok":true,"detail":"sync=112c nibbles=[5, 10, 3, 15]"},
+    {"phase":"A","model":"flash","protocol":"hdlc_stuff_tx","words":197,"asm_ok":true,"rtl_ok":false,"gl_ok":false,"detail":"RTL_ERR: payload mismatch got=[7B, 01] exp=[FF, 3E] | GL_ERR: payload mismatch got=[7B, 01] exp=[FF, 3E]"},
+    {"phase":"A","model":"flash","protocol":"dht22_sensor_od","words":48,"asm_ok":true,"rtl_ok":true,"gl_ok":true,"detail":"presence=20c/20c 16b exact [A5, 3C] od_vios=0"},
+    {"phase":"B","model":"flash","protocol":"sensirion_crc8_tx","words":25,"asm_ok":true,"rtl_ok":true,"gl_ok":true,"detail":"sync=16c 24b MSB exact [BE, EF, CRC8=92]"},
+    {"phase":"B","model":"flash","protocol":"biphase_mark_rx","words":33,"asm_ok":true,"rtl_ok":true,"gl_ok":true,"detail":"BMC 16b RX FIFO exact [A5, 5E]"},
+    {"phase":"B","model":"flash","protocol":"ssi_encoder_rx","words":18,"asm_ok":true,"rtl_ok":true,"gl_ok":true,"detail":"SSI 16 CLK pulses + RX FIFO exact [D4, 2B]"},
+    {"phase":"B","model":"flash","protocol":"microwire_duplex_slave","words":38,"asm_ok":true,"rtl_ok":true,"gl_ok":true,"detail":"full-duplex MISO=[5A, C3] + RX=[CA, FE] exact"}
   ]
 }
