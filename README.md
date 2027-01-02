@@ -8,6 +8,7 @@
 > **Judges: Start Here (60-Second Verification)**
 > - **Technical Writeup:** [`WRITEUP.md`](WRITEUP.md) · **Physical Limits & Honest Proof Boundary:** [`docs/physical_limits.md`](docs/physical_limits.md)
 > - **Live Interactive Playground (Real Rust WASM):** https://ksmzzang2003.github.io/tt-protocol-emulator/playground/
+> - **Demo Video (95 s, narrated):** [`docs/chronos7-demo.mp4`](docs/chronos7-demo.mp4)
 > - **Live 3D GDS Viewer (signed-off silicon):** https://ksmzzang2003.github.io/tt-protocol-emulator/
 > - **One-command verification:** `./scripts/check_hardware_freeze.sh && ./scripts/verify_fast.sh`
 
