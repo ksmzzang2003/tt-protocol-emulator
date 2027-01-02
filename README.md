@@ -6,7 +6,7 @@
 [![Hardware Freeze Check](https://github.com/ksmzzang2003/tt-protocol-emulator/actions/workflows/hw_freeze.yaml/badge.svg?branch=chronos-7)](https://github.com/ksmzzang2003/tt-protocol-emulator/actions/workflows/hw_freeze.yaml)
 
 > **Judges: Start Here (60-Second Verification)**
-> - **Technical Writeup:** [`WRITEUP.md`](WRITEUP.md) · **Physical Limits & Honest Proof Boundary:** [`docs/physical_limits.md`](docs/physical_limits.md)
+> - **Technical Writeup:** [`WRITEUP.md`](WRITEUP.md) · **Physical Limits & Honest Proof Boundary:** [`docs/physical_limits.md`](docs/physical_limits.md) · **Silicon-Physics Lab (`\$0`):** [`docs/silicon_physics_verification.md`](docs/silicon_physics_verification.md)
 > - **Live Interactive Playground (Real Rust WASM):** https://ksmzzang2003.github.io/tt-protocol-emulator/playground/
 > - **Demo Video (95 s, narrated):** [`docs/chronos7-demo.mp4`](docs/chronos7-demo.mp4)
 > - **Live 3D GDS Viewer (signed-off silicon):** https://ksmzzang2003.github.io/tt-protocol-emulator/
@@ -59,6 +59,7 @@ All **17/17** silicon SHA-256 hashes are frozen in [`docs/results/hardware_freez
 | **Physical Signoff** | **`0` DRC / `0` Antenna / `0` LVS / PASS** | KLayout DRC **PASS**, Netgen LVS **`28,219 == 28,219` devs / `28,200 == 28,200` nets**, official TT precheck **PASS**; GDS + gate-level test + precheck green in CI on 2027-01-01 |
 | **Protocol Portfolio** | **`28/28` flagships (0 stubs)** | Full-fidelity semantic real-rate flagships, `789` words total, max `82/256w`, **0 edge-only checks**; lossless `.asm` in [`firmware_tta/`](firmware_tta/) (`4,096/4,096` random words round-trip); `tcpdump` decode of UDP + ICMP 10BASE-T `.pcap` |
 | **Post-P&R Gate-Level Sim** | **`9/9` PASS (`0.230 s`)** | `44,551` cycles, incl. GL 7 live hot-swap and GL 9 Zero-Host Meta-Lane (`CS_N=1`, `0c` jitter); cocotb RTL + GL CI green |
+| **Silicon-Physics Lab (`\$0`)** | **`7/7` + `3/3` neg ctrls · `4/4` SDF** | OpenSTA 6-corner PVT (`±10%` OCV, `3.5 ns` jitter, `MTBF > 10¹³ yr`), 4-corner SDF (`t_co = 1,430/890/580 ps`), `1.23M`-cyc analog stress (Cat5 UDP+ICMP `tcpdump`, `300k` 5L soak, `16/16` brownout) |
 | **Verification Speed** | **`31.15 Gcyc/s` SWAR · `0.576 ms` splice** | `2,560/2,560` mutants killed in `60.8 µs`; typed-effect incremental DAG warm no-op `0.576 ms` (`4,246×`) |
 | **Formal Proofs** | **`76` Lean 4 theorems (`33`+`43`), `0` forbidden axioms** | Pure-kernel, independently checked by `pluplu-clang` + `aitp` (incl. 28/28 RTL session replay & frame decoders); `16/16` SBY suites (`42/42` tasks), `8/8` EQY, `689,152`-check 4-state Atlas |
 | **FPGA Synthesis (ECP5)** | **`0` problems** | `5 DP16KD`, `7,596 LUT4` (`−46.5%` vs Chronos-6) *(synth only — no physical FPGA/RP2350 bench run yet)* |

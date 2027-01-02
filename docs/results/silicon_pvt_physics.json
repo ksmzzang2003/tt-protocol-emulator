@@ -1,0 +1,369 @@
+{
+  "tool": "OpenSTA 3.1.0",
+  "netlist": "tt_submission/tt_um_chronos.v",
+  "parasitics": "tt_submission/tt_um_chronos.nom.spef",
+  "base_sdc": "runs/wokwi/58-openroad-stapostpnr/nom_slow_1p08V_125C/resolved.sdc",
+  "all_1p2v_corners_pass_60mhz": true,
+  "all_6_corners_pass_60mhz": false,
+  "pvt_6corner_sweep": [
+    {
+      "corner": "slow_1p08V_125C",
+      "voltage_v": 1.08,
+      "temp_c": 125,
+      "fmax_mhz": 75.48,
+      "setup_wns_13p5ns_ns": 0.251,
+      "setup_wns_60mhz_ns": 3.4176,
+      "hold_wns_ns": 0.2877,
+      "pass_60mhz": true,
+      "power_at_13p5ns": {
+        "internal_mw": 15.7,
+        "switching_mw": 3.08,
+        "leakage_mw": 0.0332,
+        "total_mw": 18.8
+      },
+      "sram_rail_note": "exact_1p2v_rail"
+    },
+    {
+      "corner": "typ_1p20V_25C",
+      "voltage_v": 1.2,
+      "temp_c": 25,
+      "fmax_mhz": 119.96,
+      "setup_wns_13p5ns_ns": 5.164,
+      "setup_wns_60mhz_ns": 8.3306,
+      "hold_wns_ns": 0.1568,
+      "pass_60mhz": true,
+      "power_at_13p5ns": {
+        "internal_mw": 19.7,
+        "switching_mw": 3.96,
+        "leakage_mw": 0.0308,
+        "total_mw": 23.7
+      },
+      "sram_rail_note": "exact_1p2v_rail"
+    },
+    {
+      "corner": "fast_1p32V_m40C",
+      "voltage_v": 1.32,
+      "temp_c": -40,
+      "fmax_mhz": 181.42,
+      "setup_wns_13p5ns_ns": 7.9878,
+      "setup_wns_60mhz_ns": 11.1544,
+      "hold_wns_ns": 0.0852,
+      "pass_60mhz": true,
+      "power_at_13p5ns": {
+        "internal_mw": 24.3,
+        "switching_mw": 5.01,
+        "leakage_mw": 0.106,
+        "total_mw": 29.5
+      },
+      "sram_rail_note": "exact_1p2v_rail"
+    },
+    {
+      "corner": "slow_1p35V_125C",
+      "voltage_v": 1.35,
+      "temp_c": 125,
+      "fmax_mhz": 117.35,
+      "setup_wns_13p5ns_ns": 4.9785,
+      "setup_wns_60mhz_ns": 8.1452,
+      "hold_wns_ns": -0.0755,
+      "pass_60mhz": false,
+      "power_at_13p5ns": {
+        "internal_mw": 24.5,
+        "switching_mw": 5.03,
+        "leakage_mw": 0.0676,
+        "total_mw": 29.6
+      },
+      "sram_rail_note": "SRAM macro lib characterized at 1.08/1.20/1.32V; shows logic-path headroom"
+    },
+    {
+      "corner": "typ_1p50V_25C",
+      "voltage_v": 1.5,
+      "temp_c": 25,
+      "fmax_mhz": 178.98,
+      "setup_wns_13p5ns_ns": 7.9128,
+      "setup_wns_60mhz_ns": 11.0795,
+      "hold_wns_ns": -0.0158,
+      "pass_60mhz": false,
+      "power_at_13p5ns": {
+        "internal_mw": 30.6,
+        "switching_mw": 6.47,
+        "leakage_mw": 0.122,
+        "total_mw": 37.2
+      },
+      "sram_rail_note": "SRAM macro lib characterized at 1.08/1.20/1.32V; shows logic-path headroom"
+    },
+    {
+      "corner": "fast_1p65V_m40C",
+      "voltage_v": 1.65,
+      "temp_c": -40,
+      "fmax_mhz": 248.55,
+      "setup_wns_13p5ns_ns": 9.4766,
+      "setup_wns_60mhz_ns": 12.6433,
+      "hold_wns_ns": -0.0059,
+      "pass_60mhz": false,
+      "power_at_13p5ns": {
+        "internal_mw": 37.8,
+        "switching_mw": 8.21,
+        "leakage_mw": 0.428,
+        "total_mw": 46.4
+      },
+      "sram_rail_note": "SRAM macro lib characterized at 1.08/1.20/1.32V; shows logic-path headroom"
+    }
+  ],
+  "ocv_thermal_gradient_sweep": [
+    {
+      "derate_pct": 0,
+      "early_factor": 1.0,
+      "late_factor": 1.0,
+      "ss_setup_wns_60mhz_ns": 4.1085,
+      "ss_hold_wns_ns": 0.3396,
+      "ff_hold_wns_ns": 0.1065,
+      "ss_effective_fmax_mhz": 79.63,
+      "pass_60mhz": true
+    },
+    {
+      "derate_pct": 5,
+      "early_factor": 0.95,
+      "late_factor": 1.05,
+      "ss_setup_wns_60mhz_ns": 3.4176,
+      "ss_hold_wns_ns": 0.2877,
+      "ff_hold_wns_ns": 0.0852,
+      "ss_effective_fmax_mhz": 75.48,
+      "pass_60mhz": true
+    },
+    {
+      "derate_pct": 10,
+      "early_factor": 0.9,
+      "late_factor": 1.1,
+      "ss_setup_wns_60mhz_ns": 2.7268,
+      "ss_hold_wns_ns": 0.086,
+      "ff_hold_wns_ns": 0.0518,
+      "ss_effective_fmax_mhz": 71.74,
+      "pass_60mhz": true
+    },
+    {
+      "derate_pct": 15,
+      "early_factor": 0.85,
+      "late_factor": 1.15,
+      "ss_setup_wns_60mhz_ns": 2.0359,
+      "ss_hold_wns_ns": -0.1422,
+      "ff_hold_wns_ns": -0.0477,
+      "ss_effective_fmax_mhz": 68.35,
+      "pass_60mhz": false
+    }
+  ],
+  "clock_jitter_supply_droop_sweep": {
+    "corner": "slow_1p08V_125C",
+    "period_ns": 16.666667,
+    "ocv_derate_pct": 5,
+    "negative_control_found": true,
+    "points": [
+      {
+        "uncertainty_ns": 0.25,
+        "setup_wns_60mhz_ns": 3.4176,
+        "pass_60mhz": true
+      },
+      {
+        "uncertainty_ns": 0.5,
+        "setup_wns_60mhz_ns": 3.1676,
+        "pass_60mhz": true
+      },
+      {
+        "uncertainty_ns": 1.0,
+        "setup_wns_60mhz_ns": 2.6676,
+        "pass_60mhz": true
+      },
+      {
+        "uncertainty_ns": 2.0,
+        "setup_wns_60mhz_ns": 1.6676,
+        "pass_60mhz": true
+      },
+      {
+        "uncertainty_ns": 3.0,
+        "setup_wns_60mhz_ns": 0.6676,
+        "pass_60mhz": true
+      },
+      {
+        "uncertainty_ns": 3.5,
+        "setup_wns_60mhz_ns": 0.1676,
+        "pass_60mhz": true
+      },
+      {
+        "uncertainty_ns": 4.0,
+        "setup_wns_60mhz_ns": -0.3324,
+        "pass_60mhz": false
+      }
+    ]
+  },
+  "pcb_capacitive_load_sweep": {
+    "scope_note": "Tests digital core macro output buffers via set_load on uo_out[*]/uio_out[*]; on fabricated Tiny Tapeout silicon, external PCB loads sit behind the TT mux/IO pad ring.",
+    "slow_1p08V_125C": [
+      {
+        "load_pf": 0.006,
+        "worst_output_arrival_ns": 3.1591,
+        "worst_rise_slew_ns": 1.6418,
+        "worst_fall_slew_ns": 1.3533,
+        "setup_wns_60mhz_ns": 3.4176,
+        "pass_60mhz": true
+      },
+      {
+        "load_pf": 0.039,
+        "worst_output_arrival_ns": 3.1591,
+        "worst_rise_slew_ns": 1.6418,
+        "worst_fall_slew_ns": 1.3533,
+        "setup_wns_60mhz_ns": 3.4176,
+        "pass_60mhz": true
+      },
+      {
+        "load_pf": 0.108,
+        "worst_output_arrival_ns": 3.1591,
+        "worst_rise_slew_ns": 1.6418,
+        "worst_fall_slew_ns": 1.3533,
+        "setup_wns_60mhz_ns": 3.4176,
+        "pass_60mhz": true
+      },
+      {
+        "load_pf": 0.5,
+        "worst_output_arrival_ns": 4.1938,
+        "worst_rise_slew_ns": 3.1133,
+        "worst_fall_slew_ns": 2.4905,
+        "setup_wns_60mhz_ns": 3.4176,
+        "pass_60mhz": true
+      },
+      {
+        "load_pf": 2.0,
+        "worst_output_arrival_ns": 11.0049,
+        "worst_rise_slew_ns": 12.4114,
+        "worst_fall_slew_ns": 9.9266,
+        "setup_wns_60mhz_ns": 2.7118,
+        "pass_60mhz": true
+      },
+      {
+        "load_pf": 10.0,
+        "worst_output_arrival_ns": 47.3307,
+        "worst_rise_slew_ns": 62.0014,
+        "worst_fall_slew_ns": 49.5856,
+        "setup_wns_60mhz_ns": -33.6141,
+        "pass_60mhz": false
+      },
+      {
+        "load_pf": 30.0,
+        "worst_output_arrival_ns": 138.1454,
+        "worst_rise_slew_ns": 185.9764,
+        "worst_fall_slew_ns": 148.7329,
+        "setup_wns_60mhz_ns": -124.4288,
+        "pass_60mhz": false
+      }
+    ],
+    "typ_1p20V_25C": [
+      {
+        "load_pf": 0.006,
+        "worst_output_arrival_ns": 2.0754,
+        "worst_rise_slew_ns": 1.0819,
+        "worst_fall_slew_ns": 0.8461,
+        "setup_wns_60mhz_ns": 8.3306,
+        "pass_60mhz": true
+      },
+      {
+        "load_pf": 0.039,
+        "worst_output_arrival_ns": 2.0754,
+        "worst_rise_slew_ns": 1.0819,
+        "worst_fall_slew_ns": 0.8461,
+        "setup_wns_60mhz_ns": 8.3306,
+        "pass_60mhz": true
+      },
+      {
+        "load_pf": 0.108,
+        "worst_output_arrival_ns": 2.0754,
+        "worst_rise_slew_ns": 1.0819,
+        "worst_fall_slew_ns": 0.8461,
+        "setup_wns_60mhz_ns": 8.3306,
+        "pass_60mhz": true
+      },
+      {
+        "load_pf": 0.5,
+        "worst_output_arrival_ns": 2.7269,
+        "worst_rise_slew_ns": 2.0173,
+        "worst_fall_slew_ns": 1.5051,
+        "setup_wns_60mhz_ns": 8.3306,
+        "pass_60mhz": true
+      },
+      {
+        "load_pf": 2.0,
+        "worst_output_arrival_ns": 7.0835,
+        "worst_rise_slew_ns": 8.0431,
+        "worst_fall_slew_ns": 5.9963,
+        "setup_wns_60mhz_ns": 6.6332,
+        "pass_60mhz": true
+      },
+      {
+        "load_pf": 10.0,
+        "worst_output_arrival_ns": 30.3182,
+        "worst_rise_slew_ns": 40.1808,
+        "worst_fall_slew_ns": 29.9496,
+        "setup_wns_60mhz_ns": -16.6015,
+        "pass_60mhz": false
+      },
+      {
+        "load_pf": 30.0,
+        "worst_output_arrival_ns": 88.405,
+        "worst_rise_slew_ns": 120.5252,
+        "worst_fall_slew_ns": 89.8328,
+        "setup_wns_60mhz_ns": -74.6884,
+        "pass_60mhz": false
+      }
+    ]
+  },
+  "synchronizer_mtbf_physics": {
+    "f_clk_hz": 60000000.0,
+    "f_data_hz": 10000000.0,
+    "dfrbpq_1_setup_mid_slew_ns": 0.2852,
+    "dfrbpq_1_hold_mid_slew_ns": -0.107,
+    "dfrbpq_1_tw_lib_ns": 0.3922,
+    "tw_conservative_used_ns": 0.3922,
+    "tau_sweep_ps": [
+      40,
+      80,
+      120,
+      180
+    ],
+    "note": "t_res is the post-RCX worst slack across all 19 stage-1 sync FFs (_38804_, _38808_, _38809_, _38874_.._38889_) at 60 MHz with +/-5% OCV and 0.25 ns setup uncertainty already deducted.",
+    "corners": [
+      {
+        "corner": "slow_1p08V_125C",
+        "worst_t_res_ns": 10.7907,
+        "worst_startpoint": "_38809_/Q",
+        "worst_endpoint": "_38840_/D",
+        "log10_mtbf_years_at_tw_250ps": {
+          "tau_40ps": 104.29,
+          "tau_80ps": 45.71,
+          "tau_120ps": 26.18,
+          "tau_180ps": 13.16
+        }
+      },
+      {
+        "corner": "typ_1p20V_25C",
+        "worst_t_res_ns": 12.9187,
+        "worst_startpoint": "_38809_/Q",
+        "worst_endpoint": "_38840_/D",
+        "log10_mtbf_years_at_tw_250ps": {
+          "tau_40ps": 127.39,
+          "tau_80ps": 57.26,
+          "tau_120ps": 33.88,
+          "tau_180ps": 18.3
+        }
+      },
+      {
+        "corner": "fast_1p32V_m40C",
+        "worst_t_res_ns": 14.1073,
+        "worst_startpoint": "_38809_/Q",
+        "worst_endpoint": "_38840_/D",
+        "log10_mtbf_years_at_tw_250ps": {
+          "tau_40ps": 140.3,
+          "tau_80ps": 63.71,
+          "tau_120ps": 38.19,
+          "tau_180ps": 21.17
+        }
+      }
+    ]
+  }
+}

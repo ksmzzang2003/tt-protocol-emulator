@@ -60,6 +60,7 @@ All **17/17** silicon SHA-256 hashes are frozen in [`docs/results/hardware_freez
 | **Pure-Kernel Dual-Kernel Lean 4** | **`76` theorems (`33` `ChronosMin` + `43` `ChronosExec`)**, `0` forbidden axioms; `ChronosExec` replays **28/28 RTL sessions (`16,617` cyc)** + frame decoders (`pluplu-clang` `484.6 ms`) | [`chronos7_lean.json`](docs/results/chronos7_lean.json) · [`formal/lean/ChronosExec/`](formal/lean/ChronosExec/) |
 | **SymbiYosys + EQY + Atlas** | **`16/16` SBY (`42/42` tasks, incl. `tta_isa_miter`, `tta_lane_safe`, `meta_dma_iso`, `chip_top_formal`)** · **`8/8` EQY (`18.40 s`)** · **`689,152`-check 4-state Atlas (`15.6 ms`, `0` err)** | [`formal/sby/`](formal/sby/) · [`atlas_proof_report.json`](docs/results/atlas_proof_report.json) |
 | **Structural CDC & Reset Audit** | **PASS**: 1 clk (`clk`), 1 async rst (`rst_n`), **`3,654` DFFs**, `0` latches, **`3,659/3,659` `.CLK/.A_CLK` on `459` CTS nets**, full **2-FF sync on ALL 16 protocol pads** | [`cdc_report.txt`](docs/results/cdc_report.txt) |
+| **Silicon-Physics & Virtual Lab** | **OpenSTA 6-corner PVT (`75.48/119.96/181.42 MHz`, `±10%` OCV, `3.5 ns` jitter, `t_res=10.79 ns` → `MTBF > 10¹³ yr`)** · **4-corner SDF (`t_co=1430/890/580 ps`, `0` err/X)** · **`7/7` analog stress + `3/3` neg controls (`1.23M` GL cyc, `7.13 s`, Cat5 UDP+ICMP `tcpdump` OK, `300k` 5L soak)** | [`docs/silicon_physics_verification.md`](docs/silicon_physics_verification.md) |
 | **ECP5 FPGA Synthesis** | Yosys `synth_ecp5 -abc9`: **`5 DP16KD`, `7,596 LUT4` (`−46.5%` vs Chronos-6!), `2,616 TRELLIS_FF`, `590 CCU2C`, `0` problems (`6.89 s`)** — *disclosure: synthesis only, no physical FPGA/RP2350 bench run yet* | [`fpga_synth_report.txt`](docs/results/fpga_synth_report.txt) |
 | **Host SDKs & WASM Playground** | C99 `chronos_host.h` (`0c` jitter on `620/465/744` edges on real Verilated 5L silicon) + RP2350 MicroPython; **Real Rust `wasm32-unknown-unknown` Playground (`90,974 B` `.wasm`, `PIPE_IR=1` live!)** | [`host/`](host/) · [`docs/playground/`](docs/playground/) |
 
@@ -98,6 +99,9 @@ cargo run --release -p chronos_tta --bin tta_synth_bench -- --seeds 64 --jitter-
 cargo run --release -p chronos_simd64 --bin simd64_bench # 2,560/2,560 mutants + 31.15 Gcyc/s SWAR
 cargo run --release -p chronos_splice --bin splice_bench # 0.576 ms warm incremental DAG
 ./scripts/sim_gl.sh                                     # 9/9 post-P&R GL (0.230 s, Meta-Lane Test 9)
+./scripts/phys_sta_sweep.sh                             # OpenSTA 6-corner PVT, OCV, jitter, load, MTBF
+./scripts/sim_sdf_3corner.sh                            # 4-corner IOPATH SDF (t_co 1430/890/580 ps)
+./scripts/sim_phys_bench.sh                             # 7/7 analog stress + 3/3 neg ctrls + tcpdump
 ./scripts/run_sby_parallel.sh                           # 16/16 SBY suites (42/42 tasks)
 ./scripts/eqy_chronos.sh                                # 8/8 EQY equivalence checks
 ./scripts/run_atlas_proof.sh                            # 689,152 exhaustive 4-state checks

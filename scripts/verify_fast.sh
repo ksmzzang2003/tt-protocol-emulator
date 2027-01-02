@@ -69,6 +69,7 @@ wave1_jobs = [
 gl_netlist = root / "tt_submission/tt_um_chronos.v"
 if run_gl and gl_netlist.is_file():
     wave1_jobs.append(("sim-gl", "./scripts/sim_gl.sh " + " ".join(ff)))
+    wave1_jobs.append(("sim-phys", "./scripts/sim_phys_bench.sh " + " ".join(ff)))
 
 all_results = []
 failed = False

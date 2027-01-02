@@ -1,7 +1,7 @@
 SHELL := /usr/bin/env bash
 ROOT  := $(CURDIR)
 
-.PHONY: all codegen-check certgen-check test-rust lint-sv check-lean check-freeze bench-sim sim-lane-diff sim-chip sim-compliance interop external-wire synth-bench dsl-test mutation-test cdc-check drand-challenge atlas-proof fault-stress fpga-synth playground-data host-sdk-test host-sdk-silicon fast-ppa ppa-chip formal eqy eqy-postpnr harden harden-fast fast-drc precheck or-sta or-grt or-rsz sim-gl verify-all verify-fast verify-cold
+.PHONY: all codegen-check certgen-check test-rust lint-sv check-lean check-freeze bench-sim sim-lane-diff sim-chip sim-compliance interop external-wire synth-bench dsl-test mutation-test cdc-check drand-challenge atlas-proof fault-stress fpga-synth playground-data host-sdk-test host-sdk-silicon fast-ppa ppa-chip formal eqy eqy-postpnr harden harden-fast fast-drc precheck or-sta or-grt or-rsz sim-gl phys-sta sim-sdf sim-phys verify-all verify-fast verify-cold
 
 all: verify-all
 
@@ -123,6 +123,15 @@ precheck:
 
 sim-gl:
 	@./scripts/sim_gl.sh
+
+phys-sta:
+	@./scripts/phys_sta_sweep.sh
+
+sim-sdf:
+	@./scripts/sim_sdf_3corner.sh
+
+sim-phys:
+	@./scripts/sim_phys_bench.sh
 
 verify-fast:
 	@./scripts/verify_fast.sh

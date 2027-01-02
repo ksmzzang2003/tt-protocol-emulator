@@ -1,0 +1,82 @@
+{
+  "netlist": "tt_submission/tt_um_chronos.v",
+  "tests_passed": 7,
+  "tests_total": 7,
+  "negative_controls_passed": 3,
+  "total_gl_cycles": 1232458,
+  "wall_s": 8.8666,
+  "kcycles_per_s": 139.0,
+  "T1_thermal_osc_drift": {
+    "pass": true,
+    "drifts_pct": [
+      -2,
+      -1,
+      0,
+      1,
+      2
+    ],
+    "bytes_tested": 80,
+    "errors": 0,
+    "neg_ctrl_7pct_errors": 4,
+    "neg_ctrl_detected": true
+  },
+  "T2_analog_rc_i2c": {
+    "pass": true,
+    "rc_2k2_50pf": true,
+    "rc_4k7_150pf": true,
+    "rc_10k_400pf": true,
+    "stretch_120c": true,
+    "od_contention": 0,
+    "neg_ctrl_10k_2nf_max_v": 0.648,
+    "neg_ctrl_detected": true
+  },
+  "T3_async_jitter_meta": {
+    "pass": true,
+    "phases_passed": 16,
+    "phases_total": 16,
+    "jitter_ns": 1.5,
+    "meta_aperture_ps": 150,
+    "meta_events_injected": 60
+  },
+  "T4_emi_deglitch_maj3": {
+    "pass": true,
+    "cal_offset_cyc": 1,
+    "single_cycle_spikes_rejected": 256,
+    "neg_ctrl_3c_pulse_hex": "0x1C"
+  },
+  "T5_cat5_noisy_10baset": {
+    "pass": true,
+    "tau_ns": 12.0,
+    "ppm_offset": 100,
+    "jitter_ns": 2.0,
+    "udp_fcs": "0x19C7F82F",
+    "icmp_fcs": "0xF5919C2F",
+    "pcap": "/Users/suminkim/tt-protocol-emulator/docs/results/chronos7_phys_10baset.pcap",
+    "tcpdump_verified": true,
+    "python_rfc_checksums_ok": true,
+    "tcpdump_summary": [
+      "07:13:20.000000 02:43:54:54:41:01 > ff:ff:ff:ff:ff:ff, ethertype IPv4 (0x0800), length 60: (tos 0x0, ttl 64, id 4660, offset 0, flags [none], proto UDP (17), length 40)",
+      "10.0.0.1.12345 > 10.0.0.2.9000: [no cksum] UDP, length 12",
+      "10.0.0.7 > 10.0.0.1: ICMP echo request, id 4660, seq 1, length 26"
+    ]
+  },
+  "T6_5lane_full_load_soak": {
+    "pass": true,
+    "soak_cycles": 300000,
+    "meta_cs_high": true,
+    "meta_l1_periods_after": 14,
+    "meta_l1_bad": 0,
+    "l4_periods": 25041,
+    "l4_bad": 0,
+    "uart_bytes_decoded": 256,
+    "uart_errors": 0,
+    "od_contention": 0
+  },
+  "T7_brownout_reset_trap": {
+    "pass": true,
+    "async_cuts_passed": 16,
+    "async_cuts_total": 16,
+    "trap_hiz_ok": true,
+    "trap_code": "0xE2"
+  }
+}
