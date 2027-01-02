@@ -1,17 +1,20 @@
 # AI Usage Disclosure
 
-This project (**Chronos-5**, `tt_um_chronos`) was developed with AI-assisted engineering (Google Antigravity / Gemini models) under continuous human direction, review, and hard automated verification gates.
+This project (**Chronos-7**, `tt_um_chronos`) was developed with AI-assisted engineering (Google Antigravity / Gemini models) under continuous human direction, review, and hard automated verification gates.
 
 ## Scope of AI Assistance
-- **Architecture & RTL iteration:** Drafting and refactoring SystemVerilog modules (`src/*.sv`), testbenches (`tb/tb_gl.cpp`), and OpenROAD/LibreLane TCL/Python scripts while the human engineer owned hardware requirements, signoff criteria, and tool execution decisions.
-- **Verification, Formal Proofs & Tooling:** Authoring Rust crates (`isa_spec`, `chronos_asm`, `chronos_golden`, `chronos_fw`, `chronos_synth`, `chronos_dsl`), Lean 4 timing certificate generators (`chronos_certgen`), SymbiYosys formal properties, mutation-testing scripts, CDC audit scripts, and the browser playground/SDKs.
-- **Documentation & Competitive Analysis:** Drafting benchmark tables, writeups, and firmware documentation strictly grounded in live tool outputs.
+- **Architecture & RTL iteration:** Exploring four generations (Chronos-5 → Chronos-6 → Chronos-Min → Chronos-7), refactoring SystemVerilog modules (`src/*.sv`, shrinking the execution lane from `1,121` lines to `462` lines in `src/chronos_tta_lane.sv`), post-PnR testbenches (`tb/tb_gl.cpp`, `sim/tta/*.cpp`), and OpenROAD/LibreLane TCL/Python scripts while the human engineer owned architectural direction, hardware budget constraints (`$0` virtual-lab rigor), and signoff acceptance.
+- **Verification, Formal Proofs & Tooling:** Authoring Rust crates (`chronos_tta`, `chronos_simd64`, `chronos_splice`, `chronos_wasm`, and legacy Chronos-5/6 crates), Lean 4 proofs (`formal/lean/ChronosMin.lean` + `formal/lean/ChronosExec/`), SymbiYosys formal properties, EQY specs, 6-corner OpenSTA / 4-corner SDF / continuous-time analog stress harnesses, browser playground, and Host SDKs.
+- **Blind Coding-Agent Flexibility Trial (`$0`, Zero-Tool, Try-1):** Running 20 isolated subagent invocations across two Gemini model tiers (`gemini-helium-tiered-xhigh` and `gemini-4-hydrogen-tiered-high`) with **`tool_calls = 0`** audited across all 20 JSONL transcripts, zero repository access, and zero simulator retries. Every Try-1 output is preserved verbatim under [`docs/blind_agent_submissions/`](docs/blind_agent_submissions/), including both Phase-A `flash` failures.
+- **Documentation & Presentation:** Drafting `WRITEUP.md`, `README.md`, `docs/verification.md`, SVG figures (`scripts/gen_presentation_figures.py`), and narrated demo video scripts strictly grounded in live JSON outputs under [`docs/results/`](docs/results/).
 
 ## Independent Machine Verification (Zero Trust in AI Claims)
-Every AI-generated artifact in this repository is checked by independent, deterministic, non-AI verification engines before acceptance:
-1. **Cryptographic Hardware Freeze:** `scripts/check_hardware_freeze.sh` verifies SHA-256 digests of all 17 signed-off silicon files against `phase5-gds-signoff-v1`.
-2. **Physical Signoff:** OpenROAD, KLayout, Magic, Netgen LVS (`31,516` devices / `31,300` nets), 3-corner Post-RCX STA, and official Tiny Tapeout Precheck (`0` DRC / `0` Antenna / `0` LVS).
-3. **Formal Hardware Proofs:** SymbiYosys (`bitwuzla` BMC + `rIC3` unbounded induction) across all 6 RTL blocks.
-4. **Dual Independent Lean 4 Proof Kernels:** All generated and synthesized timing certificates checked by BOTH `pluplu-clang` and `aitp`, with explicit `#print axioms` audits forbidding `sorryAx`, `Lean.ofReduceBool`, and `Lean.trustCompiler`.
-5. **Post-P&R Gate-Level Simulation:** Native ARM64 Verilator running 8/8 full-chip tests (`109,728` cycles) on `tt_submission/tt_um_chronos.v`.
-6. **External Blind Testing:** Live `api.drand.sh` public randomness beacon strictly post-freeze.
+Every AI-generated artifact in this repository is checked by independent, deterministic, non-AI engines before acceptance:
+1. **Cryptographic Hardware Freeze:** [`scripts/check_hardware_freeze.sh`](scripts/check_hardware_freeze.sh) verifies SHA-256 digests of all **17/17** signed-off Chronos-7 silicon files against [`docs/results/hardware_freeze.sha256`](docs/results/hardware_freeze.sha256).
+2. **Physical Signoff:** OpenROAD, KLayout DRC (`160.29 s`, `0` errors), Antenna (`0/0`), Netgen LVS (**`28,219 == 28,219` devices / `28,200 == 28,200` nets**), 3-corner Post-RCX STA (`75.48 / 119.96 / 181.41 MHz`), Official Tiny Tapeout Precheck **PASS**, and green Cloud `gds` CI (`650c82b`).
+3. **Formal Hardware Proofs:** SymbiYosys (`16/16` suites, `42/42` tasks with `rIC3` + `bitwuzla`, incl. `tta_isa_miter`, `tta_lane_safe`, `meta_dma_iso`, `chip_top_formal`), `8/8` EQY, `689,152`-check 4-state Atlas (`0` err), and structural CDC audit (`3,654` DFFs, `0` latches, 2-FF sync on all 16 protocol pads).
+4. **Dual Independent Lean 4 Proof Kernels:** All **76** pure-kernel theorems (`33` `ChronosMin` + `43` `ChronosExec` replaying 28/28 Verilated RTL sessions across `16,617` cycles + frame decoders) verified by **both `pluplu-clang` and `aitp`**, with explicit `#print axioms` audits forbidding `sorryAx`, `Lean.ofReduceBool`, and `Lean.trustCompiler`.
+5. **Post-PnR Gate-Level & Silicon-Physics Verification:** Native ARM64 Verilator running **`9/9` post-PnR GL tests** (`44,551` cycles, incl. GL Test 9 Zero-Host Meta-Lane), **4-corner `IOPATH` SDF** (`iverilog 13.0 -gspecify`), **6-corner OpenSTA PVT/OCV/jitter/load/MTBF**, and **`7/7` analog stress + `3/3` negative controls** (`1,232,458` GL cycles + Apple `/usr/sbin/tcpdump` UDP & ICMP decode).
+6. **External Blind Testing:** Live `api.drand.sh` round **`#6778070`** (strictly post-freeze, `16/16` novel protocols).
+
+See [`docs/physical_limits.md`](docs/physical_limits.md) for honest boundaries (no physical FPGA/RP2350 bench capture, simulation-only analog stress, and self-hosted subagents rather than external human volunteers).

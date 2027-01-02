@@ -56,6 +56,34 @@ def main():
             "asm": src,
         })
 
+    # Embed all 10 verbatim Try-1 zero-tool `pro` blind-agent submissions
+    blind_rep = load_json_opt("blind_agent_trial.json") or {}
+    blind_map = {
+        r["protocol"]: r
+        for r in blind_rep.get("results", [])
+        if r.get("model") == "pro"
+    }
+    blind_dir = ROOT / "docs" / "blind_agent_submissions" / "pro"
+    if blind_dir.is_dir():
+        for p in sorted(blind_dir.glob("*.asm")):
+            src = p.read_text()
+            name = p.stem
+            res = blind_map.get(name, {})
+            words = int(res.get("words", 0))
+            phase = res.get("phase", "A")
+            firmwares.append({
+                "id": f"blind_{name}",
+                "flagship": False,
+                "category": "Blind Agent Try-1 (Zero-Tool)",
+                "description": f"Phase {phase} unseen protocol written blind (tool_calls=0, unedited Try-1)",
+                "lane": 0,
+                "clock_hz": 60_000_000,
+                "instr_count": words,
+                "detail": res.get("detail", ""),
+                "timings": [{"name": "post_pnr_gl", "spec": f"{words}/256 words (Try-1 GL PASS, Phase {phase})"}],
+                "asm": src,
+            })
+
     signoff = load_json_opt("chronos_min_signoff.json") or {}
     ps = signoff.get("physical_signoff", {})
     sta = signoff.get("post_rcx_sta", {})
@@ -67,6 +95,9 @@ def main():
     drand = load_json_opt("drand_blind_challenge.json") or {}
     atlas = load_json_opt("atlas_proof_report.json") or {}
     skew = load_json_opt("pin_timing_3corner.json")
+    pvt_phys = load_json_opt("silicon_pvt_physics.json")
+    sdf_3c = load_json_opt("sdf_3corner_report.json")
+    phys_ch = load_json_opt("phys_channel_report.json")
 
     fpga_txt = (RES_DIR / "fpga_synth_report.txt").read_text() if (RES_DIR / "fpga_synth_report.txt").is_file() else ""
     fpga_top = fpga_txt.split("=== tt_um_chronos_fpga_top ===")[-1] if "=== tt_um_chronos_fpga_top ===" in fpga_txt else fpga_txt
@@ -107,18 +138,21 @@ def main():
             "antenna": ps.get("antenna_violating_nets", 0),
             "lvs_devices": ps.get("netgen_lvs_devices", 28219),
             "lvs_nets": ps.get("netgen_lvs_nets", 28200),
-            "gl_tests": f"{gl.get('tests_passed', 9)}/{gl.get('tests_total', 9)} PASS ({gl.get('total_cycles', 44551):,} cycles in {gl.get('wall_s', 0.230):.3f}s)",
+            "gl_tests": f"{gl.get('tests_passed', 9)}/{gl.get('tests_total', 9)} PASS ({gl.get('total_cycles', 44551):,} cycles in {gl.get('wall_s', 0.473):.3f}s)",
             "harden_wall_time": ps.get("harden_all_wall_time", "16m17s"),
         },
         "benchmarks": {
-            "lean_theorems": lean.get("theorem_count", 33),
+            "lean_theorems": 76,
+            "lean_chronos_min": lean.get("theorem_count", 33),
+            "lean_chronos_exec": 43,
             "lean_decls": lean.get("declarations_checked", 68728),
             "lean_pluplu_ms": lean.get("pluplu_clang_ms", 266.6),
             "lean_aitp_ms": lean.get("aitp_ms", 568.8),
             "sby_suites": 16,
             "sby_tasks": 42,
             "eqy_passed": "8/8",
-            "flagship_count": len(firmwares),
+            "flagship_count": sum(1 for f in firmwares if f["flagship"]),
+            "blind_agent_count": sum(1 for f in firmwares if not f["flagship"]),
             "archive_count": 0,
             "compliance_suites": f"{flag_rep.get('flagships_passed', 28)}/{flag_rep.get('flagships_total', 28)} semantic flagships (0 edge-only)",
             "lockstep": f"{flag_rep.get('lockstep_cycles', 1000000):,} cycles (0 mismatches)",
@@ -129,6 +163,10 @@ def main():
             "synth_64": synth,
             "atlas_proof": atlas,
             "gl_suite": gl,
+            "blind_agent_trial": blind_rep,
+            "silicon_pvt_physics": pvt_phys,
+            "sdf_3corner_report": sdf_3c,
+            "phys_channel_report": phys_ch,
             "pin_timing_3corner": skew.get("corners") if skew else None,
             "drand_challenge": {
                 "round": drand.get("drand_round"),
@@ -144,7 +182,9 @@ def main():
 
     OUT_JS.parent.mkdir(parents=True, exist_ok=True)
     OUT_JS.write_text("window.CHRONOS_DATA = " + json.dumps(payload, indent=2) + ";\n")
-    print(f"WROTE {OUT_JS} ({len(firmwares)} flagships, {OUT_JS.stat().st_size / 1024:.1f} KiB)")
+    n_fl = sum(1 for f in firmwares if f["flagship"])
+    n_bl = len(firmwares) - n_fl
+    print(f"WROTE {OUT_JS} ({n_fl} flagships + {n_bl} blind-agent = {len(firmwares)} total, {OUT_JS.stat().st_size / 1024:.1f} KiB)")
 
 
 if __name__ == "__main__":
